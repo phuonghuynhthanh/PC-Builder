@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Tất cả Cấu hình PC Hot</title>
+</head>
+<body>
+    <main>
+        <!-- Header Section -->
+        <div class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li>Cấu hình Hot</li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Tất cả Cấu hình PC Hot</h1>
+            </div>
+
+            <!-- Filter Section -->
+            <div class="card bg-base-100 mb-6">
+                <div class="card-body">
+                    <form th:action="@{/configs}" method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <!-- Hidden field to reset to page 1 when filtering -->
+                        <input type="hidden" name="page" value="1" />
+                        
+                        <!-- Search by Name -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Tìm theo tên</span>
+                            </label>
+                            <input type="text" 
+                                   name="name" 
+                                   th:value="${filterName != null ? filterName : ''}"
+                                   placeholder="Nhập tên cấu hình..." 
+                                   class="input input-bordered w-full" />
+                        </div>
+
+                        <!-- Filter by CPU -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Loại CPU</span>
+                            </label>
+                            <select name="cpuId" class="select select-bordered w-full">
+                                <option value="">-- Tất cả CPU --</option>
+                                <option th:each="cpu : ${cpuProducts}"
+                                        th:value="${cpu.productId}"
+                                        th:text="${cpu.productName}"
+                                        th:selected="${filterCpuId != null and filterCpuId == cpu.productId}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <!-- Min Price -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Giá tối thiểu (VNĐ)</span>
+                            </label>
+                            <input type="number" 
+                                   name="minPrice" 
+                                   th:value="${filterMinPrice != null ? filterMinPrice : ''}"
+                                   placeholder="0" 
+                                   min="0"
+                                   step="1000"
+                                   class="input input-bordered w-full" />
+                        </div>
+
+                        <!-- Max Price -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Giá tối đa (VNĐ)</span>
+                            </label>
+                            <input type="number" 
+                                   name="maxPrice" 
+                                   th:value="${filterMaxPrice != null ? filterMaxPrice : ''}"
+                                   placeholder="Không giới hạn" 
+                                   min="0"
+                                   step="1000"
+                                   class="input input-bordered w-full" />
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="form-control">
+                            <div class="flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-1">Tìm kiếm</button>
+                                <a th:href="@{/configs}" 
+                                   th:if="${filterName != null and !#strings.isEmpty(filterName) || filterCpuId != null || (filterMinPrice != null and !#strings.isEmpty(filterMinPrice)) || (filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice))}"
+                                   class="btn btn-ghost">Xóa bộ lọc</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hot PC Configs Grid -->
+            <div th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}" 
+                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                <a th:each="config : ${hotConfigs}" 
+                   th:href="@{/config/{id}(id=${config.configId})}"
+                   class="card bg-base-100 cursor-pointer">
+                    <figure class="px-4 pt-4">
+                        <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
+                             th:src="${config.url}" 
+                             th:alt="${config.configName}"
+                             class="rounded-xl h-55 w-full object-cover" />
+                        <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" 
+                             class="rounded-xl h-55 w-full bg-base-200 flex items-center justify-center">
+                            <span class="text-base-content/50">No Image</span>
+                        </div>
+                    </figure>
+                    <div class="card-body">
+                        <h3 class="card-title" th:text="${config.configName}">Cấu hình PC</h3>
+                        <p th:text="${config.description}" class="text-sm text-base-content/70 line-clamp-2"></p>
+                        <div class="card-actions justify-between mt-4">
+                            <div class="text-xl font-bold text-primary">
+                                <span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span> VNĐ</span>
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${hotConfigs == null or #lists.isEmpty(hotConfigs)}" class="text-center py-12">
+                <p class="text-lg text-base-content/70">Hiện chưa có cấu hình PC Hot nào.</p>
+            </div>
+
+            <!-- Pagination Controls -->
+            <div th:if="${hotConfigPage != null and hotConfigPage.totalPages > 1}" 
+                 th:with="
+                    currentPage=${hotConfigPage.number + 1},
+                    totalPages=${hotConfigPage.totalPages},
+                    pageSize=${hotConfigPage.size},
+                    nameParam=${filterName != null and !filterName.isEmpty() ? filterName : ''},
+                    cpuIdParam=${filterCpuId != null ? filterCpuId : ''},
+                    minPriceParam=${filterMinPrice != null and !filterMinPrice.isEmpty() ? filterMinPrice : ''},
+                    maxPriceParam=${filterMaxPrice != null and !filterMaxPrice.isEmpty() ? filterMaxPrice : ''}
+                 "
+                 class="flex flex-col items-center mt-8 gap-4">
+                
+                <!-- Pagination Info -->
+                <div class="text-sm text-base-content/70">
+                    Hiển thị <span th:text="${hotConfigPage.number * hotConfigPage.size + 1}"></span> - 
+                    <span th:text="${hotConfigPage.number * hotConfigPage.size + hotConfigPage.numberOfElements}"></span> 
+                    trong tổng số <span th:text="${hotConfigPage.totalElements}"></span> cấu hình
+                </div>
+
+                <!-- Pagination Buttons -->
+                <div class="join">
+                    <!-- First Page -->
+                    <a th:href="@{/configs(page=1, size=${pageSize}, name=${nameParam}, cpuId=${cpuIdParam}, minPrice=${minPriceParam}, maxPrice=${maxPriceParam})}"
+                       th:classappend="${hotConfigPage.first} ? 'btn-disabled' : ''"
+                       class="join-item btn btn-sm">«</a>
+
+                    <!-- Previous Page -->
+                    <a th:href="@{/configs(page=${currentPage - 1}, size=${pageSize}, name=${nameParam}, cpuId=${cpuIdParam}, minPrice=${minPriceParam}, maxPrice=${maxPriceParam})}"
+                       th:classappend="${hotConfigPage.first} ? 'btn-disabled' : ''"
+                       class="join-item btn btn-sm">‹</a>
+
+                    <!-- Page Numbers -->
+                    <a th:each="pageNumber : ${pageNumbers}"
+                       th:if="${pageNumber >= currentPage - 1 and pageNumber <= currentPage + 3}"
+                       th:text="${pageNumber}"
+                       th:href="@{/configs(page=${pageNumber}, size=${pageSize}, name=${nameParam}, cpuId=${cpuIdParam}, minPrice=${minPriceParam}, maxPrice=${maxPriceParam})}"
+                       th:classappend="${pageNumber == currentPage} ? 'btn-active btn-primary' : ''"
+                       class="join-item btn btn-sm"></a>
+
+                    <!-- Next Page -->
+                    <a th:href="@{/configs(page=${currentPage + 1}, size=${pageSize}, name=${nameParam}, cpuId=${cpuIdParam}, minPrice=${minPriceParam}, maxPrice=${maxPriceParam})}"
+                       th:classappend="${hotConfigPage.last} ? 'btn-disabled' : ''"
+                       class="join-item btn btn-sm">›</a>
+
+                    <!-- Last Page -->
+                    <a th:href="@{/configs(page=${totalPages}, size=${pageSize}, name=${nameParam}, cpuId=${cpuIdParam}, minPrice=${minPriceParam}, maxPrice=${maxPriceParam})}"
+                       th:classappend="${hotConfigPage.last} ? 'btn-disabled' : ''"
+                       class="join-item btn btn-sm">»</a>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

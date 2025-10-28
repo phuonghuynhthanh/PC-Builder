@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Lắp ráp PC</title>
+</head>
+<body>
+    <main>
+        <div class="container mx-auto px-4 py-8 max-w-7xl">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li>Lắp ráp PC</li>
+                </ul>
+            </div>
+
+            <!-- Header Section -->
+            <div class="mb-6">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="avatar placeholder">
+                        <div class="bg-primary text-primary-content rounded-full w-12">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                            </svg>
+                        </div>
+                    </div>
+                    <h1 class="text-3xl font-bold">Lắp ráp PC</h1>
+                </div>
+                <p class="text-base-content/70 text-sm ml-16">Chọn các linh kiện để tự cấu hình PC của bạn</p>
+            </div>
+
+            <!-- Total Price Card -->
+            <div class="card bg-white border border-primary/20 mb-6">
+                <div class="card-body py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="avatar placeholder">
+                                <div class="bg-primary text-primary-content rounded-full w-10">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div>
+                                <p class="text-sm text-base-content/70 font-medium">Tổng giá hiện tại</p>
+                                <p class="text-2xl font-bold text-primary" id="totalPrice">0 VNĐ</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Component Constraints Card -->
+            <div class="card bg-white border border-base-300 mb-6">
+                <div class="card-body p-6">
+                    <h2 class="card-title text-lg mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Ràng buộc giữa các linh kiện
+                    </h2>
+                    <div class="space-y-3" id="constraintsContainer">
+                        <!-- Socket Constraint -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-primary/5 border border-primary/20" id="socketConstraint" style="display: none;">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                </svg>
+                                </div>
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-primary">Socket</div>
+                                <div class="text-xs text-base-content/70" id="socketConstraintText"></div>
+                            </div>
+                        </div>
+
+                        <!-- Memory Type Constraint -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-accent/5 border border-accent/20" id="memoryTypeConstraint" style="display: none;">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                                </svg>
+                                </div>
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-accent">Memory Type</div>
+                                <div class="text-xs text-base-content/70" id="memoryTypeConstraintText"></div>
+                            </div>
+                        </div>
+
+                        <!-- M.2 Slots Constraint -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-info/5 border border-info/20" id="m2SlotsConstraint" style="display: none;">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                                </svg>
+                                </div>
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-info">M.2 Slots</div>
+                                <div class="text-xs text-base-content/70" id="m2SlotsConstraintText"></div>
+                            </div>
+                        </div>
+
+                        <!-- SATA Ports Constraint -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-warning/5 border border-warning/20" id="sataPortsConstraint" style="display: none;">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                                </svg>
+                                </div>
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-warning">SATA Ports</div>
+                                <div class="text-xs text-base-content/70" id="sataPortsConstraintText"></div>
+                            </div>
+                        </div>
+
+                        <!-- Storage Interface Constraint -->
+                        <div class="flex items-center gap-3 p-3 rounded-lg bg-secondary/5 border border-secondary/20" id="storageInterfaceConstraint" style="display: none;">
+                            <div class="flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                                </svg>
+                                </div>
+                            <div class="flex-1">
+                                <div class="text-sm font-semibold text-secondary">Storage Interface</div>
+                                <div class="text-xs text-base-content/70" id="storageInterfaceConstraintText"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alert Messages -->
+            <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span th:text="${successMessage}"></span>
+            </div>
+            <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- PC Builder Form -->
+            <div class="card bg-white border border-base-300">
+                <div class="card-body p-6 md:p-8">
+                    <form id="pcBuilderForm" method="post">
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                            <!-- CPU -->
+                            <div class="form-control">
+                                <label class="label pb-2">
+                                    <span class="label-text font-semibold flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
+                                        </svg>
+                                        CPU
+                                    </span>
+                                </label>
+                                <select name="CPU" id="cpuSelect" class="select select-bordered select-primary w-full pc-component-select" data-component="CPU">
+                                    <option value="">-- Chọn CPU --</option>
+                                    <option th:each="prod : ${productsByCategory['CPU']}"
+                                            th:value="${prod.productId}"
+                                            th:text="${prod.productName}"
+                                            th:data-price="${productDetails.get(prod.productId) != null ? productDetails.get(prod.productId).price : 0}"
+                                            th:data-socket="${prod.socket != null ? prod.socket : ''}">
+                                    </option>
+                                </select>
+                                <div id="cpuConstraint" class="mt-2 p-2 rounded-lg bg-info/10 border border-info/20 text-xs text-info font-medium hidden">
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span id="cpuConstraintText"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Mainboard -->
+                            <div class="form-control">
+                                <label class="label pb-2">
+                                    <span class="label-text font-semibold flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1v-3z" />
+                                        </svg>
+                                        Mainboard
+                                    </span>
+                                </label>
+                                <select name="Mainboard" id="mainboardSelect" class="select select-bordered select-secondary w-full pc-component-select" data-component="Mainboard">
+                                    <option value="">-- Chọn Mainboard --</option>
+                                    <option th:each="prod : ${productsByCategory['Mainboard']}"
+                                            th:value="${prod.productId}"
+                                            th:text="${prod.productName}"
+                                            th:data-price="${productDetails.get(prod.productId) != null ? productDetails.get(prod.productId).price : 0}"
+                                            th:data-socket="${prod.socket != null ? prod.socket : ''}"
+                                            th:data-memory-type="${prod.memoryType != null ? prod.memoryType : ''}"
+                                            th:data-m2-slots="${prod.m2Slots != null ? prod.m2Slots : 0}"
+                                            th:data-sata-ports="${prod.sataPorts != null ? prod.sataPorts : 0}">
+                                    </option>
+                                </select>
+                                <div id="mainboardConstraint" class="mt-2 p-2 rounded-lg bg-secondary/10 border border-secondary/20 text-xs text-secondary font-medium hidden">
+                                    <div class="flex items-start gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <div id="mainboardConstraintText" class="flex flex-wrap gap-1"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- RAM -->
+                            <div class="form-control">
+                                <label class="label pb-2">
+                                    <span class="label-text font-semibold flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                                        </svg>
+                                        RAM
+                                    </span>
+                                </label>
+                                <select name="RAM" id="ramSelect" class="select select-bordered select-accent w-full pc-component-select" data-component="RAM">
+                                    <option value="">-- Chọn RAM --</option>
+                                    <option th:each="prod : ${productsByCategory['RAM']}"
+                                            th:value="${prod.productId}"
+                                            th:text="${prod.productName}"
+                                            th:data-price="${productDetails.get(prod.productId) != null ? productDetails.get(prod.productId).price : 0}"
+                                            th:data-memory-type="${prod.memoryType != null ? prod.memoryType : ''}">
+                                    </option>
+                                </select>
+                                <div id="ramConstraint" class="mt-2 p-2 rounded-lg bg-accent/10 border border-accent/20 text-xs text-accent font-medium hidden">
+                                    <div class="flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span id="ramConstraintText"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Storage -->
+                            <div class="form-control">
+                                <label class="label pb-2">
+                                    <span class="label-text font-semibold flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
+                                        </svg>
+                                        Ổ cứng (Storage)
+                                    </span>
+                                </label>
+                                <select name="Storage" id="storageSelect" class="select select-bordered select-info w-full pc-component-select" data-component="Storage">
+                                    <option value="">-- Chọn Ổ cứng --</option>
+                                    <option th:each="prod : ${productsByCategory['Storage']}"
+                                            th:value="${prod.productId}"
+                                            th:text="${prod.productName}"
+                                            th:data-price="${productDetails.get(prod.productId) != null ? productDetails.get(prod.productId).price : 0}"
+                                            th:data-storage-interface="${prod.storageInterface != null ? prod.storageInterface : ''}">
+                                    </option>
+                                </select>
+                                <div id="storageConstraint" class="mt-2 p-2 rounded-lg bg-info/10 border border-info/20 text-xs text-info font-medium hidden">
+                                    <div class="flex items-start gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-0.5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <div id="storageConstraintText" class="flex flex-wrap gap-1"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- GPU -->
+                            <div class="form-control">
+                                <label class="label pb-2">
+                                    <span class="label-text font-semibold flex items-center gap-2">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                                        </svg>
+                                        Card đồ họa (GPU)
+                                    </span>
+                                </label>
+                                <select name="GPU" id="gpuSelect" class="select select-bordered select-warning w-full pc-component-select" data-component="GPU">
+                                    <option value="">-- Chọn GPU --</option>
+                                    <option th:each="prod : ${productsByCategory['GPU']}"
+                                            th:value="${prod.productId}"
+                                            th:text="${prod.productName}"
+                                            th:data-price="${productDetails.get(prod.productId) != null ? productDetails.get(prod.productId).price : 0}">
+                                    </option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-col sm:flex-row gap-3 justify-end mt-6">
+                            <button type="button" id="addToCartBtn" class="btn btn-success" onclick="addPCConfigToCart(false)" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                Thêm vào giỏ hàng
+                            </button>
+                            <button type="button" id="buyNowBtn" class="btn btn-warning" onclick="addPCConfigToCart(true)" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                Mua ngay
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    <!-- Hidden forms for add to cart and buy now -->
+    <form th:action="@{/pc-builder/add-to-cart}" method="post" id="addToCartForm" style="display: none;">
+        <input type="hidden" name="buyNow" value="false" />
+    </form>
+    <form th:action="@{/pc-builder/add-to-cart}" method="post" id="buyNowForm" style="display: none;">
+        <input type="hidden" name="buyNow" value="true" />
+    </form>
+
+<script>
+        document.addEventListener('DOMContentLoaded', function() {
+        console.log("=== PC BUILDER SCRIPT (DATA MODE) ===");
+
+        // 1. Khai báo các Select Element
+        const selects = {
+            'CPU': document.getElementById('cpuSelect'),
+            'Mainboard': document.getElementById('mainboardSelect'),
+            'RAM': document.getElementById('ramSelect'),
+            'Storage': document.getElementById('storageSelect'),
+            'GPU': document.getElementById('gpuSelect')
+        };
+
+        // 2. Lưu tên gốc của option để khôi phục sau này
+        Object.values(selects).forEach(select => {
+            if (select) {
+                Array.from(select.options).forEach(opt => {
+                    if (!opt.dataset.originalText) {
+                        opt.dataset.originalText = opt.text;
+                    }
+                    });
+                // Gán sự kiện change
+                select.addEventListener('change', handleSelectionChange);
+                }
+            });
+    
+        // 3. Hàm xử lý chính khi chọn linh kiện
+        function handleSelectionChange() {
+            // Lấy thông số từ các option ĐANG ĐƯỢC CHỌN
+            const specs = {
+                cpu: getOptionData(selects['CPU']),
+                mb: getOptionData(selects['Mainboard']),
+                ram: getOptionData(selects['RAM']),
+                storage: getOptionData(selects['Storage'])
+                };
+    
+            // --- A. LOGIC LỌC TƯƠNG THÍCH (FILTER) ---
+
+            // 1. Lọc MAINBOARD theo CPU (Socket) và RAM (Type)
+            filterSelect('Mainboard', (optData) => {
+                    let valid = true;
+                if (specs.cpu && specs.cpu.socket && optData.socket !== specs.cpu.socket) valid = false;
+                if (specs.ram && specs.ram.memoryType && optData.memoryType !== specs.ram.memoryType) valid = false;
+                    return valid;
+                });
+    
+            // 2. Lọc CPU theo Mainboard (Socket)
+            filterSelect('CPU', (optData) => {
+                if (specs.mb && specs.mb.socket && optData.socket !== specs.mb.socket) return false;
+                    return true;
+                });
+    
+            // 3. Lọc RAM theo Mainboard (Type)
+            filterSelect('RAM', (optData) => {
+                if (specs.mb && specs.mb.memoryType && optData.memoryType !== specs.mb.memoryType) return false;
+                    return true;
+                });
+    
+            // --- B. CẬP NHẬT GIAO DIỆN ---
+            updateComponentDetails(specs);
+            updateConstraints(specs);
+            updateTotalPrice();
+        }
+
+        // 4. Hàm lấy dữ liệu từ option đang chọn
+        function getOptionData(selectElement) {
+            if (!selectElement || selectElement.selectedIndex === -1) return null;
+            const opt = selectElement.options[selectElement.selectedIndex];
+            if (!opt.value) return null; // Placeholder option
+
+            // Đọc trực tiếp từ data-* trong HTML
+            return {
+                name: opt.text,
+                price: parseFloat(opt.dataset.price || 0),
+                socket: opt.dataset.socket,
+                memoryType: opt.dataset.memoryType,
+                storageInterface: opt.dataset.storageInterface,
+                m2Slots: parseInt(opt.dataset.m2Slots || 0),
+                sataPorts: parseInt(opt.dataset.sataPorts || 0)
+            };
+            }
+    
+        // 5. Hàm lọc Option (Enable/Disable)
+        function filterSelect(componentName, validationFn) {
+                const select = selects[componentName];
+                if (!select) return;
+    
+            const currentVal = select.value;
+                let currentStillValid = true;
+    
+                Array.from(select.options).forEach(opt => {
+                if (!opt.value) return;
+
+                // Tạo object dữ liệu tạm từ option để kiểm tra
+                const optData = {
+                    socket: opt.dataset.socket,
+                    memoryType: opt.dataset.memoryType
+                };
+
+                const isValid = validationFn(optData);
+    
+                    if (isValid) {
+                        opt.disabled = false;
+                        opt.text = opt.dataset.originalText;
+                    } else {
+                        opt.disabled = true;
+                    opt.text = `${opt.dataset.originalText} (Không tương thích)`;
+                    if (opt.value === currentVal) currentStillValid = false;
+                    }
+                });
+    
+            // Nếu linh kiện đang chọn bị disable -> Reset
+            if (!currentStillValid && currentVal !== "") {
+                    select.value = "";
+            }
+        }
+
+        // 6. Cập nhật hiển thị chi tiết (Card thông tin)
+        function updateComponentDetails(specs) {
+            // Update CPU, MB, RAM, Storage cards
+            updateSingleCard('CPU', specs.cpu);
+            updateSingleCard('Mainboard', specs.mb);
+            updateSingleCard('RAM', specs.ram);
+            updateSingleCard('Storage', specs.storage);
+            
+            // GPU xử lý riêng vì không nằm trong biến specs filter
+            const gpuData = getOptionData(selects['GPU']);
+            updateSingleCard('GPU', gpuData);
+            }
+    
+        function updateSingleCard(type, data) {
+            const prefix = type.toLowerCase();
+            const card = document.getElementById(prefix + 'DetailsCard');
+            if (!card) return;
+
+            if (data) {
+                card.style.display = 'block';
+                setText(prefix + 'ProductName', data.name);
+                setText(prefix + 'Price', formatCurrency(data.price));
+                
+                // Các trường đặc thù
+                if (type === 'CPU') setText('cpuSocket', `Socket: ${data.socket}`);
+                if (type === 'Mainboard') {
+                    setText('mainboardSocket', `Socket: ${data.socket}`);
+                    setText('mainboardMemoryType', `Hỗ trợ: ${data.memoryType}`);
+                    setText('mainboardM2Slots', `Khe M.2: ${data.m2Slots}`);
+                    setText('mainboardSataPorts', `Cổng SATA: ${data.sataPorts}`);
+                }
+                if (type === 'RAM') setText('ramMemoryType', `Loại: ${data.memoryType}`);
+                if (type === 'Storage') setText('storageInterface', `Chuẩn: ${data.storageInterface}`);
+            } else {
+                card.style.display = 'none';
+            }
+        }
+
+        // 7. Cập nhật các bảng thông báo (Constraints)
+        function updateConstraints(specs) {
+            // Socket Constraint
+            const socketBox = document.getElementById('socketConstraint');
+            if (specs.mb || specs.cpu) {
+                const text = specs.mb ? `Mainboard Socket: ${specs.mb.socket}` : `CPU Socket: ${specs.cpu.socket}`;
+                setText('socketConstraintText', text);
+                socketBox.style.display = 'flex';
+                
+                // Cập nhật badge nhỏ dưới select CPU
+                const cpuBadge = document.getElementById('cpuConstraint');
+                if(specs.mb) {
+                    setText('cpuConstraintText', `Yêu cầu Socket: ${specs.mb.socket}`);
+                    cpuBadge.classList.remove('hidden');
+                } else {
+                    cpuBadge.classList.add('hidden');
+                }
+            } else {
+                socketBox.style.display = 'none';
+                document.getElementById('cpuConstraint').classList.add('hidden');
+                }
+    
+            // RAM Constraint
+            const memBox = document.getElementById('memoryTypeConstraint');
+            if (specs.mb || specs.ram) {
+                const text = specs.mb ? `Mainboard hỗ trợ: ${specs.mb.memoryType}` : `RAM loại: ${specs.ram.memoryType}`;
+                setText('memoryTypeConstraintText', text);
+                memBox.style.display = 'flex';
+                
+                // Cập nhật badge nhỏ dưới select RAM
+                const ramBadge = document.getElementById('ramConstraint');
+                if(specs.mb) {
+                    setText('ramConstraintText', `Yêu cầu: ${specs.mb.memoryType}`);
+                    ramBadge.classList.remove('hidden');
+                } else {
+                    ramBadge.classList.add('hidden');
+                }
+            } else {
+                memBox.style.display = 'none';
+                document.getElementById('ramConstraint').classList.add('hidden');
+            }
+            
+            // Mainboard Badge (hiện khi chọn CPU hoặc RAM)
+            const mbBadge = document.getElementById('mainboardConstraint');
+            const mbText = document.getElementById('mainboardConstraintText');
+            if (mbBadge) {
+                let html = '';
+                if(specs.cpu) html += `<span class="badge badge-primary badge-sm">Socket ${specs.cpu.socket}</span> `;
+                if(specs.ram) html += `<span class="badge badge-accent badge-sm">${specs.ram.memoryType}</span>`;
+                
+                if(html) {
+                    mbText.innerHTML = html;
+                    mbBadge.classList.remove('hidden');
+                } else {
+                    mbBadge.classList.add('hidden');
+                }
+            }
+
+            // M.2 Slots Constraint (hiển thị khi chọn Mainboard)
+            const m2SlotsBox = document.getElementById('m2SlotsConstraint');
+            if (specs.mb && specs.mb.m2Slots !== null && specs.mb.m2Slots !== undefined) {
+                setText('m2SlotsConstraintText', `Mainboard có ${specs.mb.m2Slots} khe M.2`);
+                m2SlotsBox.style.display = 'flex';
+            } else {
+                m2SlotsBox.style.display = 'none';
+                }
+
+            // SATA Ports Constraint (hiển thị khi chọn Mainboard)
+            const sataPortsBox = document.getElementById('sataPortsConstraint');
+            if (specs.mb && specs.mb.sataPorts !== null && specs.mb.sataPorts !== undefined) {
+                setText('sataPortsConstraintText', `Mainboard có ${specs.mb.sataPorts} cổng SATA`);
+                sataPortsBox.style.display = 'flex';
+            } else {
+                sataPortsBox.style.display = 'none';
+            }
+
+            // Storage Interface Constraint (hiển thị khi chọn Storage)
+            const storageInterfaceBox = document.getElementById('storageInterfaceConstraint');
+            if (specs.storage && specs.storage.storageInterface) {
+                setText('storageInterfaceConstraintText', `Ổ cứng sử dụng giao tiếp: ${specs.storage.storageInterface}`);
+                storageInterfaceBox.style.display = 'flex';
+            } else {
+                storageInterfaceBox.style.display = 'none';
+            }
+
+            // Storage Badge (hiện khi chọn Mainboard - hiển thị hỗ trợ M.2 và SATA)
+            const storageBadge = document.getElementById('storageConstraint');
+            const storageBadgeText = document.getElementById('storageConstraintText');
+            if (storageBadge && storageBadgeText) {
+                const constraints = [];
+                if (specs.mb) {
+                    if (specs.mb.m2Slots !== null && specs.mb.m2Slots !== undefined && specs.mb.m2Slots > 0) {
+                        constraints.push(`Hỗ trợ M.2 (${specs.mb.m2Slots} khe)`);
+                    }
+                    if (specs.mb.sataPorts !== null && specs.mb.sataPorts !== undefined && specs.mb.sataPorts > 0) {
+                        constraints.push(`Hỗ trợ SATA (${specs.mb.sataPorts} cổng)`);
+                    }
+                }
+                if (constraints.length > 0) {
+                    storageBadgeText.innerHTML = constraints.map(c => `<span class="badge badge-info badge-sm">${c}</span>`).join(' ');
+                    storageBadge.classList.remove('hidden');
+                } else {
+                    storageBadge.classList.add('hidden');
+            }
+            }
+        }
+
+        // 8. Tính tổng tiền
+            function updateTotalPrice() {
+                let total = 0;
+                Object.values(selects).forEach(sel => {
+                const data = getOptionData(sel);
+                if (data) total += data.price;
+                });
+    
+                const totalEl = document.getElementById('totalPrice');
+                if (totalEl) totalEl.textContent = formatCurrency(total);
+                
+            // Toggle buttons
+                const hasItems = total > 0;
+                document.getElementById('addToCartBtn').disabled = !hasItems;
+                document.getElementById('buyNowBtn').disabled = !hasItems;
+            }
+    
+        // Helpers
+        function setText(id, text) {
+                const el = document.getElementById(id);
+            if (el) el.textContent = text;
+            }
+    
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+            }
+    
+        // Chạy lần đầu
+        handleSelectionChange();
+        });
+
+    // Hàm thêm cấu hình PC vào giỏ hàng hoặc mua ngay
+    function addPCConfigToCart(buyNow) {
+        // Lấy các giá trị từ select
+        const components = ['CPU', 'Mainboard', 'RAM', 'Storage', 'GPU'];
+        const selectedProducts = {};
+        let hasAtLeastOne = false;
+
+        // Thu thập các linh kiện đã chọn
+        components.forEach(comp => {
+            const select = document.getElementById(comp.toLowerCase() + 'Select');
+            if (select && select.value) {
+                selectedProducts[comp] = select.value;
+                hasAtLeastOne = true;
+            }
+        });
+
+        // Kiểm tra có ít nhất một linh kiện được chọn
+        if (!hasAtLeastOne) {
+            alert('Vui lòng chọn ít nhất một linh kiện trước khi thêm vào giỏ hàng!');
+            return;
+        }
+
+        // Debug log
+        console.log('Selected products:', selectedProducts);
+        console.log('Buy now:', buyNow);
+
+        // Sử dụng hidden form có sẵn
+        const targetForm = buyNow ? document.getElementById('buyNowForm') : document.getElementById('addToCartForm');
+        if (!targetForm) {
+            console.error('Form không tồn tại');
+            return;
+        }
+
+        // Xóa các input cũ (trừ buyNow)
+        const existingInputs = targetForm.querySelectorAll('input');
+        existingInputs.forEach(input => {
+            if (input.name !== 'buyNow') {
+                input.remove();
+            }
+        });
+
+        // Thêm các linh kiện đã chọn vào form
+        for (const [key, value] of Object.entries(selectedProducts)) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = key;
+            input.value = value;
+            targetForm.appendChild(input);
+            console.log('Added input:', key, '=', value);
+        }
+
+        // Debug: Log form data before submit
+        const formData = new FormData(targetForm);
+        console.log('Form data before submit:');
+        for (const [key, value] of formData.entries()) {
+            console.log(key, ':', value);
+        }
+
+        // Submit form
+        console.log('Submitting form to:', targetForm.action);
+        targetForm.submit();
+    }
+</script>
+
+    </main>
+
+    
+</body>
+</html>

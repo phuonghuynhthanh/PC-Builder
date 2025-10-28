@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Đơn hàng của tôi</title>
+</head>
+<body>
+    <main>
+        <div class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li>Đơn hàng của tôi</li>
+                </ul>
+            </div>
+
+            <!-- Page Title -->
+            <h1 class="text-4xl font-bold mb-6">Đơn hàng của tôi</h1>
+
+            <!-- Error Message -->
+            <div th:if="${errorMessage}" class="alert alert-error mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Empty Orders -->
+            <div th:if="${orders == null or #lists.isEmpty(orders)}" class="text-center py-12">
+                <div class="card bg-base-200 shadow-xl max-w-md mx-auto">
+                    <div class="card-body items-center text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                        </svg>
+                        <h2 class="card-title text-2xl">Chưa có đơn hàng</h2>
+                        <p class="text-base-content/70">Bạn chưa có đơn hàng nào.</p>
+                        <div class="card-actions justify-center mt-4">
+                            <a th:href="@{/home}" class="btn btn-primary">Tiếp tục mua sắm</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders List -->
+            <div th:if="${orders != null and !#lists.isEmpty(orders)}" class="space-y-4">
+                <div th:each="order : ${orders}" class="card bg-base-100 shadow-lg">
+                    <div class="card-body">
+                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                            <div class="flex-grow">
+                                <h3 class="text-xl font-bold mb-2">
+                                    Đơn hàng #<span th:text="${order.orderId}"></span>
+                                </h3>
+                                <p class="text-sm text-base-content/70 mb-2">
+                                    <span>Ngày đặt: </span>
+                                    <span th:if="${order.orderDate != null}" 
+                                          th:text="${#temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></span>
+                                    <span th:if="${order.orderDate == null}" class="text-error">Chưa có thông tin</span>
+                                </p>
+                                <p class="text-sm text-base-content/70 mb-2">
+                                    <span>Phương thức: </span>
+                                    <span th:if="${order.orderType != null}" 
+                                          th:text="${order.orderType.displayName}"></span>
+                                    <span th:if="${order.orderType == null}" class="text-error">Chưa có thông tin</span>
+                                </p>
+                                <div class="flex items-center gap-2 mt-2">
+                                    <span class="text-sm font-semibold">Trạng thái: </span>
+                                    <div th:if="${order.status != null}" 
+                                         class="badge" 
+                                         th:classappend="${order.status.name() == 'PENDING'} ? 'badge-warning' : 
+                                                         (${order.status.name() == 'PAYMENT_IN_PROGRESS'} ? 'badge-info' :
+                                                         (${order.status.name() == 'PAID'} ? 'badge-success' :
+                                                         (${order.status.name() == 'COMPLETED'} ? 'badge-success' :
+                                                         (${order.status.name() == 'CANCELLED'} ? 'badge-error' :
+                                                         (${order.status.name() == 'FAILED'} ? 'badge-error' : 'badge-warning')))))">
+                                        <span th:text="${order.status.displayName}"></span>
+                                    </div>
+                                    <div th:if="${order.status == null}" class="badge badge-error">
+                                        <span>Không xác định</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="flex flex-col items-end gap-2">
+                                <div class="text-xl font-bold text-primary">
+                                    <span th:if="${order.totalPrice != null}" 
+                                          th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                    <span th:if="${order.totalPrice == null}" class="text-error">Chưa có giá</span>
+                                    <span th:if="${order.totalPrice != null}"> VNĐ</span>
+                                </div>
+                                <a th:href="@{/user/orders/{orderId}(orderId=${order.orderId})}" 
+                                   class="btn btn-primary btn-sm">
+                                    Xem chi tiết
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+

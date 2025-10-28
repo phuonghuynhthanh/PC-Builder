@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Chi tiết sản phẩm</title>
+</head>
+<body>
+    <main>
+        <div class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li><a th:href="@{/products}">Sản phẩm</a></li>
+                    <li th:text="${product.productName}">Chi tiết sản phẩm</li>
+                </ul>
+            </div>
+
+            <!-- Product Detail Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Product Images -->
+                <div class="space-y-4">
+                    <!-- Main Image -->
+                    <div class="card bg-white">
+                        <figure class="aspect-square">
+                            <img th:if="${mainImageUrl != null}"
+                                 th:src="${mainImageUrl}"
+                                 th:alt="${product.productName}"
+                                 class="w-full h-full rounded-lg object-cover" />
+                            <div th:unless="${mainImageUrl != null}" 
+                                 class="w-full h-full flex items-center justify-center text-base-content/50">
+                                No Image
+                            </div>
+                        </figure>
+                    </div>
+                    
+                    <!-- Image Gallery -->
+                    <div th:if="${images != null and !#lists.isEmpty(images)}" class="grid grid-cols-4 gap-2">
+                        <div th:each="image : ${images}" class="card bg-white cursor-pointer">
+                            <figure class="aspect-square">
+                                <img th:src="${image.url}"
+                                     th:alt="${product.productName}"
+                                     class="w-full h-full rounded object-cover" />
+                            </figure>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Info -->
+                <div class="space-y-6">
+                    <!-- Product Name -->
+                    <h1 class="text-4xl font-bold" th:text="${product.productName}">Tên sản phẩm</h1>
+                    
+                    <!-- Category -->
+                    <div class="flex items-center gap-2" th:if="${product.category != null}">
+                        <span class="badge badge-primary" th:text="${product.category.categoryName}">Danh mục</span>
+                        <span class="badge badge-outline" th:text="${product.sku}">SKU: <span th:text="${product.sku}"></span></span>
+                    </div>
+
+                    <!-- Price and Stock Status -->
+                    <div class="card bg-white p-6">
+                        <div class="flex items-center gap-4 flex-wrap">
+                            <div class="text-3xl font-bold text-primary" th:if="${currentPrice != null}">
+                                <span th:text="${#numbers.formatDecimal(currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span> VNĐ</span>
+                            </div>
+                            <div class="text-2xl text-base-content/50" th:if="${currentPrice == null}">
+                                Liên hệ
+                            </div>
+                            <div class="ml-auto flex items-center gap-4">
+                                <div class="badge badge-success badge-lg" th:if="${product.stockQuantity > 0}">
+                                    <span>Còn </span>
+                                    <span th:text="${product.stockQuantity}"></span>
+                                    <span> sản phẩm</span>
+                                </div>
+                                <div class="badge badge-error badge-lg" th:if="${product.stockQuantity == 0}">
+                                    Hết hàng
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="card bg-white p-6" th:if="${product.description != null and !product.description.isEmpty()}">
+                        <h2 class="text-2xl font-bold mb-4">Mô tả sản phẩm</h2>
+                        <p class="text-base-content/80 whitespace-pre-line" th:text="${product.description}">Mô tả sản phẩm</p>
+                    </div>
+
+                    <!-- Success/Error Messages -->
+                    <div th:if="${successMessage}" class="alert alert-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span th:text="${successMessage}"></span>
+                    </div>
+
+                    <div th:if="${errorMessage}" class="alert alert-error">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span th:text="${errorMessage}"></span>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div sec:authorize="isAuthenticated()" class="card bg-white p-6">
+                        <form th:action="@{/user/cart/add}" method="post" class="space-y-4" id="productForm">
+                            <input type="hidden" name="productId" th:value="${product.productId}" />
+                            
+                            <!-- Quantity Input and Action Buttons -->
+                            <div class="flex items-center gap-4 flex-wrap">
+                                <!-- Quantity Input -->
+                                <div class="form-control">
+                                    <div class="flex items-center gap-4">
+                                        <label class="label py-0">
+                                            <span class="label-text font-semibold">Số lượng</span>
+                                        </label>
+                                        <input type="number" 
+                                               name="quantity" 
+                                               id="quantityInput"
+                                               value="1" 
+                                               min="1" 
+                                               th:max="${product.stockQuantity}"
+                                               class="input input-bordered input-lg w-32 text-center"
+                                               th:disabled="${product.stockQuantity == 0}"
+                                               required />
+                                    </div>
+                                </div>
+
+                                <!-- Action Buttons -->
+                                <div class="flex gap-4 flex-1 min-w-[300px]">
+                                    <button type="submit" 
+                                            class="btn btn-primary btn-lg flex-1" 
+                                            th:disabled="${product.stockQuantity == 0 or currentPrice == null}">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                                        </svg>
+                                        Thêm vào giỏ hàng
+                                    </button>
+                                    <button type="button" 
+                                            id="buyNowBtn"
+                                            class="btn btn-secondary btn-lg" 
+                                            th:disabled="${product.stockQuantity == 0 or currentPrice == null}">
+                                        Mua ngay
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                        <script th:inline="javascript">
+                            /*<![CDATA[*/
+                            const buyNowBaseUrl = /*[[@{/user/checkout/buy-now}]]*/ '/user/checkout/buy-now';
+                            
+                            document.getElementById('buyNowBtn').addEventListener('click', function() {
+                                var quantity = document.getElementById('quantityInput').value;
+                                var productId = /*[[${product.productId}]]*/ '';
+                                window.location.href = buyNowBaseUrl + '?productId=' + productId + '&quantity=' + quantity;
+                            });
+                            /*]]>*/
+                        </script>
+                    </div>
+
+                    <!-- Login Prompt for Non-Authenticated Users -->
+                    <div sec:authorize="!isAuthenticated()" class="card bg-white p-6">
+                        <div class="text-center">
+                            <p class="text-lg mb-4">Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng</p>
+                            <div class="flex gap-4 justify-center">
+                                <a th:href="@{/login}" class="btn btn-primary">Đăng nhập</a>
+                                <a th:href="@{/register}" class="btn btn-outline">Đăng ký</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Specifications -->
+                    <div class="card bg-white p-6" th:if="${product.specsJson != null and !product.specsJson.isEmpty()}">
+                        <h2 class="text-2xl font-bold mb-4">Thông số kỹ thuật</h2>
+                        <div id="specsContainer" class="overflow-x-auto">
+                            <table class="table table-zebra w-full">
+                                <tbody id="specsTableBody">
+                                    <!-- Specs will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <script th:inline="javascript">
+                            /*<![CDATA[*/
+                            (function() {
+                                const specsJson = /*[[${product.specsJson}]]*/ '';
+                                if (specsJson && specsJson.trim() !== '') {
+                                    try {
+                                        const specs = JSON.parse(specsJson);
+                                        const tbody = document.getElementById('specsTableBody');
+                                        
+                                        // Load labelMap from external JSON file
+                                        let labelMap = {};
+                                        
+                                        // Function to format value
+                                        function formatValue(key, value) {
+                                            if (typeof value === 'boolean') {
+                                                return value ? 'Có' : 'Không';
+                                            }
+                                            return value;
+                                        }
+                                        
+                                        // Function to get label
+                                        function getLabel(key) {
+                                            return labelMap[key] || key;
+                                        }
+                                        
+                                        // Function to render specs table
+                                        function renderSpecsTable() {
+                                            // Clear existing rows
+                                            tbody.innerHTML = '';
+                                            
+                                            // Create table rows
+                                            for (const [key, value] of Object.entries(specs)) {
+                                                const row = document.createElement('tr');
+                                                const labelCell = document.createElement('td');
+                                                const valueCell = document.createElement('td');
+                                                
+                                                labelCell.className = 'font-semibold';
+                                                labelCell.textContent = getLabel(key);
+                                                
+                                                valueCell.textContent = formatValue(key, value);
+                                                
+                                                row.appendChild(labelCell);
+                                                row.appendChild(valueCell);
+                                                tbody.appendChild(row);
+                                            }
+                                        }
+                                        
+                                        // Load labelMap from JSON file
+                                        const labelMapUrl = /*[[@{/js/spec-labels.json}]]*/ '/pcbuilder/js/spec-labels.json';
+                                        fetch(labelMapUrl)
+                                            .then(response => {
+                                                if (!response.ok) {
+                                                    throw new Error('Failed to load label map');
+                                                }
+                                                return response.json();
+                                            })
+                                            .then(data => {
+                                                labelMap = data;
+                                                renderSpecsTable();
+                                            })
+                                            .catch(error => {
+                                                console.warn('Could not load label map from file, using default labels:', error);
+                                                // Fallback: render with key names if label map fails to load
+                                                renderSpecsTable();
+                                            });
+                                        
+                                    } catch (e) {
+                                        console.error('Error parsing specsJson:', e);
+                                        const tbody = document.getElementById('specsTableBody');
+                                        const row = document.createElement('tr');
+                                        const cell = document.createElement('td');
+                                        cell.colSpan = 2;
+                                        cell.className = 'text-error';
+                                        cell.textContent = 'Không thể hiển thị thông số kỹ thuật';
+                                        row.appendChild(cell);
+                                        tbody.appendChild(row);
+                                    }
+                                }
+                            })();
+                            /*]]>*/
+                        </script>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+

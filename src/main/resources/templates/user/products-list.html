@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Tất cả Sản phẩm</title>
+</head>
+<body>
+    <main>
+        <!-- Header Section -->
+        <div class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li>Sản phẩm</li>
+                </ul>
+            </div>
+
+            <div class="mb-6">
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Tất cả Sản phẩm</h1>
+            </div>
+
+            <!-- Filter Form -->
+            <div class="bg-base-100 rounded-lg border border-base-300 p-4 mb-6">
+                <form method="get" th:action="@{/products}">
+                    <!-- Hidden field để reset về page 1 khi filter -->
+                    <input type="hidden" name="page" value="1" />
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                        <!-- Tìm kiếm theo tên -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Tìm kiếm theo tên</span>
+                            </label>
+                            <input type="text" 
+                                   name="name" 
+                                   th:value="${filterName != null ? filterName : ''}"
+                                   placeholder="Nhập tên sản phẩm..." 
+                                   class="input input-bordered w-full" />
+                        </div>
+                        
+                        <!-- Danh mục -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Danh mục</span>
+                            </label>
+                            <select name="categoryId" class="select select-bordered w-full">
+                                <option value="">Tất cả</option>
+                                <option th:each="category : ${allCategories}" 
+                                        th:value="${category.categoryId}" 
+                                        th:text="${category.categoryName}"
+                                        th:selected="${filterCategoryId != null && filterCategoryId == category.categoryId}">
+                                </option>
+                            </select>
+                        </div>
+                        
+                        <!-- Giá tối thiểu -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Giá tối thiểu (VNĐ)</span>
+                            </label>
+                            <input type="number" 
+                                   name="minPrice" 
+                                   th:value="${filterMinPrice != null ? filterMinPrice : ''}"
+                                   min="0" 
+                                   step="1000"
+                                   class="input input-bordered w-full" 
+                                   placeholder="0" />
+                        </div>
+                        
+                        <!-- Giá tối đa -->
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Giá tối đa (VNĐ)</span>
+                            </label>
+                            <input type="number" 
+                                   name="maxPrice" 
+                                   th:value="${filterMaxPrice != null ? filterMaxPrice : ''}"
+                                   min="0" 
+                                   step="1000"
+                                   class="input input-bordered w-full" 
+                                   placeholder="Không giới hạn" />
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="form-control">
+                            <div class="flex gap-2">
+                                <button type="submit" class="btn btn-primary flex-1">Tìm kiếm</button>
+                                <a th:href="@{/products}" 
+                                   th:if="${filterName != null and !#strings.isEmpty(filterName) || filterCategoryId != null || (filterMinPrice != null and !#strings.isEmpty(filterMinPrice)) || (filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice))}"
+                                   class="btn btn-ghost">Xóa bộ lọc</a>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Products Grid -->
+            <div th:if="${products != null and !#lists.isEmpty(products)}" 
+                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+                <a th:each="productData : ${products}" 
+                   th:href="@{/product/{id}(id=${productData.product.productId})}"
+                   class="card bg-base-100 cursor-pointer">
+                    <figure class="px-4 pt-4">
+                        <img th:if="${productData.imageUrl != null}"
+                             th:src="${productData.imageUrl}" 
+                             th:alt="${productData.product.productName}"
+                             class="rounded-xl h-55 w-full object-cover" />
+                        <div th:unless="${productData.imageUrl != null}" 
+                             class="rounded-xl h-55 w-full bg-base-200 flex items-center justify-center">
+                            <span class="text-base-content/50">No Image</span>
+                        </div>
+                    </figure>
+                    <div class="card-body">
+                        <h3 class="card-title text-lg line-clamp-2" 
+                            th:text="${productData.product.productName}">
+                            Tên sản phẩm
+                        </h3>
+                        <p class="text-sm text-base-content/70 line-clamp-2" 
+                           th:text="${productData.product.description}">
+                            Mô tả sản phẩm
+                        </p>
+                        <div class="card-actions justify-between items-center mt-4">
+                            <div class="text-xl font-bold text-primary" th:if="${productData.currentPrice != null}">
+                                <span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span> VNĐ</span>
+                            </div>
+                            <div class="text-lg text-base-content/50" th:if="${productData.currentPrice == null}">
+                                Liên hệ
+                            </div>
+                            <div class="badge badge-outline" th:if="${productData.product.stockQuantity > 0}">
+                                <span>Còn </span>
+                                <span th:text="${productData.product.stockQuantity}"></span>
+                                <span> sản phẩm</span>
+                            </div>
+                            <div class="badge badge-error" 
+                                 th:if="${productData.product.stockQuantity == 0}">
+                                Hết hàng
+                            </div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Empty State -->
+            <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center py-12">
+                <p class="text-lg text-base-content/70">Hiện chưa có sản phẩm nào.</p>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${productPage != null and productPage.totalPages > 1}" class="flex justify-center mt-6">
+                <div class="join">
+                    <!-- First Page -->
+                    <a th:href="@{/products(page=1, size=${productPage.size}, name=${filterName != null ? filterName : ''}, categoryId=${filterCategoryId}, minPrice=${filterMinPrice != null ? filterMinPrice : ''}, maxPrice=${filterMaxPrice != null ? filterMaxPrice : ''})}"
+                       th:classappend="${productPage.first ? 'btn-disabled' : ''}"
+                       class="join-item btn btn-sm">«</a>
+
+                    <!-- Previous Page -->
+                    <a th:href="@{/products(page=${productPage.number}, size=${productPage.size}, name=${filterName != null ? filterName : ''}, categoryId=${filterCategoryId}, minPrice=${filterMinPrice != null ? filterMinPrice : ''}, maxPrice=${filterMaxPrice != null ? filterMaxPrice : ''})}"
+                       th:classappend="${productPage.first ? 'btn-disabled' : ''}"
+                       class="join-item btn btn-sm">‹</a>
+
+                    <!-- Page Numbers -->
+                    <a th:each="pageNumber : ${pageNumbers}"
+                       th:if="${pageNumber >= (productPage.number + 1) - 1 and pageNumber <= (productPage.number + 1) + 3}"
+                       th:text="${pageNumber}"
+                       th:href="@{/products(page=${pageNumber}, size=${productPage.size}, name=${filterName != null ? filterName : ''}, categoryId=${filterCategoryId}, minPrice=${filterMinPrice != null ? filterMinPrice : ''}, maxPrice=${filterMaxPrice != null ? filterMaxPrice : ''})}"
+                       th:classappend="${pageNumber == productPage.number + 1} ? 'btn-active btn-primary' : ''"
+                       class="join-item btn btn-sm"></a>
+
+                    <!-- Next Page -->
+                    <a th:href="@{/products(page=${productPage.number + 2}, size=${productPage.size}, name=${filterName != null ? filterName : ''}, categoryId=${filterCategoryId}, minPrice=${filterMinPrice != null ? filterMinPrice : ''}, maxPrice=${filterMaxPrice != null ? filterMaxPrice : ''})}"
+                       th:classappend="${productPage.last ? 'btn-disabled' : ''}"
+                       class="join-item btn btn-sm">›</a>
+
+                    <!-- Last Page -->
+                    <a th:href="@{/products(page=${productPage.totalPages}, size=${productPage.size}, name=${filterName != null ? filterName : ''}, categoryId=${filterCategoryId}, minPrice=${filterMinPrice != null ? filterMinPrice : ''}, maxPrice=${filterMaxPrice != null ? filterMaxPrice : ''})}"
+                       th:classappend="${productPage.last ? 'btn-disabled' : ''}"
+                       class="join-item btn btn-sm">»</a>
+                </div>
+            </div>
+
+            <!-- Pagination Info -->
+            <div th:if="${productPage != null}" class="flex justify-center mt-4 text-sm text-base-content/70">
+                <span>Hiển thị <span th:text="${productPage.number * productPage.size + 1}">1</span> - 
+                      <span th:text="${productPage.number * productPage.size + productPage.numberOfElements}">10</span> 
+                      trong tổng số <span th:text="${productPage.totalElements}">0</span> sản phẩm
+                      (Trang <span th:text="${productPage.number + 1}">1</span>/<span th:text="${productPage.totalPages}">1</span>)
+                </span>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

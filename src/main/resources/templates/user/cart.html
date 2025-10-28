@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Giỏ hàng</title>
+</head>
+<body>
+    <main>
+        <div class="container mx-auto px-4 py-8">
+            <!-- Breadcrumb -->
+            <div class="breadcrumbs text-sm mb-6">
+                <ul>
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li>Giỏ hàng</li>
+                </ul>
+            </div>
+
+            <!-- Page Title -->
+            <h1 class="text-4xl font-bold mb-6">Giỏ hàng của tôi</h1>
+
+            <!-- Success/Error Messages -->
+            <div th:if="${successMessage}" class="alert alert-success mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span th:text="${successMessage}"></span>
+            </div>
+
+            <div th:if="${errorMessage}" class="alert alert-error mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span th:text="${errorMessage}"></span>
+            </div>
+
+            <!-- Empty Cart -->
+            <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="text-center py-12">
+                <div class="card bg-base-200 shadow-xl max-w-md mx-auto">
+                    <div class="card-body items-center text-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                        </svg>
+                        <h2 class="card-title text-2xl">Giỏ hàng trống</h2>
+                        <p class="text-base-content/70">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+                        <div class="card-actions justify-center mt-4">
+                            <a th:href="@{/home}" class="btn btn-primary">Tiếp tục mua sắm</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Cart Items -->
+            <div th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Cart Items List -->
+                <div class="lg:col-span-2 space-y-4">
+                    <div th:each="item : ${cartItems}" class="card bg-base-100 shadow-lg">
+                        <div class="card-body">
+                            <div class="flex flex-col md:flex-row gap-4">
+                                <!-- Product Image -->
+                                <div class="flex-shrink-0">
+                                    <a th:href="@{/product/{id}(id=${item.productId})}">
+                                        <div class="w-32 h-32 rounded-lg overflow-hidden bg-base-200">
+                                            <img th:if="${item.imageUrl != null}"
+                                                 th:src="${item.imageUrl}"
+                                                 th:alt="${item.productName}"
+                                                 class="w-full h-full object-cover" />
+                                            <div th:unless="${item.imageUrl != null}" 
+                                                 class="w-full h-full flex items-center justify-center text-base-content/50">
+                                                No Image
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+
+                                <!-- Product Info -->
+                                <div class="flex-grow">
+                                    <h3 class="card-title text-lg mb-2">
+                                        <a th:href="@{/product/{id}(id=${item.productId})}" 
+                                           th:text="${item.productName}" 
+                                           class="hover:text-primary">
+                                            Tên sản phẩm
+                                        </a>
+                                    </h3>
+                                    <p class="text-sm text-base-content/70 mb-2">
+                                        <span>SKU: </span>
+                                        <span th:text="${item.sku}"></span>
+                                    </p>
+                                    <div class="text-xl font-bold text-primary mb-4">
+                                        <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></span>
+                                        <span> VNĐ</span>
+                                    </div>
+
+                                    <!-- Quantity and Actions -->
+                                    <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                                        <!-- Quantity Update Form -->
+                                        <form th:action="@{/user/cart/update}" method="post" class="flex items-center gap-2">
+                                            <input type="hidden" name="productId" th:value="${item.productId}" />
+                                            <label class="text-sm font-semibold">Số lượng:</label>
+                                            <input type="number" 
+                                                   name="quantity" 
+                                                   th:value="${item.quantity}"
+                                                   min="1" 
+                                                   th:max="${item.stockQuantity}"
+                                                   class="input input-bordered input-sm w-20 text-center" />
+                                            <button type="submit" class="btn btn-sm btn-primary">Cập nhật</button>
+                                        </form>
+
+                                        <!-- Remove Button -->
+                                        <form th:action="@{/user/cart/remove}" method="post" class="flex-shrink-0">
+                                            <input type="hidden" name="productId" th:value="${item.productId}" />
+                                            <button type="submit" class="btn btn-sm btn-error btn-outline">
+                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                                Xóa
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Stock Status -->
+                                    <div class="mt-2">
+                                        <div class="badge badge-success" th:if="${item.stockQuantity > 0}">
+                                            <span>Còn </span>
+                                            <span th:text="${item.stockQuantity}"></span>
+                                            <span> sản phẩm</span>
+                                        </div>
+                                        <div class="badge badge-error" th:if="${item.stockQuantity == 0}">
+                                            Hết hàng
+                                        </div>
+                                    </div>
+
+                                    <!-- Item Total -->
+                                    <div class="mt-2 text-right">
+                                        <span class="text-sm text-base-content/70">Thành tiền: </span>
+                                        <span class="text-lg font-bold text-primary">
+                                            <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')}"></span>
+                                            <span> VNĐ</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Cart Summary -->
+                <div class="lg:col-span-1">
+                    <div class="card bg-base-100 shadow-xl sticky top-4">
+                        <div class="card-body">
+                            <h2 class="card-title text-2xl mb-4">Tóm tắt đơn hàng</h2>
+                            
+                            <div class="space-y-2 mb-4">
+                                <div class="flex justify-between">
+                                    <span>Tổng số lượng:</span>
+                                    <span class="font-semibold" th:text="${cartItemCount}"></span>
+                                </div>
+                                <div class="divider my-2"></div>
+                                <div class="flex justify-between text-lg">
+                                    <span class="font-bold">Tổng tiền:</span>
+                                    <span class="font-bold text-primary text-xl">
+                                        <span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')}"></span>
+                                        <span> VNĐ</span>
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div class="card-actions flex-col gap-2">
+                                <a th:href="@{/home}" class="btn btn-outline btn-block">Tiếp tục mua sắm</a>
+                                <a th:href="@{/user/checkout}" class="btn btn-primary btn-block">
+                                    Thanh toán
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
+
