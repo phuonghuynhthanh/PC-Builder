@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Nhà cung cấp</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Nhà cung cấp</h1>
+        <a th:href="@{/admin/suppliers/new}" class="btn btn-primary">
+            Thêm mới Nhà cung cấp
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span> <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span> <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/suppliers}">
+            <!-- Hidden field để reset về page 1 khi submit filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm theo tên hoặc thông tin liên hệ (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm</span>
+                    </label>
+                    <input type="text" 
+                           name="search" 
+                           th:value="${search != null ? search : ''}"
+                           class="input input-bordered w-full" 
+                           placeholder="Tên nhà cung cấp hoặc thông tin liên hệ..." />
+                </div>
+                
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="supplierStatus : ${supplierStatuses}" 
+                                th:value="${supplierStatus.name()}" 
+                                th:text="${supplierStatus.displayName}"
+                                th:selected="${status != null && status == supplierStatus}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Số items mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${currentSize != null ? currentSize : (supplierPage != null ? supplierPage.size : 10)}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/suppliers(page=1, size=${currentSize != null ? currentSize : (supplierPage != null ? supplierPage.size : 10)})}" 
+                           th:if="${search != null || status != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">Tên Nhà cung cấp <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Thông tin liên hệ <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sup : ${supplierPage.content}">
+                <td th:text="${sup.supplierId}">1</td>
+                <td th:text="${sup.supplierName}">Nhà phân phối An Phát</td>
+                <td th:text="${sup.contactInfo}">contact@anphat.com</td>
+                <td>
+                            <span th:if="${sup.status.name() == 'ACTIVE'}"
+                                  class="badge badge-success badge-outline">
+                                Hoạt động
+                            </span>
+                    <span th:if="${sup.status.name() == 'INACTIVE'}"
+                          class="badge badge-error badge-outline">
+                                Ngưng
+                            </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/suppliers/edit/{id}(id=${sup.supplierId})}"
+                       class="btn btn-sm btn-warning">Sửa</a>
+                    <a th:if="${sup.status.name() == 'ACTIVE'}"
+                       th:href="@{/admin/suppliers/delete/{id}(id=${sup.supplierId})}"
+                       class="btn btn-sm btn-error"
+                       onclick="return confirm('Bạn có chắc chắn muốn ẩn nhà cung cấp này?')">Ẩn</a>
+                </td>
+            </tr>
+            <tr th:if="${supplierPage.empty}">
+                <td colspan="5" class="text-center">Không tìm thấy nhà cung cấp nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${supplierPage.totalPages > 1}" th:with="
+        searchStr=${search != null && !search.isEmpty() ? search : null},
+        statusStr=${status != null ? status.name() : null}
+    " class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/admin/suppliers(page=1, size=${supplierPage.size}, search=${searchStr}, status=${statusStr})}"
+               th:classappend="${supplierPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/admin/suppliers(page=${supplierPage.number}, size=${supplierPage.size}, search=${searchStr}, status=${statusStr})}"
+               th:classappend="${supplierPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= supplierPage.number and pageNumber <= supplierPage.number + 4}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/suppliers(page=${pageNumber}, size=${supplierPage.size}, search=${searchStr}, status=${statusStr})}"
+               th:classappend="${pageNumber == supplierPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/admin/suppliers(page=${supplierPage.number + 2}, size=${supplierPage.size}, search=${searchStr}, status=${statusStr})}"
+               th:classappend="${supplierPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/admin/suppliers(page=${supplierPage.totalPages}, size=${supplierPage.size}, search=${searchStr}, status=${statusStr})}"
+               th:classappend="${supplierPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <!-- Pagination Info -->
+    <div class="flex justify-center mt-4 text-sm text-base-content/70">
+        <span>Hiển thị <span th:text="${supplierPage.number * supplierPage.size + 1}">1</span> - 
+              <span th:text="${supplierPage.number * supplierPage.size + supplierPage.numberOfElements}">10</span> 
+              trong tổng số <span th:text="${supplierPage.totalElements}">0</span> nhà cung cấp</span>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

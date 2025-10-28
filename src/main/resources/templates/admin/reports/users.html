@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Báo cáo Người dùng</title>
+</head>
+<body>
+    <main th:fragment="main">
+        <div class="container mx-auto p-4">
+            <h1 class="text-3xl font-bold mb-6">Báo cáo Người dùng</h1>
+
+            <!-- Global Period Selector -->
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Chọn khoảng thời gian (áp dụng cho tất cả biểu đồ)</span>
+                        </label>
+                        <select id="globalPeriod" class="select select-bordered select-lg w-full max-w-xs" onchange="applyGlobalPeriod()">
+                            <option value="">Chọn khoảng thời gian</option>
+                            <option value="1" th:selected="${globalPeriod == '1'}">1 ngày</option>
+                            <option value="3" th:selected="${globalPeriod == '3'}">3 ngày</option>
+                            <option value="7" th:selected="${globalPeriod == '7'}">1 tuần</option>
+                            <option value="14" th:selected="${globalPeriod == '14'}">2 tuần</option>
+                            <option value="30" th:selected="${globalPeriod == '30'}">1 tháng</option>
+                            <option value="90" th:selected="${globalPeriod == '90'}">3 tháng</option>
+                            <option value="180" th:selected="${globalPeriod == '180'}">6 tháng</option>
+                            <option value="365" th:selected="${globalPeriod == '365'}">1 năm</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Users by Time Period -->
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="card-title">Người dùng mới theo thời gian</h2>
+                    </div>
+                    <canvas id="newUsersByTimeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Users by Status and Role -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="card-title">Phân bổ người dùng theo trạng thái</h2>
+                        </div>
+                        <canvas id="usersByStatusChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body flex flex-col">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="card-title">Người dùng theo vai trò</h2>
+                        </div>
+                        <canvas id="usersByRoleChart" class="mt-auto" style="height: 600px !important;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Customers -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="card-title">Top khách hàng (theo số đơn hàng - Top 5)</h2>
+                        </div>
+                        <canvas id="topCustomersByOrdersChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card bg-base-100 shadow-xl">
+                    <div class="card-body">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="card-title">Top khách hàng (theo doanh thu - Top 5)</h2>
+                        </div>
+                        <canvas id="topCustomersByRevenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            // New Users by Time Period
+            const newUsersByTimeData = /*[[${newUsersByTime}]]*/ [];
+            const newUsersByTimeLabels = newUsersByTimeData.map(item => item.label);
+            const newUsersByTimeValues = newUsersByTimeData.map(item => item.value);
+
+            new Chart(document.getElementById('newUsersByTimeChart'), {
+                type: 'line',
+                data: {
+                    labels: newUsersByTimeLabels,
+                    datasets: [{
+                        label: 'Người dùng mới',
+                        data: newUsersByTimeValues,
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: true },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Người dùng mới: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Users by Status
+            const usersByStatusData = /*[[${usersByStatus}]]*/ [];
+            const usersByStatusLabels = usersByStatusData.map(item => item.label);
+            const usersByStatusValues = usersByStatusData.map(item => item.value);
+
+            new Chart(document.getElementById('usersByStatusChart'), {
+                type: 'pie',
+                data: {
+                    labels: usersByStatusLabels,
+                    datasets: [{
+                        data: usersByStatusValues,
+                        backgroundColor: [
+                            'rgba(34, 197, 94, 0.8)',
+                            'rgba(251, 191, 36, 0.8)',
+                            'rgba(239, 68, 68, 0.8)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + ' người dùng';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Users by Role
+            const usersByRoleData = /*[[${usersByRole}]]*/ [];
+            const usersByRoleLabels = usersByRoleData.map(item => item.label);
+            const usersByRoleValues = usersByRoleData.map(item => item.value);
+
+            new Chart(document.getElementById('usersByRoleChart'), {
+                type: 'bar',
+                data: {
+                    labels: usersByRoleLabels,
+                    datasets: [{
+                        label: 'Số người dùng',
+                        data: usersByRoleValues,
+                        backgroundColor: 'rgba(168, 85, 247, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Số người dùng: ' + context.parsed.y;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Top Customers by Orders
+            const topCustomersByOrdersData = /*[[${topCustomersByOrders}]]*/ [];
+            const topCustomersByOrdersLabels = topCustomersByOrdersData.map(item => item.label.length > 20 ? item.label.substring(0, 20) + '...' : item.label);
+            const topCustomersByOrdersValues = topCustomersByOrdersData.map(item => item.value);
+
+            new Chart(document.getElementById('topCustomersByOrdersChart'), {
+                type: 'bar',
+                data: {
+                    labels: topCustomersByOrdersLabels,
+                    datasets: [{
+                        label: 'Số đơn hàng',
+                        data: topCustomersByOrdersValues,
+                        backgroundColor: 'rgba(34, 197, 94, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Số đơn: ' + context.parsed.x;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Top Customers by Revenue
+            const topCustomersByRevenueData = /*[[${topCustomersByRevenue}]]*/ [];
+            const topCustomersByRevenueLabels = topCustomersByRevenueData.map(item => item.label.length > 20 ? item.label.substring(0, 20) + '...' : item.label);
+            const topCustomersByRevenueValues = topCustomersByRevenueData.map(item => item.value);
+
+            new Chart(document.getElementById('topCustomersByRevenueChart'), {
+                type: 'bar',
+                data: {
+                    labels: topCustomersByRevenueLabels,
+                    datasets: [{
+                        label: 'Doanh thu (VNĐ)',
+                        data: topCustomersByRevenueValues,
+                        backgroundColor: 'rgba(251, 191, 36, 0.8)'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return 'Doanh thu: ' + new Intl.NumberFormat('vi-VN').format(context.parsed.x) + ' VNĐ';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value) + ' VNĐ';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Global period selector
+            function applyGlobalPeriod() {
+                const days = parseInt(document.getElementById('globalPeriod').value);
+                if (days && !isNaN(days)) {
+                    const params = new URLSearchParams();
+                    params.append('globalPeriod', days);
+                    window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+                }
+            }
+
+            // Filter functions
+            function filterNewUsersByTimeChart() {
+                const globalPeriod = document.getElementById('globalPeriod').value;
+                const params = new URLSearchParams();
+                if (globalPeriod) params.append('globalPeriod', globalPeriod);
+                window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+            }
+
+            function filterUsersByStatusChart() {
+                const globalPeriod = document.getElementById('globalPeriod').value;
+                const params = new URLSearchParams();
+                if (globalPeriod) params.append('globalPeriod', globalPeriod);
+                window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+            }
+
+            function filterUsersByRoleChart() {
+                const globalPeriod = document.getElementById('globalPeriod').value;
+                const params = new URLSearchParams();
+                if (globalPeriod) params.append('globalPeriod', globalPeriod);
+                window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+            }
+
+            function filterTopCustomersByOrdersChart() {
+                const limit = document.getElementById('topCustomersByOrdersLimit').value;
+                const globalPeriod = document.getElementById('globalPeriod').value;
+                const params = new URLSearchParams();
+                if (globalPeriod) params.append('globalPeriod', globalPeriod);
+                if (limit) params.append('topCustomersByOrdersLimit', limit);
+                window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+            }
+
+            function filterTopCustomersByRevenueChart() {
+                const limit = document.getElementById('topCustomersByRevenueLimit').value;
+                const globalPeriod = document.getElementById('globalPeriod').value;
+                const params = new URLSearchParams();
+                if (globalPeriod) params.append('globalPeriod', globalPeriod);
+                if (limit) params.append('topCustomersByRevenueLimit', limit);
+                window.location.href = '/pcbuilder/admin/reports/users?' + params.toString();
+            }
+            /*]]>*/
+        </script>
+    </main>
+</body>
+</html>
+

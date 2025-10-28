@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Sản phẩm</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Sản phẩm</h1>
+        <a th:href="@{/admin/products/new}" class="btn btn-primary">
+            Thêm mới Sản phẩm
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span> <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span> <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/products}">
+            <!-- Hidden field để reset về page 1 khi filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm theo tên (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm theo tên</span>
+                    </label>
+                    <input type="text" 
+                           name="productName" 
+                           th:value="${searchProductName != null ? searchProductName : ''}"
+                           placeholder="Nhập tên sản phẩm..." 
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Danh mục -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Danh mục</span>
+                    </label>
+                    <select name="categoryId" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="category : ${allCategories}" 
+                                th:value="${category.categoryId}" 
+                                th:text="${category.categoryName}"
+                                th:selected="${selectedCategoryId != null && selectedCategoryId == category.categoryId}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="productStatus : ${productStatuses}" 
+                                th:value="${productStatus.code}" 
+                                th:text="${productStatus.displayName}"
+                                th:selected="${selectedStatus != null && selectedStatus == productStatus.code}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Số item mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số item/trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${currentSize != null ? currentSize : 10}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+            </div>
+            
+            <!-- Filter Row 2: Additional filters (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Số lượng < x -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số lượng < x</span>
+                    </label>
+                    <input type="number" 
+                           name="maxStockQuantity" 
+                           th:value="${selectedMaxStockQuantity != null ? selectedMaxStockQuantity : ''}"
+                           min="0" 
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="Nhập số lượng" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/products(page=1, size=${currentSize != null ? currentSize : 10})}" 
+                           th:if="${searchProductName != null || selectedCategoryId != null || selectedStatus != null || selectedMaxStockQuantity != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">SKU <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Tên Sản phẩm <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Danh mục <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="4" data-type="number">Tồn kho <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="prod : ${productPage.content}">
+                <td th:text="${prod.productId}">1</td>
+                <td th:text="${prod.sku}" class="font-mono text-sm">CPU_INTEL_I5</td>
+                <td th:text="${prod.productName}" class="max-w-xs truncate">Intel Core i5-13400F</td>
+                <td th:text="${prod.category?.categoryName}">CPU</td>
+                <td th:text="${prod.stockQuantity}">50</td>
+                <td>
+                            <span th:switch="${prod.status.name()}" class="badge badge-outline"
+                                  th:classappend="${prod.status.name() == 'ACTIVE' ? 'badge-success' :
+                                                   prod.status.name() == 'INACTIVE' ? 'badge-error' :
+                                                   prod.status.name() == 'ARCHIVED' ? 'badge-warning' : ''}"
+                                  th:text="${prod.status.displayName}">
+                            </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/products/edit/{id}(id=${prod.productId})}"
+                       class="btn btn-sm btn-warning">Sửa</a>
+                    <a th:href="@{/admin/products/price-history/{id}(id=${prod.productId})}"
+                       class="btn btn-sm btn-info">Lịch sử giá</a>
+                    <a th:href="@{/admin/products/{id}/images(id=${prod.productId})}"
+                       class="btn btn-sm btn-secondary">Quản lý hình ảnh</a>
+                    <a th:if="${prod.status.name() == 'ACTIVE'}"
+                       th:href="@{/admin/products/delete/{id}(id=${prod.productId})}"
+                       class="btn btn-sm btn-error"
+                       onclick="return confirm('Bạn có chắc chắn muốn ẩn sản phẩm này?')">Ẩn</a>
+                    <a th:if="${prod.status.name() == 'INACTIVE'}"
+                       th:href="@{/admin/products/activate/{id}(id=${prod.productId})}"
+                       class="btn btn-sm btn-success"
+                       onclick="return confirm('Bạn có chắc chắn muốn hiển thị lại sản phẩm này?')">Hiện</a>
+                </td>
+            </tr>
+            <tr th:if="${productPage.empty}">
+                <td colspan="7" class="text-center">Không tìm thấy sản phẩm nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div th:if="${productPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/admin/products(page=1, size=${productPage.size}, categoryId=${selectedCategoryId}, productName=${searchProductName}, maxStockQuantity=${selectedMaxStockQuantity}, status=${selectedStatus})}"
+               th:classappend="${productPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/admin/products(page=${productPage.number}, size=${productPage.size}, categoryId=${selectedCategoryId}, productName=${searchProductName}, maxStockQuantity=${selectedMaxStockQuantity}, status=${selectedStatus})}"
+               th:classappend="${productPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= (productPage.number + 1) - 1 and pageNumber <= (productPage.number + 1) + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/products(page=${pageNumber}, size=${productPage.size}, categoryId=${selectedCategoryId}, productName=${searchProductName}, maxStockQuantity=${selectedMaxStockQuantity}, status=${selectedStatus})}"
+               th:classappend="${pageNumber == productPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/admin/products(page=${productPage.number + 2}, size=${productPage.size}, categoryId=${selectedCategoryId}, productName=${searchProductName}, maxStockQuantity=${selectedMaxStockQuantity}, status=${selectedStatus})}"
+               th:classappend="${productPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/admin/products(page=${productPage.totalPages}, size=${productPage.size}, categoryId=${selectedCategoryId}, productName=${searchProductName}, maxStockQuantity=${selectedMaxStockQuantity}, status=${selectedStatus})}"
+               th:classappend="${productPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

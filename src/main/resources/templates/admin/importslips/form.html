@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Chi tiết Phiếu nhập</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">📥</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Chi tiết Phiếu nhập</h1>
+                <p class="text-sm text-base-content/70 mt-1">Thông tin chi tiết phiếu nhập và sản phẩm</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div th:if="${importSlip}" class="space-y-6">
+        <!-- Import Slip Basic Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                    </svg>
+                    Thông tin cơ bản
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">ID Phiếu nhập</span>
+                        </label>
+                        <div class="text-lg font-mono" th:text="${importSlip.importSlipId}">#12345</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Ngày nhập</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.importDate != null ? #temporals.format(importSlip.importDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                            01/01/2024 10:00
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Trạng thái</span>
+                        </label>
+                        <div>
+                            <span th:switch="${importSlip.status.name()}" class="badge badge-outline badge-lg"
+                                  th:classappend="${importSlip.status.name() == 'CREATED' ? 'badge-warning' :
+                                                   importSlip.status.name() == 'CONFIRMED_FULL' ? 'badge-info' :
+                                                   importSlip.status.name() == 'CONFIRMED_PARTIAL' ? 'badge-warning' :
+                                                   importSlip.status.name() == 'COMPLETED' ? 'badge-success' :
+                                                   importSlip.status.name() == 'CANCELLED' ? 'badge-error' : ''}"
+                                  th:text="${importSlip.status.displayName}">
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Tổng tiền</span>
+                        </label>
+                        <div class="text-lg font-bold text-primary" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                            1,000,000 ₫
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Ngày tạo</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.createdAt != null ? #temporals.format(importSlip.createdAt, 'dd/MM/yyyy HH:mm') : '-'}">
+                            01/01/2024 10:00
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Ngày cập nhật</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.updatedAt != null ? #temporals.format(importSlip.updatedAt, 'dd/MM/yyyy HH:mm') : '-'}">
+                            01/01/2024 10:00
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Supplier Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H21m-1.125-4.5V9.75m0 0h-1.5m1.5 0v-1.5m0 1.5h-1.5m-6.75 3h6.75m0 0h-1.5m1.5 0v-1.5m0 1.5v1.5m0-6.75h-1.5m1.5 0v-1.5m0 1.5h-1.5" />
+                    </svg>
+                    Thông tin Nhà cung cấp
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" th:if="${importSlip.supplier != null}">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Tên nhà cung cấp</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.supplier.supplierName}">Nhà cung cấp ABC</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Thông tin liên hệ</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.supplier.contactInfo ?: '-'}">contact@example.com</div>
+                    </div>
+                </div>
+                <div th:if="${importSlip.supplier == null}" class="text-base-content/70">Không có thông tin nhà cung cấp</div>
+            </div>
+        </div>
+
+        <!-- Admin Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                    </svg>
+                    Thông tin Người tạo
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" th:if="${importSlip.admin != null}">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Email</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.admin.email}">admin@example.com</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Họ tên</span>
+                        </label>
+                        <div class="text-lg" th:text="${importSlip.admin.fullName ?: '-'}">Admin User</div>
+                    </div>
+                </div>
+                <div th:if="${importSlip.admin == null}" class="text-base-content/70">Không có thông tin người tạo</div>
+            </div>
+        </div>
+
+        <!-- Import Slip Details Table -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                    </svg>
+                    Chi tiết sản phẩm
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên sản phẩm</th>
+                            <th>SKU</th>
+                            <th>Số lượng</th>
+                            <th>Giá nhập</th>
+                            <th>Thành tiền</th>
+                            <th th:if="${importSlip.status.name() != 'CREATED'}">Thực tế</th>
+                            <th th:if="${importSlip.status.name() != 'CREATED'}">Hình ảnh minh chứng</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="detail, iterStat : ${importSlip.importSlipDetails}"
+                            th:classappend="${importSlip.status.name() != 'CREATED' and detail.actualQuantity != null and detail.actualQuantity != detail.quantity ? 'bg-warning/20 border-l-4 border-warning' : ''}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td th:text="${detail.product != null ? detail.product.productName : '-'}">Sản phẩm A</td>
+                            <td class="font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
+                            <td th:text="${detail.quantity}">2</td>
+                            <td th:text="${#numbers.formatDecimal(detail.importPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">500,000 ₫</td>
+                            <td class="font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.importPrice.doubleValue(), 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                                1,000,000 ₫
+                            </td>
+                            <td th:if="${importSlip.status.name() != 'CREATED'}">
+                                <span th:if="${detail.actualQuantity != null}" 
+                                      th:text="${detail.actualQuantity}"
+                                      th:classappend="${detail.actualQuantity != detail.quantity ? 'font-bold text-warning' : ''}">-</span>
+                                <span th:if="${detail.actualQuantity == null}" class="text-base-content/50">-</span>
+                            </td>
+                            <td th:if="${importSlip.status.name() != 'CREATED'}" class="text-center">
+                                <a th:if="${detail.evidenceImageUrl != null and !#strings.isEmpty(detail.evidenceImageUrl)}" 
+                                   th:href="${detail.evidenceImageUrl}" 
+                                   target="_blank" 
+                                   class="link link-primary inline-block">
+                                    <img th:src="${detail.evidenceImageUrl}" 
+                                         alt="Hình ảnh minh chứng" 
+                                         class="w-16 h-16 object-cover rounded cursor-pointer hover:opacity-80 mx-auto"
+                                         title="Click để xem ảnh lớn" />
+                                </a>
+                                <span th:if="${detail.evidenceImageUrl == null or #strings.isEmpty(detail.evidenceImageUrl)}" class="text-base-content/50">-</span>
+                            </td>
+                        </tr>
+                        <tr th:if="${importSlip.importSlipDetails == null or importSlip.importSlipDetails.isEmpty()}">
+                            <td th:attr="colspan=${importSlip.status.name() != 'CREATED' ? 8 : 6}" class="text-center">Không có sản phẩm nào trong phiếu nhập này.</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <th th:attr="colspan=${importSlip.status.name() != 'CREATED' ? 5 : 5}" class="text-right">Tổng tiền:</th>
+                            <th class="text-primary text-lg" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                                1,000,000 ₫
+                            </th>
+                            <th th:if="${importSlip.status.name() != 'CREATED'}"></th>
+                            <th th:if="${importSlip.status.name() != 'CREATED'}"></th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Update Status Form -->
+        <div class="card bg-base-100 shadow-xl" th:if="${importSlip.status.name() != 'COMPLETED' and importSlip.status.name() != 'CANCELLED'}">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.425.5.765.924.765h1.51a2.25 2.25 0 0 1 2.25 2.25v1.5a2.25 2.25 0 0 1-2.25 2.25h-1.51a.75.75 0 0 0-.924.765l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.063-.425-.5-.765-.924-.765H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75A2.25 2.25 0 0 1 6.75 4.5h1.51a.75.75 0 0 0 .924-.765l.213-1.28Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                    Cập nhật trạng thái
+                </h2>
+                <div th:if="${importSlip.status.name() == 'CONFIRMED_FULL'}" class="alert alert-info mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span>Phiếu nhập đã được xác nhận đủ. Chỉ có thể chuyển sang trạng thái "Đã hoàn thành" để cộng tồn kho.</span>
+                </div>
+                <div th:if="${importSlip.status.name() == 'CONFIRMED_PARTIAL'}" class="alert alert-warning mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                    <span>Phiếu nhập đã được xác nhận thiếu. Chỉ có thể chuyển sang trạng thái "Đã hủy".</span>
+                </div>
+                <form th:action="@{/admin/importslips/update-status/{id}(id=${importSlip.importSlipId})}" method="post" class="flex flex-col sm:flex-row gap-4 items-end">
+                    <div class="form-control flex-1">
+                        <label class="label">
+                            <span class="label-text font-semibold">Trạng thái mới</span>
+                        </label>
+                        <select name="status" class="select select-bordered select-primary w-full" required>
+                            <option th:each="status : ${slipStatuses}"
+                                    th:value="${status}"
+                                    th:selected="${importSlip.status == status}"
+                                    th:disabled="${(importSlip.status.name() == 'CONFIRMED_FULL' and status.name() != 'COMPLETED') or (importSlip.status.name() == 'CONFIRMED_PARTIAL' and status.name() != 'CANCELLED')}"
+                                    th:text="${status.displayName}">
+                            </option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                        </svg>
+                        Cập nhật
+                    </button>
+                </form>
+            </div>
+        </div>
+        <!-- Message when COMPLETED -->
+        <div class="card bg-base-100 shadow-xl" th:if="${importSlip.status.name() == 'COMPLETED'}">
+            <div class="card-body p-6 lg:p-8">
+                <div class="alert alert-success">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Phiếu nhập đã hoàn thành. Tồn kho đã được cập nhật. Không thể thay đổi trạng thái.</span>
+                </div>
+            </div>
+        </div>
+        <!-- Message when CANCELLED -->
+        <div class="card bg-base-100 shadow-xl" th:if="${importSlip.status.name() == 'CANCELLED'}">
+            <div class="card-body p-6 lg:p-8">
+                <div class="alert alert-error">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                    <span>Phiếu nhập đã bị hủy. Không thể thay đổi trạng thái.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-end gap-3">
+            <a th:href="@{/admin/importslips}" class="btn btn-ghost btn-outline">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+                </svg>
+                Quay lại danh sách
+            </a>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

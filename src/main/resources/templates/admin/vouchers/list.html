@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Mã giảm giá</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Mã giảm giá</h1>
+        <a th:href="@{/admin/vouchers/new}" class="btn btn-primary">
+            Thêm mới Mã giảm giá
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span> <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span> <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/vouchers}">
+            <!-- Hidden field để reset về page 1 khi filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm theo mã code (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Mã Code</span>
+                    </label>
+                    <input type="text" 
+                           name="code" 
+                           th:value="${code != null ? code : ''}"
+                           class="input input-bordered w-full" 
+                           placeholder="Nhập mã code..." />
+                </div>
+                
+                <!-- Loại -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Loại</span>
+                    </label>
+                    <select name="discountType" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="type : ${voucherTypes}" 
+                                th:value="${type.name()}" 
+                                th:text="${type.displayName}"
+                                th:selected="${discountType != null && discountType == type}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="voucherStatus : ${voucherStatuses}" 
+                                th:value="${voucherStatus.name()}" 
+                                th:text="${voucherStatus.displayName}"
+                                th:selected="${status != null && status == voucherStatus}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Số items mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${vouchersPage != null ? vouchersPage.size : 10}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+            </div>
+            
+            <!-- Filter Row 2: Additional filters (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Đơn tối thiểu < x -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đơn tối thiểu < (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="maxMinimumOrderValue" 
+                           th:value="${maxMinimumOrderValue != null ? maxMinimumOrderValue : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="Nhập số tiền..." />
+                </div>
+                
+                <!-- Giới hạn < x -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Giới hạn < x</span>
+                    </label>
+                    <input type="number" 
+                           name="maxUsageLimit" 
+                           th:value="${maxUsageLimit != null ? maxUsageLimit : ''}"
+                           min="0" 
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="Nhập số lượng..." />
+                </div>
+                
+                <!-- Từ ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="startDate" 
+                           th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Đến ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="endDate" 
+                           th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/vouchers(page=1, size=${vouchersPage != null ? vouchersPage.size : 10})}" 
+                           th:if="${code != null || discountType != null || status != null || maxMinimumOrderValue != null || maxUsageLimit != null || startDate != null || endDate != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">Mã Code <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Loại <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="number">Giá trị <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="4" data-type="number">Đơn tối thiểu <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="5" data-type="number">Giới hạn <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="6" data-type="number">Đã dùng <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="7" data-type="date">Bắt đầu <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="8" data-type="date">Kết thúc <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="9" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${vouchersPage.content}">
+                <td th:text="${v.voucherId}">1</td>
+                <td th:text="${v.code}" class="font-mono text-primary">SALE10</td>
+                <td th:text="${v.discountType.name() == 'PERCENT' ? '%' : 'Tiền'}">%</td>
+                <td th:text="${#numbers.formatDecimal(v.value, 0, 'COMMA', 0, 'POINT')}">10</td>
+                <td th:text="${v.minimumOrderValue != null ? #numbers.formatDecimal(v.minimumOrderValue, 0, 'COMMA', 0, 'POINT') : '-'}">2,000,000</td>
+                <td th:text="${v.usageLimit}">200</td>
+                <td th:text="${v.usageCount}">0</td>
+                <td th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy HH:mm') : '-'}">27/10/2025 12:00</td>
+                <td th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy HH:mm') : '-'}">27/04/2026 12:00</td>
+                <td>
+                            <span th:switch="${v.status.name()}" class="badge badge-outline"
+                                  th:classappend="${v.status.name() == 'ACTIVE' ? 'badge-success' :
+                                                   v.status.name() == 'INACTIVE' ? 'badge-error' :
+                                                   v.status.name() == 'EXPIRED' ? 'badge-warning' :
+                                                   v.status.name() == 'DEPLETED' ? 'badge-info' : ''}"
+                                  th:text="${v.status.displayName}">
+                            </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/vouchers/edit/{id}(id=${v.voucherId})}"
+                       class="btn btn-sm btn-warning">Sửa</a>
+                    <a th:if="${v.status.name() == 'ACTIVE'}"
+                       th:href="@{/admin/vouchers/delete/{id}(id=${v.voucherId})}"
+                       class="btn btn-sm btn-error"
+                       onclick="return confirm('Bạn có chắc muốn vô hiệu hóa mã này?')">Vô hiệu</a>
+                    <a th:if="${v.status.name() == 'INACTIVE'}"
+                       th:href="@{/admin/vouchers/activate/{id}(id=${v.voucherId})}"
+                       class="btn btn-sm btn-success"
+                       onclick="return confirm('Bạn có chắc muốn kích hoạt mã này?')">Kích hoạt</a>
+                </td>
+            </tr>
+            <tr th:if="${vouchersPage.empty}">
+                <td colspan="11" class="text-center">Không tìm thấy mã giảm giá nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${vouchersPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/admin/vouchers(page=1, size=${vouchersPage.size}, code=${code}, discountType=${discountType != null ? discountType.name() : ''}, status=${status != null ? status.name() : ''}, maxMinimumOrderValue=${maxMinimumOrderValue}, maxUsageLimit=${maxUsageLimit}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''})}"
+               th:classappend="${vouchersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/admin/vouchers(page=${vouchersPage.number}, size=${vouchersPage.size}, code=${code}, discountType=${discountType != null ? discountType.name() : ''}, status=${status != null ? status.name() : ''}, maxMinimumOrderValue=${maxMinimumOrderValue}, maxUsageLimit=${maxUsageLimit}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''})}"
+               th:classappend="${vouchersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= vouchersPage.number - 1 and pageNumber <= vouchersPage.number + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/vouchers(page=${pageNumber}, size=${vouchersPage.size}, code=${code}, discountType=${discountType != null ? discountType.name() : ''}, status=${status != null ? status.name() : ''}, maxMinimumOrderValue=${maxMinimumOrderValue}, maxUsageLimit=${maxUsageLimit}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''})}"
+               th:classappend="${pageNumber == vouchersPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/admin/vouchers(page=${vouchersPage.number + 2}, size=${vouchersPage.size}, code=${code}, discountType=${discountType != null ? discountType.name() : ''}, status=${status != null ? status.name() : ''}, maxMinimumOrderValue=${maxMinimumOrderValue}, maxUsageLimit=${maxUsageLimit}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''})}"
+               th:classappend="${vouchersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/admin/vouchers(page=${vouchersPage.totalPages}, size=${vouchersPage.size}, code=${code}, discountType=${discountType != null ? discountType.name() : ''}, status=${status != null ? status.name() : ''}, maxMinimumOrderValue=${maxMinimumOrderValue}, maxUsageLimit=${maxUsageLimit}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''})}"
+               th:classappend="${vouchersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <!-- Pagination Info -->
+    <div th:if="${vouchersPage.totalElements > 0}" class="text-center mt-4 text-sm text-base-content/70">
+        Hiển thị <span th:text="${vouchersPage.number * vouchersPage.size + 1}">1</span> - 
+        <span th:text="${vouchersPage.number * vouchersPage.size + vouchersPage.numberOfElements}">10</span> 
+        trong tổng số <span th:text="${vouchersPage.totalElements}">100</span> mã giảm giá 
+        (Trang <span th:text="${vouchersPage.number + 1}">1</span>/<span th:text="${vouchersPage.totalPages}">1</span>)
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        // Handle '-' for minimum order value
+                        if (aValue === '-') aValue = '0';
+                        if (bValue === '-') bValue = '0';
+                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else if (dataType === 'date') {
+                        // Parse DD/MM/YYYY HH:mm format
+                        const parseDate = (str) => {
+                            if (str === '-') return 0;
+                            const parts = str.split(' ');
+                            if (parts.length < 2) return 0;
+                            const datePart = parts[0].split('/');
+                            const timePart = parts[1].split(':');
+                            if (datePart.length !== 3 || timePart.length !== 2) return 0;
+                            return new Date(datePart[2], datePart[1] - 1, datePart[0], timePart[0], timePart[1]).getTime();
+                        };
+                        aValue = parseDate(aValue);
+                        bValue = parseDate(bValue);
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo đơn hàng cho khách tại cửa hàng</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">🛒</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold">Tạo đơn hàng cho khách tại cửa hàng</h1>
+                <p class="text-sm text-base-content/70 mt-1">Nhập thông tin khách hàng và sản phẩm</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form -->
+    <form th:action="@{/admin/orders/create-guest}" method="post" th:object="${guestOrderRequest}" class="space-y-6">
+        
+        <!-- Customer Information Section -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4">Thông tin khách hàng</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Phone Number (Required) -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Số điện thoại <span class="text-error">*</span></span>
+                        </label>
+                        <input type="tel" 
+                               id="phoneNumber"
+                               th:field="*{phoneNumber}" 
+                               class="input input-bordered w-full" 
+                               placeholder="0900000000"
+                               pattern="[0-9]{10,11}"
+                               required />
+                        <label class="label">
+                            <span class="label-text-alt">Số điện thoại sẽ tự động điền vào thông tin giao hàng</span>
+                        </label>
+                    </div>
+
+                    <!-- Full Name (Required) -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Tên khách hàng <span class="text-error">*</span></span>
+                        </label>
+                        <input type="text" 
+                               id="fullName"
+                               th:field="*{fullName}" 
+                               class="input input-bordered w-full" 
+                               placeholder="Nguyễn Văn A"
+                               required />
+                        <label class="label">
+                            <span class="label-text-alt">Tên sẽ tự động điền vào thông tin giao hàng</span>
+                        </label>
+                    </div>
+
+                    <!-- Email (Optional) -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Email</span>
+                        </label>
+                        <input type="email" 
+                               th:field="*{email}" 
+                               class="input input-bordered w-full" 
+                               placeholder="email@example.com" />
+                        <label class="label">
+                            <span class="label-text-alt">Nếu để trống, sẽ dùng số điện thoại@email.com</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Information Section -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4">Thông tin giao hàng</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Recipient Name -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Tên người nhận <span class="text-error">*</span></span>
+                        </label>
+                        <input type="text" 
+                               id="recipientName"
+                               th:field="*{recipientName}" 
+                               class="input input-bordered w-full" 
+                               placeholder="Nguyễn Văn A"
+                               required />
+                    </div>
+
+                    <!-- Shipping Phone -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Số điện thoại người nhận <span class="text-error">*</span></span>
+                        </label>
+                        <input type="tel" 
+                               id="shippingPhone"
+                               th:field="*{shippingPhone}" 
+                               class="input input-bordered w-full" 
+                               placeholder="0900000000"
+                               pattern="[0-9]{10,11}"
+                               required />
+                    </div>
+
+                    <!-- Shipping Address -->
+                    <div class="form-control md:col-span-2">
+                        <label class="label">
+                            <span class="label-text font-semibold">Địa chỉ giao hàng <span class="text-error">*</span></span>
+                        </label>
+                        <textarea th:field="*{shippingAddress}" 
+                                  class="textarea textarea-bordered w-full" 
+                                  placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành phố"
+                                  rows="3"
+                                  required></textarea>
+                        <label class="label">
+                            <span class="label-text-alt">Địa chỉ này sẽ được lưu vào thông tin khách hàng</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Products Section -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4">Sản phẩm</h2>
+                
+                <div id="productsContainer" class="space-y-4">
+                    <!-- Product items will be added here dynamically -->
+                </div>
+                
+                <button type="button" id="addProductBtn" class="btn btn-outline btn-primary mt-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    Thêm sản phẩm
+                </button>
+            </div>
+        </div>
+
+        <!-- Payment and Voucher Section -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4">Thanh toán</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Payment Method -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Phương thức thanh toán <span class="text-error">*</span></span>
+                        </label>
+                        <select th:field="*{paymentMethod}" class="select select-bordered w-full" required>
+                            <option value="">-- Chọn phương thức --</option>
+                            <option value="COD">COD (Thanh toán khi nhận hàng)</option>
+                            <option value="ONLINE">ONLINE (Thanh toán online)</option>
+                        </select>
+                    </div>
+
+                    <!-- Voucher Code -->
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Mã giảm giá</span>
+                        </label>
+                        <input type="text" 
+                               th:field="*{voucherCode}" 
+                               class="input input-bordered w-full" 
+                               placeholder="Nhập mã giảm giá (nếu có)" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 justify-end">
+            <a th:href="@{/admin/orders}" class="btn btn-outline">Hủy</a>
+            <button type="submit" class="btn btn-primary">Tạo đơn hàng</button>
+        </div>
+
+        <!-- Hidden input for items JSON -->
+        <input type="hidden" id="itemsJson" name="items" />
+    </form>
+
+    <!-- Products Data for JavaScript -->
+    <script th:inline="javascript">
+        const products = /*[[${products}]]*/ [];
+        let productItems = [];
+        
+        // Initialize with one product row
+        document.addEventListener('DOMContentLoaded', function() {
+            addProductRow();
+            
+            // Auto-fill shipping information from customer information
+            setupAutoFill();
+        });
+        
+        // Auto-fill recipient name and shipping phone from customer info
+        function setupAutoFill() {
+            const phoneNumberInput = document.getElementById('phoneNumber');
+            const fullNameInput = document.getElementById('fullName');
+            const recipientNameInput = document.getElementById('recipientName');
+            const shippingPhoneInput = document.getElementById('shippingPhone');
+            
+            // Function to auto-fill shipping info
+            function autoFillShippingInfo() {
+                const phoneNumber = phoneNumberInput.value.trim();
+                const fullName = fullNameInput.value.trim();
+                
+                // Auto-fill recipient name if empty or if user hasn't manually changed it
+                if (fullName && (!recipientNameInput.value.trim() || recipientNameInput.dataset.autoFilled === 'true')) {
+                    recipientNameInput.value = fullName;
+                    recipientNameInput.dataset.autoFilled = 'true';
+                }
+                
+                // Auto-fill shipping phone if empty or if user hasn't manually changed it
+                if (phoneNumber && (!shippingPhoneInput.value.trim() || shippingPhoneInput.dataset.autoFilled === 'true')) {
+                    shippingPhoneInput.value = phoneNumber;
+                    shippingPhoneInput.dataset.autoFilled = 'true';
+                }
+            }
+            
+            // Listen for changes in phone number
+            phoneNumberInput.addEventListener('input', function() {
+                autoFillShippingInfo();
+            });
+            
+            // Listen for changes in full name
+            fullNameInput.addEventListener('input', function() {
+                autoFillShippingInfo();
+            });
+            
+            // Mark as manually edited if user changes shipping info
+            recipientNameInput.addEventListener('input', function() {
+                if (this.value.trim() !== fullNameInput.value.trim()) {
+                    this.dataset.autoFilled = 'false';
+                }
+            });
+            
+            shippingPhoneInput.addEventListener('input', function() {
+                if (this.value.trim() !== phoneNumberInput.value.trim()) {
+                    this.dataset.autoFilled = 'false';
+                }
+            });
+            
+            // Initial auto-fill if values already exist
+            autoFillShippingInfo();
+        }
+        
+        function addProductRow() {
+            const container = document.getElementById('productsContainer');
+            const row = document.createElement('div');
+            row.className = 'flex gap-4 items-end border-b pb-4';
+            row.innerHTML = `
+                <div class="form-control flex-1">
+                    <label class="label">
+                        <span class="label-text font-semibold">Sản phẩm <span class="text-error">*</span></span>
+                    </label>
+                    <select class="select select-bordered product-select w-full" required>
+                        <option value="">-- Chọn sản phẩm --</option>
+                    </select>
+                </div>
+                <div class="form-control w-32">
+                    <label class="label">
+                        <span class="label-text font-semibold">Số lượng <span class="text-error">*</span></span>
+                    </label>
+                    <input type="number" 
+                           class="input input-bordered quantity-input w-full" 
+                           min="1" 
+                           value="1" 
+                           required />
+                </div>
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text font-semibold">Tồn kho</span>
+                    </label>
+                    <div class="text-lg font-semibold stock-display">-</div>
+                </div>
+                <button type="button" class="btn btn-error btn-sm remove-product">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            `;
+            
+            // Populate product select
+            const select = row.querySelector('.product-select');
+            products.forEach(product => {
+                const option = document.createElement('option');
+                option.value = product.productId;
+                option.textContent = product.productName + ' (Tồn kho: ' + product.stockQuantity + ')';
+                option.dataset.stock = product.stockQuantity;
+                select.appendChild(option);
+            });
+            
+            // Update stock display when product is selected
+            select.addEventListener('change', function() {
+                const selectedOption = this.options[this.selectedIndex];
+                const stock = selectedOption.dataset.stock || '-';
+                row.querySelector('.stock-display').textContent = stock;
+                const quantityInput = row.querySelector('.quantity-input');
+                quantityInput.max = stock;
+            });
+            
+            // Remove button
+            row.querySelector('.remove-product').addEventListener('click', function() {
+                row.remove();
+                updateItemsJson();
+            });
+            
+            container.appendChild(row);
+            updateItemsJson();
+        }
+        
+        document.getElementById('addProductBtn').addEventListener('click', addProductRow);
+        
+        function updateItemsJson() {
+            const items = [];
+            document.querySelectorAll('#productsContainer > div').forEach(row => {
+                const productSelect = row.querySelector('.product-select');
+                const quantityInput = row.querySelector('.quantity-input');
+                if (productSelect.value && quantityInput.value) {
+                    items.push({
+                        productId: parseInt(productSelect.value),
+                        quantity: parseInt(quantityInput.value)
+                    });
+                }
+            });
+            
+            // Update hidden input
+            document.getElementById('itemsJson').value = JSON.stringify(items);
+            
+            // Also update quantity inputs to trigger update
+            document.querySelectorAll('.quantity-input').forEach(input => {
+                input.addEventListener('input', function() {
+                    updateItemsJson();
+                });
+            });
+        }
+        
+        // Update items JSON on form submit
+        document.querySelector('form').addEventListener('submit', function(e) {
+            updateItemsJson();
+            const itemsJson = document.getElementById('itemsJson').value;
+            if (!itemsJson || itemsJson === '[]') {
+                e.preventDefault();
+                alert('Vui lòng thêm ít nhất một sản phẩm vào đơn hàng!');
+                return false;
+            }
+        });
+    </script>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Đơn hàng</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/orders}">
+            <!-- Hidden field để reset về page 1 khi filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm tên khách hàng/người nhận (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm tên</span>
+                    </label>
+                    <input type="text" 
+                           name="nameSearch" 
+                           th:value="${nameSearch != null ? nameSearch : ''}"
+                           class="input input-bordered w-full" 
+                           placeholder="Tên khách hàng hoặc người nhận" />
+                </div>
+                
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="status : ${orderStatuses}" 
+                                th:value="${status.name()}" 
+                                th:text="${status.displayName}"
+                                th:selected="${selectedStatus != null && selectedStatus == status}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Phương thức thanh toán -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Phương thức thanh toán</span>
+                    </label>
+                    <select name="orderType" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="type : ${orderTypes}" 
+                                th:value="${type.name()}" 
+                                th:text="${type.displayName}"
+                                th:selected="${selectedOrderType != null && selectedOrderType == type}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Số items mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${ordersPage != null ? ordersPage.size : 10}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+            </div>
+            
+            <!-- Filter Row 2: Date and price filters (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Từ ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="startDate" 
+                           th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Đến ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="endDate" 
+                           th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Từ số tiền -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="minPrice" 
+                           th:value="${minPrice != null ? minPrice : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="0" />
+                </div>
+                
+                <!-- Đến số tiền -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="maxPrice" 
+                           th:value="${maxPrice != null ? maxPrice : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="Không giới hạn" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/orders(page=1, size=${ordersPage != null ? ordersPage.size : 10})}" 
+                           th:if="${nameSearch != null || selectedStatus != null || selectedOrderType != null || startDate != null || endDate != null || minPrice != null || maxPrice != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Bulk Actions Section -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form id="bulkActionForm" method="post" th:action="@{/admin/orders/bulk-update}">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                <div class="md:col-span-5 form-control">
+                    <label class="label">
+                        <span class="label-text font-medium">Hành động hàng loạt</span>
+                    </label>
+                    <select id="bulkActionSelect" name="action" class="select select-bordered w-full">
+                        <option value="">-- Chọn hành động --</option>
+                        <option value="confirm">Xác nhận hàng loạt (Chờ xử lý → Đã xác nhận)</option>
+                        <option value="complete">Hoàn thành hàng loạt (Xác nhận hoàn thành → Hoàn thành)</option>
+                        <option value="cancel">Hủy hàng loạt</option>
+                    </select>
+                </div>
+                <div class="md:col-span-2 form-control">
+                    <button type="button" id="bulkActionBtn" class="btn btn-primary w-full" disabled>
+                        Thực thi
+                    </button>
+                </div>
+                <div class="md:col-span-5 form-control">
+                    <div class="flex items-center h-12 px-4 bg-base-200 rounded-lg">
+                        <span class="text-sm text-base-content/70">
+                            Đã chọn: <span id="selectedCount" class="font-semibold text-primary">0</span> đơn hàng
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" id="selectedOrderIds" name="orderIds" value="" />
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full" id="sortableTable">
+            <thead>
+            <tr>
+                <th>
+                    <input type="checkbox" id="selectAll" class="checkbox checkbox-primary" />
+                </th>
+                <th class="sortable" data-column="1" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="date">Ngày đặt <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Khách hàng <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="4" data-type="text">Người nhận <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="5" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="6" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="7" data-type="text">Phương thức thanh toán <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${ordersPage.content}">
+                <td>
+                    <input type="checkbox" 
+                           class="order-checkbox checkbox checkbox-primary" 
+                           th:data-order-id="${order.orderId}"
+                           th:data-order-status="${order.status.name()}" />
+                </td>
+                <td th:text="${order.orderId}">1</td>
+                <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                    01/01/2024 10:00
+                </td>
+                <td>
+                    <div th:if="${order.user != null}">
+                        <div th:text="${order.user.email}">user@example.com</div>
+                        <div class="text-xs text-base-content/70" th:text="${order.user.fullName ?: ''}"></div>
+                    </div>
+                    <span th:if="${order.user == null}">-</span>
+                </td>
+                <td th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</td>
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                    1,000,000 ₫
+                </td>
+                <td>
+                    <span th:switch="${order.status.name()}" class="badge badge-outline"
+                          th:classappend="${order.status.name() == 'PENDING' ? 'badge-warning' :
+                                           order.status.name() == 'PAYMENT_IN_PROGRESS' ? 'badge-info' :
+                                           order.status.name() == 'CONFIRMED' ? 'badge-info' :
+                                           order.status.name() == 'PACKING_READY' ? 'badge-info' :
+                                           order.status.name() == 'OUT_FOR_DELIVERY' ? 'badge-info' :
+                                           order.status.name() == 'PAID' ? 'badge-success' :
+                                           order.status.name() == 'CONFIRMED_COMPLETION' ? 'badge-success' :
+                                           order.status.name() == 'COMPLETED' ? 'badge-success' :
+                                           order.status.name() == 'FAILED' ? 'badge-error' :
+                                           order.status.name() == 'CANCELLED' ? 'badge-error' :
+                                           order.status.name() == 'EXPIRED' ? 'badge-error' : ''}"
+                          th:text="${order.status.displayName}">
+                    </span>
+                </td>
+                <td th:text="${order.orderType.displayName}">COD</td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/orders/{id}(id=${order.orderId})}"
+                       class="btn btn-sm btn-primary">Xem chi tiết</a>
+                </td>
+            </tr>
+            <tr th:if="${ordersPage.empty}">
+                <td colspan="9" class="text-center">Không tìm thấy đơn hàng nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${ordersPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/admin/orders(page=1, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/admin/orders(page=${ordersPage.number}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= ordersPage.number - 1 and pageNumber <= ordersPage.number + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/orders(page=${pageNumber}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${pageNumber == ordersPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/admin/orders(page=${ordersPage.number + 2}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/admin/orders(page=${ordersPage.totalPages}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <!-- Pagination Info -->
+    <div th:if="${ordersPage.totalElements > 0}" class="text-center mt-4 text-sm text-base-content/70">
+        Hiển thị <span th:text="${ordersPage.number * ordersPage.size + 1}">1</span> - 
+        <span th:text="${ordersPage.number * ordersPage.size + ordersPage.numberOfElements}">10</span> 
+        trong tổng số <span th:text="${ordersPage.totalElements}">100</span> đơn hàng 
+        (Trang <span th:text="${ordersPage.number + 1}">1</span>/<span th:text="${ordersPage.totalPages}">1</span>)
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const selectAllCheckbox = document.getElementById('selectAll');
+            const orderCheckboxes = document.querySelectorAll('.order-checkbox');
+            const bulkActionSelect = document.getElementById('bulkActionSelect');
+            const bulkActionBtn = document.getElementById('bulkActionBtn');
+            const selectedCountSpan = document.getElementById('selectedCount');
+            const bulkActionForm = document.getElementById('bulkActionForm');
+            const selectedOrderIdsInput = document.getElementById('selectedOrderIds');
+
+            // Select all functionality
+            if (selectAllCheckbox) {
+                selectAllCheckbox.addEventListener('change', function() {
+                    orderCheckboxes.forEach(checkbox => {
+                        checkbox.checked = this.checked;
+                    });
+                    updateSelectedCount();
+                    updateBulkActionButton();
+                });
+            }
+
+            // Individual checkbox change
+            orderCheckboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    updateSelectAllState();
+                    updateSelectedCount();
+                    updateBulkActionButton();
+                });
+            });
+
+            // Bulk action select change
+            if (bulkActionSelect) {
+                bulkActionSelect.addEventListener('change', function() {
+                    updateBulkActionButton();
+                });
+            }
+
+            // Update select all checkbox state
+            function updateSelectAllState() {
+                if (selectAllCheckbox && orderCheckboxes.length > 0) {
+                    const allChecked = Array.from(orderCheckboxes).every(cb => cb.checked);
+                    const someChecked = Array.from(orderCheckboxes).some(cb => cb.checked);
+                    selectAllCheckbox.checked = allChecked;
+                    selectAllCheckbox.indeterminate = someChecked && !allChecked;
+                }
+            }
+
+            // Update selected count
+            function updateSelectedCount() {
+                const selected = Array.from(orderCheckboxes).filter(cb => cb.checked);
+                selectedCountSpan.textContent = selected.length;
+            }
+
+            // Update bulk action button state
+            function updateBulkActionButton() {
+                const selected = Array.from(orderCheckboxes).filter(cb => cb.checked);
+                const action = bulkActionSelect.value;
+                bulkActionBtn.disabled = selected.length === 0 || !action;
+            }
+
+            // Validate selected orders based on action
+            function validateSelectedOrders(action) {
+                const selected = Array.from(orderCheckboxes)
+                    .filter(cb => cb.checked)
+                    .map(cb => ({
+                        id: cb.dataset.orderId,
+                        status: cb.dataset.orderStatus
+                    }));
+
+                if (selected.length === 0) {
+                    alert('Vui lòng chọn ít nhất một đơn hàng!');
+                    return false;
+                }
+
+                // Validate based on action
+                if (action === 'confirm') {
+                    // Only PENDING orders can be confirmed
+                    const invalid = selected.filter(o => o.status !== 'PENDING');
+                    if (invalid.length > 0) {
+                        alert('Chỉ có thể xác nhận các đơn hàng đang ở trạng thái "Chờ xử lý"!');
+                        return false;
+                    }
+                } else if (action === 'complete') {
+                    // Only CONFIRMED_COMPLETION orders can be completed
+                    const invalid = selected.filter(o => o.status !== 'CONFIRMED_COMPLETION');
+                    if (invalid.length > 0) {
+                        alert('Chỉ có thể hoàn thành các đơn hàng đang ở trạng thái "Xác nhận hoàn thành"!');
+                        return false;
+                    }
+                } else if (action === 'cancel') {
+                    // Cannot cancel COMPLETED or CANCELLED orders
+                    const invalid = selected.filter(o => o.status === 'COMPLETED' || o.status === 'CANCELLED');
+                    if (invalid.length > 0) {
+                        alert('Không thể hủy các đơn hàng đã hoàn thành hoặc đã hủy!');
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+
+            // Handle bulk action button click
+            if (bulkActionBtn) {
+                bulkActionBtn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const action = bulkActionSelect.value;
+                    if (!action) {
+                        alert('Vui lòng chọn hành động!');
+                        return;
+                    }
+
+                    if (!validateSelectedOrders(action)) {
+                        return;
+                    }
+
+                    // Get selected order IDs
+                    const selectedIds = Array.from(orderCheckboxes)
+                        .filter(cb => cb.checked)
+                        .map(cb => cb.dataset.orderId)
+                        .join(',');
+
+                    if (!selectedIds) {
+                        alert('Vui lòng chọn ít nhất một đơn hàng!');
+                        return;
+                    }
+
+                    // Confirm action
+                    let confirmMessage = '';
+                    if (action === 'confirm') {
+                        confirmMessage = 'Bạn có chắc chắn muốn xác nhận ' + selectedIds.split(',').length + ' đơn hàng đã chọn?';
+                    } else if (action === 'complete') {
+                        confirmMessage = 'Bạn có chắc chắn muốn hoàn thành ' + selectedIds.split(',').length + ' đơn hàng đã chọn?';
+                    } else if (action === 'cancel') {
+                        confirmMessage = 'Bạn có chắc chắn muốn hủy ' + selectedIds.split(',').length + ' đơn hàng đã chọn?';
+                    }
+
+                    if (confirm(confirmMessage)) {
+                        selectedOrderIdsInput.value = selectedIds;
+                        bulkActionForm.submit();
+                    }
+                });
+            }
+
+            // Initialize
+            updateSelectedCount();
+            updateBulkActionButton();
+        })();
+        
+        // Table sorting functionality
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex + 1]; // +1 because first column is checkbox
+                    const bCell = b.cells[columnIndex + 1];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/[,\s₫]/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/[,\s₫]/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else if (dataType === 'date') {
+                        // Parse DD/MM/YYYY HH:mm format
+                        const parseDate = (str) => {
+                            const parts = str.split(' ');
+                            if (parts.length < 2) return 0;
+                            const datePart = parts[0].split('/');
+                            const timePart = parts[1].split(':');
+                            if (datePart.length !== 3 || timePart.length !== 2) return 0;
+                            return new Date(datePart[2], datePart[1] - 1, datePart[0], timePart[0], timePart[1]).getTime();
+                        };
+                        aValue = parseDate(aValue);
+                        bValue = parseDate(bValue);
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

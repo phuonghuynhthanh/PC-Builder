@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Form Nhà cung cấp</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">🚚</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Nhà cung cấp</h1>
+                <p class="text-sm text-base-content/70 mt-1">Quản lý thông tin nhà cung cấp</p>
+            </div>
+        </div>
+        <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            Chế độ chỉnh sửa
+        </div>
+        <div th:if="${isEditMode == null or !isEditMode}" class="badge badge-success badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-xl max-w-2xl mx-auto">
+        <div class="card-body p-6 lg:p-8">
+            <form th:action="@{/admin/suppliers/save}" method="post" th:object="${supplier}">
+                <input type="hidden" th:field="*{supplierId}" />
+
+                <div class="space-y-6">
+                    <!-- Supplier Name -->
+                    <div class="form-control">
+                        <label class="label" for="supplierName">
+                            <span class="label-text font-semibold text-base">Tên Nhà cung cấp</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <input type="text" id="supplierName" th:field="*{supplierName}"
+                               class="input input-bordered input-primary w-full mt-2" 
+                               placeholder="Nhập tên nhà cung cấp" required />
+                        <label class="label">
+                            <span class="label-text-alt">Tên công ty hoặc tổ chức cung cấp</span>
+                        </label>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Contact Info -->
+                    <div class="form-control">
+                        <label class="label" for="contactInfo">
+                            <span class="label-text font-semibold text-base">Thông tin liên hệ</span>
+                        </label>
+                        <textarea id="contactInfo" 
+                                  th:field="*{contactInfo}"
+                                  class="textarea textarea-bordered textarea-primary w-full mt-2 h-28 resize-none" 
+                                  placeholder="Địa chỉ, số điện thoại, email..."
+                                  rows="4"></textarea>
+                        <label class="label">
+                            <span class="label-text-alt text-base-content/60">Nhập thông tin liên hệ của nhà cung cấp</span>
+                        </label>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Status -->
+                    <div class="form-control">
+                        <label class="label" for="status">
+                            <span class="label-text font-semibold text-base">Trạng thái</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <select id="status" th:field="*{status}" class="select select-bordered select-primary w-full mt-2" required>
+                            <option th:each="stat : ${supplierStatuses}"
+                                    th:value="${stat}"
+                                    th:text="${stat.displayName}">
+                            </option>
+                        </select>
+                        <label class="label">
+                            <span class="label-text-alt">Chọn trạng thái hoạt động của nhà cung cấp</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-control mt-8 pt-6 border-t">
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <a th:href="@{/admin/suppliers}" class="btn btn-ghost btn-outline order-2 sm:order-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Hủy bỏ
+                        </a>
+                        <button type="submit" class="btn btn-primary order-1 sm:order-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Lưu lại
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

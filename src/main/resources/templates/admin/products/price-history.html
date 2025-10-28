@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Lịch sử giá sản phẩm</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Lịch sử giá sản phẩm</h1>
+        <a th:href="@{/admin/products}" class="btn btn-outline">
+            ← Quay lại danh sách
+        </a>
+    </div>
+
+    <!-- Thông tin sản phẩm -->
+    <div class="card bg-base-100 shadow-xl mb-6">
+        <div class="card-body">
+            <h2 class="card-title text-2xl mb-4" th:text="${product.productName}">Tên sản phẩm</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                    <span class="text-sm text-base-content/70">SKU:</span>
+                    <span class="font-mono text-sm ml-2" th:text="${product.sku}">SKU_CODE</span>
+                </div>
+                <div>
+                    <span class="text-sm text-base-content/70">Giá hiện tại:</span>
+                    <span class="text-xl font-bold text-primary ml-2" th:if="${priceStatistics.currentPrice != null}">
+                        <span th:text="${#numbers.formatDecimal(priceStatistics.currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                        <span> VNĐ</span>
+                    </span>
+                    <span class="text-lg text-base-content/50 ml-2" th:if="${priceStatistics.currentPrice == null}">
+                        Chưa có giá
+                    </span>
+                </div>
+                <div>
+                    <span class="text-sm text-base-content/70">Danh mục:</span>
+                    <span class="ml-2" th:text="${product.category?.categoryName}">Danh mục</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê giá -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" th:if="${priceStatistics != null and !priceStatistics.isEmpty()}">
+        <div class="stat bg-base-200 rounded-lg shadow">
+            <div class="stat-title">Giá cao nhất</div>
+            <div class="stat-value text-lg text-error" th:if="${priceStatistics.highestPrice != null}">
+                <span th:text="${#numbers.formatDecimal(priceStatistics.highestPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                <span class="text-sm"> VNĐ</span>
+            </div>
+            <div class="stat-value text-lg text-base-content/50" th:if="${priceStatistics.highestPrice == null}">
+                N/A
+            </div>
+        </div>
+
+        <div class="stat bg-base-200 rounded-lg shadow">
+            <div class="stat-title">Giá thấp nhất</div>
+            <div class="stat-value text-lg text-success" th:if="${priceStatistics.lowestPrice != null}">
+                <span th:text="${#numbers.formatDecimal(priceStatistics.lowestPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                <span class="text-sm"> VNĐ</span>
+            </div>
+            <div class="stat-value text-lg text-base-content/50" th:if="${priceStatistics.lowestPrice == null}">
+                N/A
+            </div>
+        </div>
+
+        <div class="stat bg-base-200 rounded-lg shadow">
+            <div class="stat-title">Số lần thay đổi</div>
+            <div class="stat-value text-lg" th:text="${priceStatistics.changeCount}">0</div>
+        </div>
+
+        <div class="stat bg-base-200 rounded-lg shadow" th:if="${priceStatistics != null and priceStatistics.totalChangePercent != null}">
+            <div class="stat-title">Tổng thay đổi</div>
+            <div class="stat-value text-lg" 
+                 th:classappend="${priceStatistics.totalChangePercent != null and priceStatistics.totalChangePercent.compareTo(bigDecimalZero) > 0} ? 'text-error' : 
+                                 (${priceStatistics.totalChangePercent != null and priceStatistics.totalChangePercent.compareTo(bigDecimalZero) < 0} ? 'text-success' : '')"
+                 th:text="${#numbers.formatDecimal(priceStatistics.totalChangePercent, 1, 'COMMA', 1, 'POINT')} + ' %'">0%</div>
+            <div class="stat-desc" th:if="${priceStatistics != null and priceStatistics.totalChangeAmount != null}">
+                <span th:classappend="${priceStatistics.totalChangeAmount != null and priceStatistics.totalChangeAmount.compareTo(bigDecimalZero) > 0} ? 'text-error' : 
+                                       (${priceStatistics.totalChangeAmount != null and priceStatistics.totalChangeAmount.compareTo(bigDecimalZero) < 0} ? 'text-success' : '')">
+                    <span th:text="${#numbers.formatDecimal(priceStatistics.totalChangeAmount, 0, 'COMMA', 0, 'POINT')}"></span>
+                    <span> VNĐ</span>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng lịch sử giá -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <h2 class="card-title mb-4">Chi tiết lịch sử giá</h2>
+            
+            <div class="overflow-x-auto">
+                <table class="table table-zebra w-full">
+                    <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Giá</th>
+                        <th>Ngày bắt đầu</th>
+                        <th>Ngày kết thúc</th>
+                        <th>Thời gian áp dụng</th>
+                        <th>Thay đổi giá</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="price, iterStat : ${priceHistory}">
+                        <td th:text="${iterStat.count}">1</td>
+                        <td>
+                            <span class="text-lg font-bold text-primary">
+                                <span th:text="${#numbers.formatDecimal(price.price, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span> VNĐ</span>
+                            </span>
+                        </td>
+                        <td>
+                            <span th:text="${#temporals.format(price.startDate, 'dd/MM/yyyy HH:mm')}">01/01/2024 00:00</span>
+                        </td>
+                        <td>
+                            <span th:if="${price.endDate != null}" 
+                                  th:text="${#temporals.format(price.endDate, 'dd/MM/yyyy HH:mm')}">01/01/2024 00:00</span>
+                            <span class="badge badge-success" th:if="${price.endDate == null}">Đang áp dụng</span>
+                        </td>
+                        <td>
+                            <span class="text-sm" th:text="${price.duration}">30 ngày</span>
+                        </td>
+                        <td>
+                            <div th:if="${price.priceChange != null and price.priceChange.compareTo(bigDecimalZero) != 0}">
+                                <div class="flex items-center gap-2">
+                                    <span th:classappend="${price.priceChange.compareTo(bigDecimalZero) > 0} ? 'text-error font-bold' : 'text-success font-bold'">
+                                        <span th:if="${price.priceChange.compareTo(bigDecimalZero) > 0}">+</span>
+                                        <span th:text="${#numbers.formatDecimal(price.priceChange, 0, 'COMMA', 0, 'POINT')}">100,000</span>
+                                    </span>
+                                    <span class="text-xs">VNĐ</span>
+                                </div>
+                                <div class="flex items-center gap-2 mt-1">
+                                    <span class="badge badge-sm"
+                                          th:classappend="${price.priceChangePercent != null and price.priceChangePercent.compareTo(bigDecimalZero) > 0} ? 'badge-error' : 'badge-success'">
+                                        <span th:if="${price.priceChangePercent != null and price.priceChangePercent.compareTo(bigDecimalZero) > 0}">+</span>
+                                        <span th:text="${#numbers.formatDecimal(price.priceChangePercent, 1, 'COMMA', 1, 'POINT')}">5.5</span>
+                                        <span> %</span>
+                                    </span>
+                                </div>
+                            </div>
+                            <span class="text-base-content/50 text-sm" 
+                                  th:if="${price.priceChange == null or price.priceChange.compareTo(bigDecimalZero) == 0}">
+                                Giá hiện tại
+                            </span>
+                        </td>
+                    </tr>
+                    <tr th:if="${priceHistory == null or priceHistory.isEmpty()}">
+                        <td colspan="6" class="text-center text-base-content/50">
+                            Chưa có lịch sử giá cho sản phẩm này.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

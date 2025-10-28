@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Danh mục</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Danh mục</h1>
+        <a th:href="@{/admin/categories/new}" class="btn btn-primary">
+            Thêm mới Danh mục
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Section -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/categories}">
+            <!-- Hidden field để reset về page 1 khi filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Search Filter (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm</span>
+                    </label>
+                    <input type="text" 
+                           name="search" 
+                           th:value="${searchKeyword != null ? searchKeyword : ''}" 
+                           placeholder="Nhập tên danh mục..." 
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Status Filter -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="status : ${categoryStatuses}" 
+                                th:value="${status.code}" 
+                                th:text="${status.displayName}"
+                                th:selected="${selectedStatus != null && selectedStatus == status.code}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Page Size Input -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số item/trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${pageSize != null ? pageSize : 10}" 
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/categories(page=1, size=${pageSize != null ? pageSize : 10})}" 
+                           th:if="${selectedStatus != null || (searchKeyword != null && !searchKeyword.isEmpty())}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">Tên Danh mục <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cat : ${categories}">
+                <td th:text="${cat.categoryId}">1</td>
+                <td th:text="${cat.categoryName}">Bộ vi xử lý (CPU)</td>
+                <td>
+                    <span th:if="${cat.status.name() == 'ACTIVE'}"
+                          class="badge badge-success badge-outline">
+                                Hoạt động
+                            </span>
+                    <span th:if="${cat.status.name() == 'INACTIVE'}"
+                          class="badge badge-error badge-outline">
+                                Tạm ẩn
+                            </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/categories/edit/{id}(id=${cat.categoryId})}"
+                       class="btn btn-sm btn-warning">Sửa</a>
+
+                    <a th:if="${cat.status.name() == 'ACTIVE'}"
+                       th:href="@{/admin/categories/delete/{id}(id=${cat.categoryId})}"
+                       class="btn btn-sm btn-error"
+                       onclick="return confirm('Bạn có chắc chắn muốn ẩn danh mục này?')">Ẩn</a>
+
+                    <a th:if="${cat.status.name() == 'INACTIVE'}"
+                       th:href="@{/admin/categories/activate/{id}(id=${cat.categoryId})}"
+                       class="btn btn-sm btn-success"
+                       onclick="return confirm('Bạn có chắc chắn muốn hiển thị lại danh mục này?')">Hiện</a>
+                </td>
+            </tr>
+            <tr th:if="${categoryPage != null && categoryPage.empty}">
+                <td colspan="4" class="text-center">Không tìm thấy danh mục nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Section -->
+    <div th:if="${categoryPage != null && categoryPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <!-- First Page -->
+            <a th:href="@{/admin/categories(page=1, size=${pageSize != null ? pageSize : 10}, status=${selectedStatus != null ? selectedStatus : ''}, search=${searchKeyword != null ? searchKeyword : ''})}"
+               th:classappend="${categoryPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <!-- Previous Page -->
+            <a th:href="@{/admin/categories(page=${categoryPage.number}, size=${pageSize != null ? pageSize : 10}, status=${selectedStatus != null ? selectedStatus : ''}, search=${searchKeyword != null ? searchKeyword : ''})}"
+               th:classappend="${categoryPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <!-- Page Numbers -->
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= categoryPage.number - 1 and pageNumber <= categoryPage.number + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/categories(page=${pageNumber}, size=${pageSize != null ? pageSize : 10}, status=${selectedStatus != null ? selectedStatus : ''}, search=${searchKeyword != null ? searchKeyword : ''})}"
+               th:classappend="${pageNumber == categoryPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <!-- Next Page -->
+            <a th:href="@{/admin/categories(page=${categoryPage.number + 2}, size=${pageSize != null ? pageSize : 10}, status=${selectedStatus != null ? selectedStatus : ''}, search=${searchKeyword != null ? searchKeyword : ''})}"
+               th:classappend="${categoryPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <!-- Last Page -->
+            <a th:href="@{/admin/categories(page=${categoryPage.totalPages}, size=${pageSize != null ? pageSize : 10}, status=${selectedStatus != null ? selectedStatus : ''}, search=${searchKeyword != null ? searchKeyword : ''})}"
+               th:classappend="${categoryPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+
+    <!-- Pagination Info -->
+    <div th:if="${categoryPage != null}" class="text-center mt-4 text-sm text-gray-600">
+        <span>Hiển thị <span th:text="${categoryPage.number * categoryPage.size + 1}">1</span> - 
+              <span th:text="${categoryPage.number * categoryPage.size + categoryPage.numberOfElements}">10</span> 
+              trong tổng số <span th:text="${categoryPage.totalElements}">0</span> danh mục</span>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

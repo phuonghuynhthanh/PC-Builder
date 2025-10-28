@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Cấu hình PC Hot</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Cấu hình PC Hot</h1>
+        <a th:href="@{/admin/hotpcconfigs/new}" class="btn btn-primary">
+            Thêm mới Cấu hình
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span> <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span> <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form th:action="@{/admin/hotpcconfigs}" method="get">
+            <!-- Hidden inputs để reset về page 1 khi filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm theo tên (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm theo tên</span>
+                    </label>
+                    <input type="text" 
+                           name="name" 
+                           th:value="${filterName}" 
+                           placeholder="Nhập tên cấu hình..." 
+                           class="input input-bordered w-full" />
+                </div>
+
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="status : ${configStatuses}" 
+                                th:value="${status.code}" 
+                                th:text="${status.displayName}"
+                                th:selected="${filterStatus == status.code}">
+                        </option>
+                    </select>
+                </div>
+
+                <!-- Khoảng giá - Giá tối thiểu -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Giá tối thiểu (VNĐ)</span>
+                    </label>
+                    <input type="text" 
+                           name="minPrice" 
+                           th:value="${filterMinPrice}" 
+                           placeholder="0" 
+                           class="input input-bordered w-full" />
+                </div>
+
+                <!-- Khoảng giá - Giá tối đa -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Giá tối đa (VNĐ)</span>
+                    </label>
+                    <input type="text" 
+                           name="maxPrice" 
+                           th:value="${filterMaxPrice}" 
+                           placeholder="999,999,999" 
+                           class="input input-bordered w-full" />
+                </div>
+            </div>
+            
+            <!-- Filter Row 2: Page size and action buttons (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Số items mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${hotConfigPage != null ? hotConfigPage.size : 10}"
+                           min="1" 
+                           max="100" 
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/hotpcconfigs(page=1, size=${hotConfigPage != null ? hotConfigPage.size : 10})}" 
+                           th:if="${filterName != null || filterStatus != null || filterMinPrice != null || filterMaxPrice != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">Tên Cấu hình <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="number">Tổng giá (VNĐ) <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="cfg : ${hotConfigPage.content}">
+                <td th:text="${cfg.configId}">1</td>
+                <td th:text="${cfg.configName}" class="max-w-md truncate">Cấu hình Gaming Tầm trung</td>
+                <td th:text="${#numbers.formatDecimal(cfg.totalPrice, 0, 'COMMA', 0, 'POINT')}">25,000,000</td>
+                <td>
+                            <span th:if="${cfg.status.name() == 'ACTIVE'}"
+                                  class="badge badge-success badge-outline">
+                                Hiển thị
+                            </span>
+                    <span th:if="${cfg.status.name() == 'INACTIVE'}"
+                          class="badge badge-error badge-outline">
+                                Đã ẩn
+                            </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/hotpcconfigs/components/{id}(id=${cfg.configId})}"
+                       class="btn btn-sm btn-info">Linh kiện</a>
+                    <a th:href="@{/admin/hotpcconfigs/edit/{id}(id=${cfg.configId})}"
+                       class="btn btn-sm btn-warning">Sửa Tên/Mô tả</a>
+                    <a th:if="${cfg.status.name() == 'ACTIVE'}"
+                       th:href="@{/admin/hotpcconfigs/delete/{id}(id=${cfg.configId})}"
+                       class="btn btn-sm btn-error"
+                       onclick="return confirm('Bạn có chắc chắn muốn ẩn cấu hình này?')">Ẩn</a>
+                    <a th:if="${cfg.status.name() == 'INACTIVE'}"
+                       th:href="@{/admin/hotpcconfigs/activate/{id}(id=${cfg.configId})}"
+                       class="btn btn-sm btn-success"
+                       onclick="return confirm('Bạn có chắc chắn muốn hiển thị cấu hình này?')">Hiện</a>
+                </td>
+            </tr>
+            <tr th:if="${hotConfigPage.empty}">
+                <td colspan="5" class="text-center">Không tìm thấy cấu hình nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div th:if="${hotConfigPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <!-- First Page -->
+            <a th:href="@{/admin/hotpcconfigs(page=1, size=${hotConfigPage.size}, name=${filterName}, minPrice=${filterMinPrice}, maxPrice=${filterMaxPrice}, status=${filterStatus})}"
+               th:classappend="${hotConfigPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <!-- Previous Page -->
+            <a th:href="@{/admin/hotpcconfigs(page=${hotConfigPage.number}, size=${hotConfigPage.size}, name=${filterName}, minPrice=${filterMinPrice}, maxPrice=${filterMaxPrice}, status=${filterStatus})}"
+               th:classappend="${hotConfigPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <!-- Page Numbers -->
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= hotConfigPage.number - 1 and pageNumber <= hotConfigPage.number + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/hotpcconfigs(page=${pageNumber}, size=${hotConfigPage.size}, name=${filterName}, minPrice=${filterMinPrice}, maxPrice=${filterMaxPrice}, status=${filterStatus})}"
+               th:classappend="${pageNumber == hotConfigPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <!-- Next Page -->
+            <a th:href="@{/admin/hotpcconfigs(page=${hotConfigPage.number + 2}, size=${hotConfigPage.size}, name=${filterName}, minPrice=${filterMinPrice}, maxPrice=${filterMaxPrice}, status=${filterStatus})}"
+               th:classappend="${hotConfigPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <!-- Last Page -->
+            <a th:href="@{/admin/hotpcconfigs(page=${hotConfigPage.totalPages}, size=${hotConfigPage.size}, name=${filterName}, minPrice=${filterMinPrice}, maxPrice=${filterMaxPrice}, status=${filterStatus})}"
+               th:classappend="${hotConfigPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <!-- Page Info -->
+    <div class="text-center mt-4 text-sm text-gray-600">
+        <span>Hiển thị <span th:text="${hotConfigPage.numberOfElements}">0</span> / <span th:text="${hotConfigPage.totalElements}">0</span> cấu hình</span>
+        <span th:if="${hotConfigPage.totalPages > 1}">
+            (Trang <span th:text="${hotConfigPage.number + 1}">1</span> / <span th:text="${hotConfigPage.totalPages}">1</span>)
+        </span>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            // Add click handlers to sortable headers
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]') // Exclude empty message row
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                // Update sort state
+                currentSort = { column: columnIndex, direction };
+                
+                // Remove sort indicators from all headers
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                // Update current header indicator
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                // Sort rows
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        // Remove commas and parse as number
+                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        // Text comparison
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                // Re-append sorted rows
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

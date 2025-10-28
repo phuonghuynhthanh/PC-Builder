@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Tạo mới Phiếu nhập</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">📥</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Tạo mới Phiếu nhập</h1>
+                <p class="text-sm text-base-content/70 mt-1">Thêm phiếu nhập mới với thông tin nhà cung cấp và sản phẩm</p>
+            </div>
+        </div>
+        <div class="badge badge-success badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body p-6 lg:p-8">
+            <form th:action="@{/admin/importslips/save}" method="post" id="importSlipForm">
+                
+                <!-- Basic Information Section -->
+                <div class="mb-8">
+                    <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                        </svg>
+                        Thông tin cơ bản
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-control">
+                            <label class="label" for="supplierId">
+                                <span class="label-text font-semibold">Nhà cung cấp <span class="text-error">*</span></span>
+                            </label>
+                            <select id="supplierId" name="supplierId" class="select select-bordered select-primary w-full" required>
+                                <option value="">-- Chọn nhà cung cấp --</option>
+                                <option th:each="supplier : ${suppliers}"
+                                        th:value="${supplier.supplierId}"
+                                        th:text="${supplier.supplierName}">
+                                </option>
+                            </select>
+                        </div>
+
+                        <div class="form-control">
+                            <label class="label" for="importDate">
+                                <span class="label-text font-semibold">Ngày nhập <span class="text-error">*</span></span>
+                            </label>
+                            <input type="datetime-local" 
+                                   id="importDate" 
+                                   name="importDate" 
+                                   class="input input-bordered input-primary w-full" 
+                                   th:value="${defaultImportDate != null ? #temporals.format(defaultImportDate, 'yyyy-MM-dd''T''HH:mm') : ''}"
+                                   required />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products Section -->
+                <div class="mb-8">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-semibold flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 7.5l-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
+                            </svg>
+                            Chi tiết sản phẩm
+                        </h3>
+                        <button type="button" id="addProductBtn" class="btn btn-primary btn-sm">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Thêm sản phẩm
+                        </button>
+                    </div>
+
+                    <div id="productsContainer" class="space-y-4">
+                        <!-- Product rows will be added here dynamically -->
+                        <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center text-base-content/50 py-8">
+                            Chưa có sản phẩm nào. Vui lòng thêm sản phẩm.
+                        </div>
+                    </div>
+
+                    <!-- Total Price Display -->
+                    <div class="mt-6 p-4 bg-base-200 rounded-lg">
+                        <div class="flex justify-between items-center">
+                            <span class="text-lg font-semibold">Tổng tiền:</span>
+                            <span id="totalPrice" class="text-2xl font-bold text-primary">0 ₫</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-control mt-8 pt-6 border-t">
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <a th:href="@{/admin/importslips}" class="btn btn-ghost btn-outline">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 0 1 0 12h-3" />
+                            </svg>
+                            Hủy
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Tạo phiếu nhập
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Product Selection Modal -->
+    <dialog id="productModal" class="modal">
+        <div class="modal-box w-11/12 max-w-5xl">
+            <h3 class="font-bold text-lg mb-4">Chọn sản phẩm</h3>
+            
+            <!-- Search Filter -->
+            <div class="form-control mb-4">
+                <input type="text" 
+                       id="productSearchInput" 
+                       placeholder="Tìm kiếm theo tên sản phẩm..." 
+                       class="input input-bordered w-full" />
+            </div>
+
+            <!-- Products List -->
+            <div class="max-h-96 overflow-y-auto">
+                <div id="productList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- Products will be populated here -->
+                </div>
+                <div id="noProductsMessage" class="text-center text-base-content/50 py-8 hidden">
+                    Không tìm thấy sản phẩm nào.
+                </div>
+            </div>
+
+            <div class="modal-action">
+                <form method="dialog">
+                    <button class="btn">Đóng</button>
+                </form>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop">
+            <button>đóng</button>
+        </form>
+    </dialog>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const allProducts = /*[[${products}]]*/ [];
+            const addedProductIds = new Set(); // Track already added products
+            let productRowIndex = 0;
+            const productModal = document.getElementById('productModal');
+            const productSearchInput = document.getElementById('productSearchInput');
+            const productList = document.getElementById('productList');
+            const noProductsMessage = document.getElementById('noProductsMessage');
+
+            // Initialize product modal
+            function initializeProductModal() {
+                renderProductList(allProducts);
+                
+                // Search filter
+                productSearchInput.addEventListener('input', function() {
+                    const searchTerm = this.value.toLowerCase().trim();
+                    const filteredProducts = allProducts.filter(product => {
+                        const productName = (product.productName || '').toLowerCase();
+                        const sku = (product.sku || '').toLowerCase();
+                        return productName.includes(searchTerm) || sku.includes(searchTerm);
+                    });
+                    renderProductList(filteredProducts);
+                });
+            }
+
+            function renderProductList(products) {
+                productList.innerHTML = '';
+                noProductsMessage.classList.add('hidden');
+
+                if (products.length === 0) {
+                    noProductsMessage.classList.remove('hidden');
+                    return;
+                }
+
+                products.forEach(product => {
+                    const productCard = document.createElement('div');
+                    productCard.className = 'card bg-base-100 border border-base-300 hover:border-primary transition-colors cursor-pointer';
+                    productCard.dataset.productId = product.productId;
+                    
+                    const isAdded = addedProductIds.has(product.productId);
+                    
+                    productCard.innerHTML = `
+                        <div class="card-body p-4 ${isAdded ? 'opacity-50' : ''}">
+                            <h4 class="card-title text-sm">${escapeHtml(product.productName || 'N/A')}</h4>
+                            <p class="text-xs text-base-content/70 font-mono">SKU: ${escapeHtml(product.sku || 'N/A')}</p>
+                            ${isAdded ? '<span class="badge badge-warning badge-sm mt-2">Đã thêm</span>' : ''}
+                        </div>
+                    `;
+
+                    if (!isAdded) {
+                        productCard.addEventListener('click', function() {
+                            addProductToForm(product);
+                            productModal.close();
+                            productSearchInput.value = '';
+                            renderProductList(allProducts);
+                        });
+                    }
+
+                    productList.appendChild(productCard);
+                });
+            }
+
+            function addProductToForm(product) {
+                if (addedProductIds.has(product.productId)) {
+                    return; // Already added
+                }
+
+                addedProductIds.add(product.productId);
+                const container = document.getElementById('productsContainer');
+                
+                // Remove empty message if exists
+                const emptyMessage = container.querySelector('.text-center');
+                if (emptyMessage) {
+                    emptyMessage.remove();
+                }
+
+                const row = document.createElement('div');
+                row.className = 'card bg-base-200 p-4 product-row';
+                row.dataset.index = productRowIndex++;
+                row.dataset.productId = product.productId;
+                
+                row.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                        <div class="form-control md:col-span-2">
+                            <label class="label">
+                                <span class="label-text font-semibold">Sản phẩm <span class="text-error">*</span></span>
+                            </label>
+                            <div class="input input-bordered bg-base-100 flex items-center h-12">
+                                <span class="font-semibold">${escapeHtml(product.productName || 'N/A')}</span>
+                                <span class="text-xs text-base-content/70 font-mono ml-2">(${escapeHtml(product.sku || 'N/A')})</span>
+                            </div>
+                            <input type="hidden" name="productIds" value="${product.productId}" />
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Số lượng <span class="text-error">*</span></span>
+                            </label>
+                            <input type="number" 
+                                   class="input input-bordered quantity-input w-full" 
+                                   name="quantities"
+                                   min="1" 
+                                   value="1" 
+                                   required />
+                        </div>
+                        <div class="form-control">
+                            <label class="label">
+                                <span class="label-text font-semibold">Giá nhập (₫) <span class="text-error">*</span></span>
+                            </label>
+                            <input type="number" 
+                                   class="input input-bordered price-input w-full" 
+                                   name="importPrices"
+                                   min="0" 
+                                   step="1000"
+                                   value="0" 
+                                   required />
+                        </div>
+                        <div class="form-control">
+                            <button type="button" class="btn btn-error btn-sm remove-product">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                                Xóa
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mt-2">
+                        <span class="text-sm text-base-content/70">Thành tiền: </span>
+                        <span class="text-sm font-semibold row-total">0 ₫</span>
+                    </div>
+                `;
+
+                // Add event listeners
+                const quantityInput = row.querySelector('.quantity-input');
+                const priceInput = row.querySelector('.price-input');
+                const removeBtn = row.querySelector('.remove-product');
+
+                function updateRowTotal() {
+                    const quantity = parseInt(quantityInput.value) || 0;
+                    const price = parseFloat(priceInput.value) || 0;
+                    const total = quantity * price;
+                    row.querySelector('.row-total').textContent = formatCurrency(total);
+                    updateTotalPrice();
+                }
+
+                quantityInput.addEventListener('input', updateRowTotal);
+                priceInput.addEventListener('input', updateRowTotal);
+
+                removeBtn.addEventListener('click', function() {
+                    addedProductIds.delete(product.productId);
+                    row.remove();
+                    updateTotalPrice();
+                    renderProductList(allProducts); // Refresh modal to show product as available again
+                    
+                    // Show empty message if no products
+                    const container = document.getElementById('productsContainer');
+                    if (container.querySelectorAll('.product-row').length === 0) {
+                        const emptyMsg = document.createElement('div');
+                        emptyMsg.className = 'text-center text-base-content/50 py-8';
+                        emptyMsg.textContent = 'Chưa có sản phẩm nào. Vui lòng thêm sản phẩm.';
+                        container.appendChild(emptyMsg);
+                    }
+                });
+
+                container.appendChild(row);
+            }
+
+            function escapeHtml(text) {
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
+            }
+
+            function updateTotalPrice() {
+                const rows = document.querySelectorAll('.product-row');
+                let total = 0;
+                rows.forEach(row => {
+                    const quantity = parseInt(row.querySelector('.quantity-input').value) || 0;
+                    const price = parseFloat(row.querySelector('.price-input').value) || 0;
+                    total += quantity * price;
+                });
+                document.getElementById('totalPrice').textContent = formatCurrency(total);
+            }
+
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('vi-VN', {
+                    style: 'currency',
+                    currency: 'VND'
+                }).format(amount);
+            }
+
+            // Add product button - open modal
+            document.getElementById('addProductBtn').addEventListener('click', function() {
+                productModal.showModal();
+                productSearchInput.focus();
+            });
+
+            // Initialize modal on page load
+            initializeProductModal();
+
+            // Form validation
+            document.getElementById('importSlipForm').addEventListener('submit', function(e) {
+                const rows = document.querySelectorAll('.product-row');
+                if (rows.length === 0) {
+                    e.preventDefault();
+                    alert('Vui lòng thêm ít nhất một sản phẩm!');
+                    return false;
+                }
+
+                // Validate each row
+                let isValid = true;
+                rows.forEach(row => {
+                    const productSelect = row.querySelector('.product-select');
+                    const quantity = row.querySelector('.quantity-input');
+                    const price = row.querySelector('.price-input');
+                    
+                    if (!productSelect.value || !quantity.value || !price.value || parseFloat(price.value) <= 0) {
+                        isValid = false;
+                    }
+                });
+
+                if (!isValid) {
+                    e.preventDefault();
+                    alert('Vui lòng điền đầy đủ thông tin cho tất cả sản phẩm!');
+                    return false;
+                }
+            });
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Form Mã giảm giá</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">🏷️</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Mã giảm giá</h1>
+                <p class="text-sm text-base-content/70 mt-1">Quản lý mã giảm giá và khuyến mãi</p>
+            </div>
+        </div>
+        <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            Chế độ chỉnh sửa
+        </div>
+        <div th:if="${isEditMode == null or !isEditMode}" class="badge badge-success badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-xl max-w-3xl mx-auto">
+        <div class="card-body p-6 lg:p-8">
+            <form th:action="@{/admin/vouchers/save}" method="post" th:object="${voucher}">
+                <input type="hidden" th:field="*{voucherId}" />
+
+                <div class="space-y-6">
+                    <!-- Code Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z" />
+                            </svg>
+                            Mã Code
+                        </h3>
+                        <div class="form-control">
+                            <label class="label" for="code">
+                                <span class="label-text font-semibold">Mã Code</span>
+                                <span class="label-text-alt text-error">*</span>
+                            </label>
+                            <input type="text" id="code" th:field="*{code}"
+                                   class="input input-bordered input-primary font-mono uppercase w-full mt-2" 
+                                   placeholder="SALE100K" required pattern="[A-Z0-9]+"
+                                   title="Chỉ dùng chữ hoa và số, ví dụ: SALE100K" />
+                            <label class="label">
+                                <span class="label-text-alt">Viết liền, không dấu, chỉ chữ hoa và số</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Discount Information Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                            Thông tin giảm giá
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label" for="discountType">
+                                    <span class="label-text font-semibold">Loại giảm giá</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <select id="discountType" th:field="*{discountType}" class="select select-bordered select-primary w-full mt-2" required>
+                                    <option th:each="type : ${voucherTypes}"
+                                            th:value="${type}"
+                                            th:text="${type.displayName}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="value">
+                                    <span class="label-text font-semibold">Giá trị</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="number" id="value" th:field="*{value}" min="0" step="any"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="0" required />
+                                <label class="label">
+                                    <span class="label-text-alt">Số tiền (VNĐ) hoặc % giảm giá</span>
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="minimumOrderValue">
+                                    <span class="label-text font-semibold">Giá trị đơn hàng tối thiểu (VNĐ)</span>
+                                </label>
+                                <input type="number" id="minimumOrderValue" th:field="*{minimumOrderValue}" min="0" step="1000"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="0" />
+                                <label class="label">
+                                    <span class="label-text-alt">Đơn hàng tối thiểu để áp dụng mã</span>
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="usageLimit">
+                                    <span class="label-text font-semibold">Giới hạn lượt sử dụng</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="number" id="usageLimit" th:field="*{usageLimit}" min="1"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="100" required />
+                                <label class="label">
+                                    <span class="label-text-alt">Tổng số lượt có thể sử dụng</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Validity Period Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 0 1 2.25-2.25h13.5A2.25 2.25 0 0 1 21 7.5v11.25m-18 0A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75m-9 0v-7.5a2.25 2.25 0 0 0-2.25-2.25H5.25A2.25 2.25 0 0 0 3 11.25v7.5" />
+                            </svg>
+                            Thời gian hiệu lực
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label" for="startDate">
+                                    <span class="label-text font-semibold">Ngày bắt đầu</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="datetime-local" id="startDate" th:field="*{startDate}"
+                                       class="input input-bordered input-primary w-full mt-2" required />
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="endDate">
+                                    <span class="label-text font-semibold">Ngày kết thúc</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="datetime-local" id="endDate" th:field="*{endDate}"
+                                       class="input input-bordered input-primary w-full mt-2" required />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Status Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z" />
+                            </svg>
+                            Trạng thái
+                        </h3>
+                        <div class="form-control">
+                            <label class="label" for="status">
+                                <span class="label-text font-semibold">Trạng thái</span>
+                                <span class="label-text-alt text-error">*</span>
+                            </label>
+                            <select id="status" th:field="*{status}" class="select select-bordered select-primary w-full mt-2" required>
+                                <option th:each="stat : ${voucherStatuses}"
+                                        th:value="${stat}"
+                                        th:text="${stat.name()}"
+                                        th:disabled="${stat.name() == 'EXPIRED' or stat.name() == 'DEPLETED'}">
+                                </option>
+                            </select>
+                            <label class="label">
+                                <span class="label-text-alt">Chọn trạng thái của mã giảm giá</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-control mt-8 pt-6 border-t">
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <a th:href="@{/admin/vouchers}" class="btn btn-ghost btn-outline order-2 sm:order-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Hủy bỏ
+                        </a>
+                        <button type="submit" class="btn btn-primary order-1 sm:order-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Lưu lại
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+</body>
+</html>

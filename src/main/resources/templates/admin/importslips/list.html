@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Phiếu nhập</title>
+    <style>
+        .sortable {
+            position: relative;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div class="flex justify-between items-center mb-4">
+        <h1 class="text-3xl font-bold">Quản lý Phiếu nhập</h1>
+        <a th:href="@{/admin/importslips/new}" class="btn btn-primary">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới phiếu nhập
+        </a>
+    </div>
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/admin/importslips}">
+            <!-- Hidden field để reset về page 1 khi submit filter -->
+            <input type="hidden" name="page" value="1" />
+            
+            <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Tìm kiếm nhà cung cấp (Priority) -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm nhà cung cấp</span>
+                    </label>
+                    <input type="text" 
+                           name="supplierSearch" 
+                           th:value="${supplierSearch != null ? supplierSearch : ''}"
+                           class="input input-bordered w-full" 
+                           placeholder="Tên hoặc thông tin liên hệ..." />
+                </div>
+                
+                <!-- Trạng thái -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="slipStatus : ${slipStatuses}" 
+                                th:value="${slipStatus.name()}" 
+                                th:text="${slipStatus.displayName}"
+                                th:selected="${status != null && status == slipStatus}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Người tạo -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Người tạo</span>
+                    </label>
+                    <select name="adminId" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="admin : ${admins}" 
+                                th:value="${admin.userId}" 
+                                th:text="${admin.email + (admin.fullName != null ? ' (' + admin.fullName + ')' : '')}"
+                                th:selected="${adminId != null && adminId == admin.userId}">
+                        </option>
+                    </select>
+                </div>
+                
+                <!-- Số items mỗi trang -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${importSlipPage != null ? importSlipPage.size : 10}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+            </div>
+            
+            <!-- Filter Row 2: Date and amount filters (4 filters per row) -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <!-- Từ ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="startDate" 
+                           th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Đến ngày -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="endDate" 
+                           th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <!-- Từ số tiền -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="minAmount" 
+                           th:value="${minAmount != null ? minAmount : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="0" />
+                </div>
+                
+                <!-- Đến số tiền -->
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="maxAmount" 
+                           th:value="${maxAmount != null ? maxAmount : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="Không giới hạn" />
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/admin/importslips(page=1, size=${importSlipPage != null ? importSlipPage.size : 10})}" 
+                           th:if="${supplierSearch != null || status != null || adminId != null || startDate != null || endDate != null || minAmount != null || maxAmount != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full" id="sortableTable">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="date">Ngày nhập <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Nhà cung cấp <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Người tạo <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="importSlip : ${importSlipPage.content}">
+                <td th:text="${importSlip.importSlipId}">1</td>
+                <td th:text="${importSlip.importDate != null ? #temporals.format(importSlip.importDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                    01/01/2024 10:00
+                </td>
+                <td>
+                    <div th:if="${importSlip.supplier != null}">
+                        <div th:text="${importSlip.supplier.supplierName}">Nhà cung cấp ABC</div>
+                    </div>
+                    <span th:if="${importSlip.supplier == null}">-</span>
+                </td>
+                <td>
+                    <div th:if="${importSlip.admin != null}">
+                        <div th:text="${importSlip.admin.email}">admin@example.com</div>
+                        <div class="text-xs text-base-content/70" th:text="${importSlip.admin.fullName ?: ''}"></div>
+                    </div>
+                    <span th:if="${importSlip.admin == null}">-</span>
+                </td>
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                    1,000,000 ₫
+                </td>
+                <td>
+                    <span th:switch="${importSlip.status.name()}" class="badge badge-outline"
+                          th:classappend="${importSlip.status.name() == 'CREATED' ? 'badge-warning' :
+                                           importSlip.status.name() == 'CONFIRMED_FULL' ? 'badge-info' :
+                                           importSlip.status.name() == 'CONFIRMED_PARTIAL' ? 'badge-warning' :
+                                           importSlip.status.name() == 'COMPLETED' ? 'badge-success' :
+                                           importSlip.status.name() == 'CANCELLED' ? 'badge-error' : ''}"
+                          th:text="${importSlip.status.displayName}">
+                    </span>
+                </td>
+                <td class="flex gap-2">
+                    <a th:href="@{/admin/importslips/{id}(id=${importSlip.importSlipId})}"
+                       class="btn btn-sm btn-primary">Xem chi tiết</a>
+                </td>
+            </tr>
+            <tr th:if="${importSlipPage.empty}">
+                <td colspan="7" class="text-center">Không tìm thấy phiếu nhập nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div th:if="${importSlipPage.totalPages > 1}" th:with="
+        startDateStr=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : null},
+        endDateStr=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : null},
+        supplierSearchStr=${supplierSearch != null && !supplierSearch.isEmpty() ? supplierSearch : null},
+        statusStr=${status != null ? status.name() : null}
+    " class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/admin/importslips(page=1, size=${importSlipPage.size}, startDate=${startDateStr}, endDate=${endDateStr}, supplierSearch=${supplierSearchStr}, adminId=${adminId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${statusStr})}"
+               th:classappend="${importSlipPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/admin/importslips(page=${importSlipPage.number}, size=${importSlipPage.size}, startDate=${startDateStr}, endDate=${endDateStr}, supplierSearch=${supplierSearchStr}, adminId=${adminId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${statusStr})}"
+               th:classappend="${importSlipPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= importSlipPage.number and pageNumber <= importSlipPage.number + 4}"
+               th:text="${pageNumber}"
+               th:href="@{/admin/importslips(page=${pageNumber}, size=${importSlipPage.size}, startDate=${startDateStr}, endDate=${endDateStr}, supplierSearch=${supplierSearchStr}, adminId=${adminId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${statusStr})}"
+               th:classappend="${pageNumber == importSlipPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/admin/importslips(page=${importSlipPage.number + 2}, size=${importSlipPage.size}, startDate=${startDateStr}, endDate=${endDateStr}, supplierSearch=${supplierSearchStr}, adminId=${adminId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${statusStr})}"
+               th:classappend="${importSlipPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/admin/importslips(page=${importSlipPage.totalPages}, size=${importSlipPage.size}, startDate=${startDateStr}, endDate=${endDateStr}, supplierSearch=${supplierSearchStr}, adminId=${adminId}, minAmount=${minAmount}, maxAmount=${maxAmount}, status=${statusStr})}"
+               th:classappend="${importSlipPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <!-- Pagination Info -->
+    <div class="flex justify-center mt-4 text-sm text-base-content/70">
+        <span>Hiển thị <span th:text="${importSlipPage.number * importSlipPage.size + 1}">1</span> - 
+              <span th:text="${importSlipPage.number * importSlipPage.size + importSlipPage.numberOfElements}">10</span> 
+              trong tổng số <span th:text="${importSlipPage.totalElements}">0</span> phiếu nhập</span>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.getElementById('sortableTable');
+            if (!table) return;
+            
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+            
+            headers.forEach((header, index) => {
+                header.style.cursor = 'pointer';
+                header.style.userSelect = 'none';
+                header.addEventListener('click', () => sortTable(index));
+            });
+            
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row => 
+                    !row.querySelector('td[colspan]')
+                );
+                
+                if (rows.length === 0) return;
+                
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+                
+                currentSort = { column: columnIndex, direction };
+                
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+                
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+                
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+                    
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+                    
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/[,\s₫]/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/[,\s₫]/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else if (dataType === 'date') {
+                        // Parse DD/MM/YYYY HH:mm format
+                        const parseDate = (str) => {
+                            if (str === '-') return 0;
+                            const parts = str.split(' ');
+                            if (parts.length < 2) return 0;
+                            const datePart = parts[0].split('/');
+                            const timePart = parts[1].split(':');
+                            if (datePart.length !== 3 || timePart.length !== 2) return 0;
+                            return new Date(datePart[2], datePart[1] - 1, datePart[0], timePart[0], timePart[1]).getTime();
+                        };
+                        aValue = parseDate(aValue);
+                        bValue = parseDate(bValue);
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        // For text columns, get the first text node (handles nested divs)
+                        const getTextContent = (cell) => {
+                            const firstTextNode = Array.from(cell.childNodes).find(node => node.nodeType === 1 && node.tagName === 'DIV');
+                            return firstTextNode ? firstTextNode.textContent.trim() : cell.textContent.trim();
+                        };
+                        aValue = getTextContent(aCell).toLowerCase();
+                        bValue = getTextContent(bCell).toLowerCase();
+                        if (direction === 'asc') {
+                            return aValue.localeCompare(bValue, 'vi');
+                        } else {
+                            return bValue.localeCompare(aValue, 'vi');
+                        }
+                    }
+                });
+                
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>

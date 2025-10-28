@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Form Cấu hình PC Hot</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">🖥️</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Cấu hình PC Hot</h1>
+                <p class="text-sm text-base-content/70 mt-1">Quản lý cấu hình PC nổi bật</p>
+            </div>
+        </div>
+        <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            Chế độ chỉnh sửa
+        </div>
+        <div th:if="${isEditMode == null or !isEditMode}" class="badge badge-success badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-xl max-w-3xl mx-auto">
+        <div class="card-body p-6 lg:p-8">
+            <form th:action="@{/admin/hotpcconfigs/save}" method="post" th:object="${hotConfig}" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{configId}" />
+                <input type="hidden" th:field="*{totalPrice}"/>
+                <input type="hidden" id="url" th:field="*{url}"/>
+
+                <div class="space-y-6">
+                    <!-- Configuration Name -->
+                    <div class="form-control">
+                        <label class="label" for="configName">
+                            <span class="label-text font-semibold text-base">Tên Cấu hình</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <input type="text" id="configName" th:field="*{configName}"
+                               class="input input-bordered input-primary w-full mt-2" 
+                               placeholder="Gaming PC High-End" required />
+                        <label class="label">
+                            <span class="label-text-alt">Tên cấu hình sẽ hiển thị trên website</span>
+                        </label>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Description -->
+                    <div class="form-control">
+                        <label class="label" for="description">
+                            <span class="label-text font-semibold text-base">Mô tả</span>
+                        </label>
+                        <textarea id="description" 
+                                  th:field="*{description}"
+                                  class="textarea textarea-bordered textarea-primary w-full mt-2 h-28 resize-none" 
+                                  placeholder="Nhập mô tả về cấu hình PC..."
+                                  rows="4"></textarea>
+                        <label class="label">
+                            <span class="label-text-alt text-base-content/60">Mô tả chi tiết về cấu hình PC</span>
+                        </label>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Preview Image Upload -->
+                    <div class="form-control">
+                        <label class="label" for="previewImageFile">
+                            <span class="label-text font-semibold text-base">Hình ảnh Preview</span>
+                        </label>
+                        
+                        <!-- Current Image Preview (if editing) -->
+                        <div th:if="${isEditMode != null and isEditMode and hotConfig.url != null and !#strings.isEmpty(hotConfig.url)}" 
+                             id="currentImageContainer" class="mb-3">
+                            <label class="label">
+                                <span class="label-text-alt text-primary font-semibold">Ảnh hiện tại:</span>
+                            </label>
+                            <div class="w-full max-w-xs">
+                                <img th:src="${hotConfig.url}" alt="Current Preview" id="currentPreviewImage"
+                                     class="rounded-lg shadow-md border-2 border-primary/30 max-w-full h-auto object-contain" 
+                                     style="max-height: 300px;"
+                                     onerror="this.onerror=null; this.style.display='none'; this.parentElement.parentElement.style.display='none';" />
+                            </div>
+                        </div>
+                        
+                        <!-- File Upload Input -->
+                        <input type="file" id="previewImageFile" name="previewImageFile" 
+                               accept="image/*"
+                               class="file-input file-input-bordered file-input-primary w-full mt-2" />
+                        <label class="label">
+                            <span class="label-text-alt" th:if="${isEditMode == null or !isEditMode}">
+                                Chọn hình ảnh để upload lên Cloudinary (tùy chọn)
+                            </span>
+                            <span class="label-text-alt" th:if="${isEditMode != null and isEditMode}">
+                                Chọn hình ảnh mới để thay thế (để trống nếu giữ nguyên ảnh cũ)
+                            </span>
+                        </label>
+                        
+                        <!-- Preview New Image -->
+                        <div id="newImagePreview" class="mt-3" style="display: none;">
+                            <label class="label">
+                                <span class="label-text-alt text-success font-semibold">Xem trước ảnh mới:</span>
+                            </label>
+                            <div class="w-full max-w-xs">
+                                <img id="previewImage" src="" alt="Preview" 
+                                     class="rounded-lg shadow-md border-2 border-success/30 max-w-full h-auto object-contain" 
+                                     style="max-height: 300px;" />
+                            </div>
+                            <label class="label mt-2">
+                                <span class="label-text-alt text-success">Ảnh này sẽ được upload lên Cloudinary khi bạn lưu</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Status -->
+                    <div class="form-control">
+                        <label class="label" for="status">
+                            <span class="label-text font-semibold text-base">Trạng thái</span>
+                            <span class="label-text-alt text-error">*</span>
+                        </label>
+                        <select id="status" th:field="*{status}" class="select select-bordered select-primary w-full mt-2" required>
+                            <option th:each="stat : ${configStatuses}"
+                                    th:value="${stat}"
+                                    th:text="${stat.name() == 'ACTIVE' ? 'Hiển thị' : 'Ẩn'}">
+                            </option>
+                        </select>
+                        <label class="label">
+                            <span class="label-text-alt">Chọn trạng thái hiển thị của cấu hình</span>
+                        </label>
+                    </div>
+
+                    <!-- Info Alert -->
+                    <div class="alert alert-info shadow-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <h3 class="font-bold">Lưu ý</h3>
+                            <div class="text-xs">Sau khi lưu, bạn sẽ được chuyển đến trang quản lý linh kiện để thêm các thành phần cho cấu hình này.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-control mt-8 pt-6 border-t">
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <a th:href="@{/admin/hotpcconfigs}" class="btn btn-ghost btn-outline order-2 sm:order-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Quay lại Danh sách
+                        </a>
+                        <button type="submit" class="btn btn-primary order-1 sm:order-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Lưu và Quản lý Linh kiện
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</main>
+
+<script>
+    // Wait for DOM to be fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+        const fileInput = document.getElementById('previewImageFile');
+        const previewDiv = document.getElementById('newImagePreview');
+        const previewImg = document.getElementById('previewImage');
+        const currentImgContainer = document.getElementById('currentImageContainer');
+        
+        if (!fileInput) {
+            console.warn('Preview image file input not found');
+            return;
+        }
+        
+        // Preview image when file is selected
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            
+            if (file) {
+                // Validate file type
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+                if (!file.type.startsWith('image/') || !allowedTypes.includes(file.type.toLowerCase())) {
+                    alert('Vui lòng chọn file hình ảnh hợp lệ (JPG, PNG, GIF, WEBP)');
+                    e.target.value = '';
+                    if (previewDiv) previewDiv.style.display = 'none';
+                    if (currentImgContainer) currentImgContainer.style.display = 'block';
+                    return;
+                }
+                
+                // Validate file size (max 10MB)
+                const maxSize = 10 * 1024 * 1024; // 10MB
+                if (file.size > maxSize) {
+                    alert('Kích thước file không được vượt quá 10MB.\nFile của bạn: ' + 
+                          (file.size / 1024 / 1024).toFixed(2) + 'MB');
+                    e.target.value = '';
+                    if (previewDiv) previewDiv.style.display = 'none';
+                    if (currentImgContainer) currentImgContainer.style.display = 'block';
+                    return;
+                }
+                
+                // Show loading state
+                if (previewDiv) {
+                    previewDiv.style.display = 'block';
+                    if (previewImg) {
+                        previewImg.style.opacity = '0.5';
+                        previewImg.style.filter = 'blur(2px)';
+                    }
+                }
+                
+                // Read and show preview
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    if (previewImg) {
+                        previewImg.src = event.target.result;
+                        previewImg.style.opacity = '1';
+                        previewImg.style.filter = 'none';
+                    }
+                    // Hide current image container if exists
+                    if (currentImgContainer) {
+                        currentImgContainer.style.display = 'none';
+                    }
+                };
+                reader.onerror = function() {
+                    alert('Lỗi khi đọc file. Vui lòng thử lại với file khác.');
+                    e.target.value = '';
+                    if (previewDiv) previewDiv.style.display = 'none';
+                    if (currentImgContainer) currentImgContainer.style.display = 'block';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // No file selected - hide preview and show current image if exists
+                if (previewDiv) previewDiv.style.display = 'none';
+                if (currentImgContainer) currentImgContainer.style.display = 'block';
+            }
+        });
+        
+        // Handle file input clear (when user clears the input)
+        fileInput.addEventListener('click', function() {
+            // If user clicks to select a new file, we keep the preview until they select
+        });
+    });
+</script>
+</body>
+</html>

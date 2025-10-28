@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Báo cáo</title>
+</head>
+<body>
+    <main th:fragment="main">
+        <div class="container mx-auto p-4">
+            <h1 class="text-3xl font-bold mb-6">Dashboard Báo cáo Tổng hợp</h1>
+
+            <!-- Global Period Selector -->
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text font-semibold">Chọn khoảng thời gian (áp dụng cho tất cả biểu đồ)</span>
+                        </label>
+                        <select id="globalPeriod" class="select select-bordered select-lg w-full max-w-xs" onchange="applyGlobalPeriod()">
+                            <option value="">Chọn khoảng thời gian</option>
+                            <option value="1" th:selected="${globalPeriod == '1'}">1 ngày</option>
+                            <option value="3" th:selected="${globalPeriod == '3'}">3 ngày</option>
+                            <option value="7" th:selected="${globalPeriod == '7'}">1 tuần</option>
+                            <option value="14" th:selected="${globalPeriod == '14'}">2 tuần</option>
+                            <option value="30" th:selected="${globalPeriod == '30'}">1 tháng</option>
+                            <option value="90" th:selected="${globalPeriod == '90'}">3 tháng</option>
+                            <option value="180" th:selected="${globalPeriod == '180'}">6 tháng</option>
+                            <option value="365" th:selected="${globalPeriod == '365'}">1 năm</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="stats shadow w-full mb-6">
+                <div class="stat">
+                    <div class="stat-figure text-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Tổng Doanh thu</div>
+                    <div class="stat-value text-primary" th:text="${#numbers.formatDecimal(kpis.totalRevenue, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Tất cả thời gian</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-figure text-error">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Tổng Chi phí</div>
+                    <div class="stat-value text-error" th:text="${#numbers.formatDecimal(kpis.totalCost, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Tất cả thời gian</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-figure text-success">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Lợi nhuận Ròng</div>
+                    <div class="stat-value text-success" th:text="${#numbers.formatDecimal(kpis.totalProfit, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Doanh thu - Chi phí</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-figure text-secondary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Tổng Đơn hàng</div>
+                    <div class="stat-value text-secondary" th:text="${#numbers.formatDecimal(kpis.totalOrders, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Tất cả thời gian</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-figure text-accent">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Tổng Cấu hình PC</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalPCConfigs, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Tất cả thời gian</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-figure text-warning">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                        </svg>
+                    </div>
+                    <div class="stat-title">Tổng Sản phẩm</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalProducts, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-desc">Tất cả thời gian</div>
+                </div>
+            </div>
+
+            <!-- Pending Items -->
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <h2 class="card-title">Các mục cần xử lý</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <a th:href="@{/admin/orders}" class="stat bg-base-200 rounded-lg p-4 hover:bg-base-300 transition-colors cursor-pointer">
+                            <div class="stat-figure text-warning">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-title">Đơn hàng cần xử lý</div>
+                            <div class="stat-value text-warning" th:text="${#numbers.formatDecimal(pendingOrdersCount, 0, 'COMMA', 0, 'POINT')}">0</div>
+                        </a>
+                        <a th:href="@{/admin/importslips}" class="stat bg-base-200 rounded-lg p-4 hover:bg-base-300 transition-colors cursor-pointer">
+                            <div class="stat-figure text-info">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                                </svg>
+                            </div>
+                            <div class="stat-title">Phiếu nhập cần xử lý</div>
+                            <div class="stat-value text-info" th:text="${#numbers.formatDecimal(pendingImportSlipsCount, 0, 'COMMA', 0, 'POINT')}">0</div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trending Metrics -->
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <div class="flex justify-between items-center mb-4">
+                        <h2 class="card-title">Xu hướng tổng hợp (Doanh thu, Đơn hàng, Người dùng mới)</h2>
+                    </div>
+                    <canvas id="trendingMetricsChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+
+
+
+        <script th:inline="javascript">
+            /*<![CDATA[*/
+            // Trending Metrics
+            const trendingMetricsData = /*[[${trendingMetrics}]]*/ [];
+            const trendingMetricsLabels = trendingMetricsData.map(item => item.label);
+            const trendingMetricsRevenue = trendingMetricsData.map(item => item.revenue);
+            const trendingMetricsOrders = trendingMetricsData.map(item => item.orders);
+            const trendingMetricsUsers = trendingMetricsData.map(item => item.users);
+
+            new Chart(document.getElementById('trendingMetricsChart'), {
+                type: 'line',
+                data: {
+                    labels: trendingMetricsLabels,
+                    datasets: [
+                        {
+                            label: 'Doanh thu (VNĐ)',
+                            data: trendingMetricsRevenue,
+                            borderColor: 'rgb(34, 197, 94)',
+                            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y'
+                        },
+                        {
+                            label: 'Số đơn hàng',
+                            data: trendingMetricsOrders,
+                            borderColor: 'rgb(59, 130, 246)',
+                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        },
+                        {
+                            label: 'Người dùng mới',
+                            data: trendingMetricsUsers,
+                            borderColor: 'rgb(251, 191, 36)',
+                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            tension: 0.4,
+                            yAxisID: 'y1'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    if (context.dataset.label === 'Doanh thu (VNĐ)') {
+                                        return context.dataset.label + ': ' + new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' VNĐ';
+                                    } else {
+                                        return context.dataset.label + ': ' + context.parsed.y;
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) {
+                                    return new Intl.NumberFormat('vi-VN').format(value) + ' VNĐ';
+                                }
+                            }
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            beginAtZero: true,
+                            grid: {
+                                drawOnChartArea: false,
+                            },
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Global period selector
+            function applyGlobalPeriod() {
+                const days = parseInt(document.getElementById('globalPeriod').value);
+                if (days && !isNaN(days)) {
+                    const params = new URLSearchParams();
+                    params.append('globalPeriod', days);
+                    window.location.href = '/pcbuilder/admin/reports/dashboard?' + params.toString();
+                }
+            }
+            /*]]>*/
+        </script>
+    </main>
+</body>
+</html>
+

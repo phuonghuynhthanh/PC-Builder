@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/admin-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Form Sản phẩm</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">📦</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Sản phẩm</h1>
+                <p class="text-sm text-base-content/70 mt-1">Quản lý thông tin sản phẩm</p>
+            </div>
+        </div>
+        <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0 1 15.75 21H5.25A2.25 2.25 0 0 1 3 18.75V8.25A2.25 2.25 0 0 1 5.25 6H10" />
+            </svg>
+            Chế độ chỉnh sửa
+        </div>
+        <div th:if="${isEditMode == null or !isEditMode}" class="badge badge-success badge-lg mt-2">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+            </svg>
+            Tạo mới
+        </div>
+    </div>
+
+    <!-- Error Message -->
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Form Card -->
+    <div class="card bg-base-100 shadow-xl max-w-4xl mx-auto">
+        <div class="card-body p-6 lg:p-8">
+            <form th:action="@{/admin/products/save}" method="post" th:object="${product}" enctype="multipart/form-data">
+                <input type="hidden" th:field="*{productId}" />
+
+                <div class="space-y-6">
+                    <!-- Basic Information Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                            </svg>
+                            Thông tin cơ bản
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label" for="sku">
+                                    <span class="label-text font-semibold">SKU (Mã duy nhất)</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="text" id="sku" th:field="*{sku}" 
+                                       class="input input-bordered input-primary font-mono w-full mt-2" 
+                                       placeholder="PROD-001" required />
+                                <label class="label">
+                                    <span class="label-text-alt">Mã định danh duy nhất cho sản phẩm</span>
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="productName">
+                                    <span class="label-text font-semibold">Tên Sản phẩm</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="text" id="productName" th:field="*{productName}" 
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Nhập tên sản phẩm" required />
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="categoryId">
+                                    <span class="label-text font-semibold">Danh mục</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <select id="categoryId" name="categoryId" class="select select-bordered select-primary w-full mt-2" required>
+                                    <option value="">-- Chọn danh mục --</option>
+                                    <option th:each="cat : ${allCategories}"
+                                            th:value="${cat.categoryId}"
+                                            th:text="${cat.categoryName}"
+                                            th:selected="${product.category != null and product.category.categoryId == cat.categoryId}">
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="status">
+                                    <span class="label-text font-semibold">Trạng thái</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <select id="status" th:field="*{status}" class="select select-bordered select-primary w-full mt-2" required>
+                                    <option th:each="stat : ${productStatuses}"
+                                            th:value="${stat}" th:text="${stat.name()}"></option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Pricing & Inventory Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                            </svg>
+                            Giá & Tồn kho
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control">
+                                <label class="label" for="price">
+                                    <span class="label-text font-semibold">Giá bán hiện tại (VNĐ)</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="number" id="price" name="price" th:value="${currentPrice}" min="0" step="1000"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="0" required />
+                                <label class="label">
+                                    <span class="label-text-alt">Giá bán của sản phẩm</span>
+                                </label>
+                            </div>
+
+                            <div class="form-control">
+                                <label class="label" for="stockQuantity">
+                                    <span class="label-text font-semibold">Số lượng tồn kho</span>
+                                    <span class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="number" id="stockQuantity" th:field="*{stockQuantity}" min="0"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="0" required />
+                                <label class="label">
+                                    <span class="label-text-alt">Số lượng sản phẩm có sẵn</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Media & Description Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="m2.25 15.75 5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5 1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H3.75A1.5 1.5 0 0 0 2.25 6v12a1.5 1.5 0 0 0 1.5 1.5Zm10.5-11.25h.008v.008h-.008V8.25Zm.375 0a.375.375 0 1 1-.75 0 .375.375 0 0 1 .75 0Z" />
+                            </svg>
+                            Hình ảnh & Mô tả
+                        </h3>
+                        <div class="space-y-4">
+                            <!-- Current Image Preview (if editing) -->
+                            <div th:if="${isEditMode != null and isEditMode and product.mainImageUrl != null and !product.mainImageUrl.isEmpty()}" class="form-control">
+                                <label class="label">
+                                    <span class="label-text font-semibold">Ảnh hiện tại</span>
+                                </label>
+                                <div class="mt-2">
+                                    <img th:src="${product.mainImageUrl}" 
+                                         th:alt="${product.productName}"
+                                         class="w-48 h-48 object-cover rounded-lg border border-base-300" />
+                                </div>
+                                <label class="label">
+                                    <span class="label-text-alt">Ảnh đang được sử dụng</span>
+                                </label>
+                            </div>
+
+                            <!-- File Upload Input -->
+                            <div class="form-control">
+                                <label class="label" for="mainImageFile">
+                                    <span class="label-text font-semibold">Upload Ảnh đại diện</span>
+                                    <span th:if="${isEditMode == null or !isEditMode}" class="label-text-alt text-error">*</span>
+                                </label>
+                                <input type="file" id="mainImageFile" name="mainImageFile" 
+                                       accept="image/*"
+                                       class="file-input file-input-bordered file-input-primary w-full mt-2" />
+                                <label class="label">
+                                    <span class="label-text-alt" th:if="${isEditMode == null or !isEditMode}">
+                                        Chọn hình ảnh để upload lên Cloudinary (bắt buộc khi tạo mới)
+                                    </span>
+                                    <span class="label-text-alt" th:if="${isEditMode != null and isEditMode}">
+                                        Chọn hình ảnh mới để thay thế (để trống nếu giữ nguyên ảnh cũ)
+                                    </span>
+                                </label>
+                            </div>
+
+                            <!-- Hidden URL field for backward compatibility -->
+                            <input type="hidden" id="mainImageUrl" th:field="*{mainImageUrl}" />
+
+                            <div class="form-control">
+                                <label class="label" for="description">
+                                    <span class="label-text font-semibold text-base">Mô tả chi tiết</span>
+                                </label>
+                                <textarea id="description" 
+                                          th:field="*{description}" 
+                                          class="textarea textarea-bordered textarea-primary w-full mt-2 h-28 resize-none" 
+                                          placeholder="Nhập mô tả chi tiết về sản phẩm..."
+                                          rows="4"></textarea>
+                                <label class="label">
+                                    <span class="label-text-alt text-base-content/60">Nhập mô tả chi tiết về sản phẩm, tính năng, thông số kỹ thuật...</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider pc-builder-divider"></div>
+
+                    <!-- PC Builder Attributes Section -->
+                    <div id="pcBuilderSection">
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17.25v1.007a3 3 0 0 1-.879 2.122L7.5 21h9l-.621-.621A3 3 0 0 1 15 18.257V17.25m6-12V15a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 15V5.25m18 0A2.25 2.25 0 0 0 18.75 3H5.25A2.25 2.25 0 0 0 3 5.25m18 0V12a2.25 2.25 0 0 1-2.25 2.25H5.25A2.25 2.25 0 0 1 3 12V5.25" />
+                            </svg>
+                            Thuộc tính PC Builder
+                            <span class="badge badge-ghost badge-sm ml-2">Tùy chọn</span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="form-control pc-builder-field" id="socketField">
+                                <label class="label" for="socket">
+                                    <span class="label-text font-semibold">Socket (CPU/Main)</span>
+                                </label>
+                                <input type="text" id="socket" th:field="*{socket}" 
+                                       list="socketList"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Chọn hoặc nhập Socket (ví dụ: LGA1700, AM5...)" />
+                                <datalist id="socketList">
+                                    <option th:each="socketValue : ${availableSockets}"
+                                            th:value="${socketValue}">
+                                    </option>
+                                </datalist>
+                            </div>
+
+                            <div class="form-control pc-builder-field" id="memoryTypeField">
+                                <label class="label" for="memoryType">
+                                    <span class="label-text font-semibold">Loại RAM (RAM/Main)</span>
+                                </label>
+                                <input type="text" id="memoryType" th:field="*{memoryType}" 
+                                       list="memoryTypeList"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Chọn hoặc nhập Loại RAM (ví dụ: DDR4, DDR5)" />
+                                <datalist id="memoryTypeList">
+                                    <option th:each="memoryTypeValue : ${availableMemoryTypes}"
+                                            th:value="${memoryTypeValue}">
+                                    </option>
+                                </datalist>
+                            </div>
+
+                            <div class="form-control pc-builder-field" id="storageInterfaceField">
+                                <label class="label" for="storageInterface">
+                                    <span class="label-text font-semibold">Giao tiếp (Storage)</span>
+                                </label>
+                                <input type="text" id="storageInterface" th:field="*{storageInterface}" 
+                                       list="storageInterfaceList"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Chọn hoặc nhập Giao tiếp (ví dụ: NVMe, SATA)" />
+                                <datalist id="storageInterfaceList">
+                                    <option th:each="interfaceValue : ${availableStorageInterfaces}"
+                                            th:value="${interfaceValue}">
+                                    </option>
+                                </datalist>
+                            </div>
+
+                            <div class="form-control pc-builder-field" id="m2SlotsField">
+                                <label class="label" for="m2Slots">
+                                    <span class="label-text font-semibold">Số khe M.2 (Main)</span>
+                                </label>
+                                <input type="text" id="m2Slots" th:field="*{m2Slots}" 
+                                       list="m2SlotsList"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Chọn hoặc nhập Số khe M.2" />
+                                <datalist id="m2SlotsList">
+                                    <option th:each="m2SlotValue : ${availableM2Slots}"
+                                            th:value="${m2SlotValue}">
+                                    </option>
+                                </datalist>
+                            </div>
+
+                            <div class="form-control pc-builder-field" id="sataPortsField">
+                                <label class="label" for="sataPorts">
+                                    <span class="label-text font-semibold">Số cổng SATA (Main)</span>
+                                </label>
+                                <input type="text" id="sataPorts" th:field="*{sataPorts}" 
+                                       list="sataPortsList"
+                                       class="input input-bordered input-primary w-full mt-2" 
+                                       placeholder="Chọn hoặc nhập Số cổng SATA" />
+                                <datalist id="sataPortsList">
+                                    <option th:each="sataPortValue : ${availableSataPorts}"
+                                            th:value="${sataPortValue}">
+                                    </option>
+                                </datalist>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Divider -->
+                    <div class="divider"></div>
+
+                    <!-- Specifications JSON Section -->
+                    <div>
+                        <h3 class="text-lg font-semibold mb-4 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25zM6.75 12h.008v.008H6.75V12zm0 3h.008v.008H6.75V15zm0 3h.008v.008H6.75V18z" />
+                            </svg>
+                            Thông số kỹ thuật (Specs JSON)
+                            <span class="badge badge-ghost badge-sm ml-2">Tùy chọn</span>
+                        </h3>
+                        <div class="space-y-4">
+                            <!-- Dynamic Specs Form -->
+                            <div id="specsContainer" class="space-y-3">
+                                <!-- Specs will be populated by JavaScript -->
+                            </div>
+                            
+                            <!-- Add Spec Button -->
+                            <button type="button" id="addSpecBtn" class="btn btn-outline btn-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                                </svg>
+                                Thêm thông số
+                            </button>
+                            
+                            <!-- Hidden input to store JSON -->
+                            <input type="hidden" id="specsJson" name="specsJson" th:field="*{specsJson}" />
+                            
+                            <label class="label">
+                                <span class="label-text-alt">Thêm các thông số kỹ thuật dưới dạng key-value. Ví dụ: coreCount, threadCount, speed, etc.</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="form-control mt-8 pt-6 border-t">
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <a th:href="@{/admin/products}" class="btn btn-ghost btn-outline order-2 sm:order-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                            Hủy bỏ
+                        </a>
+                        <button type="submit" class="btn btn-primary order-1 sm:order-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                            </svg>
+                            Lưu lại
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts for Specs JSON Management -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const specsContainer = document.getElementById('specsContainer');
+            const addSpecBtn = document.getElementById('addSpecBtn');
+            const specsJsonInput = document.getElementById('specsJson');
+            
+            // Parse existing specsJson if available
+            let specs = {};
+            const existingSpecsJson = /*[[${product.specsJson}]]*/ '';
+            if (existingSpecsJson && existingSpecsJson.trim() !== '') {
+                try {
+                    specs = JSON.parse(existingSpecsJson);
+                } catch (e) {
+                    console.error('Error parsing existing specsJson:', e);
+                }
+            }
+            
+            // Function to update hidden input
+            function updateSpecsJson() {
+                specsJsonInput.value = JSON.stringify(specs);
+            }
+            
+            // Function to create a spec row
+            function createSpecRow(key, value) {
+                const row = document.createElement('div');
+                row.className = 'flex gap-2 items-start';
+                row.innerHTML = `
+                    <div class="form-control flex-1">
+                        <input type="text" 
+                               class="input input-bordered input-sm spec-key" 
+                               placeholder="Key (ví dụ: coreCount)" 
+                               value="${key || ''}" />
+                    </div>
+                    <div class="form-control flex-1">
+                        <input type="text" 
+                               class="input input-bordered input-sm spec-value" 
+                               placeholder="Value (ví dụ: 8)" 
+                               value="${value || ''}" />
+                    </div>
+                    <button type="button" class="btn btn-error btn-sm remove-spec">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                `;
+                
+                const keyInput = row.querySelector('.spec-key');
+                const valueInput = row.querySelector('.spec-value');
+                const removeBtn = row.querySelector('.remove-spec');
+                
+                // Update specs object when inputs change
+                function updateSpec() {
+                    const oldKey = key || '';
+                    const newKey = keyInput.value.trim();
+                    const newValue = valueInput.value.trim();
+                    
+                    // Remove old key if it changed
+                    if (oldKey && oldKey !== newKey) {
+                        delete specs[oldKey];
+                    }
+                    
+                    // Add new key-value if both are provided
+                    if (newKey && newValue) {
+                        // Try to parse value as number or boolean
+                        let parsedValue = newValue;
+                        if (newValue === 'true' || newValue === 'True') {
+                            parsedValue = true;
+                        } else if (newValue === 'false' || newValue === 'False') {
+                            parsedValue = false;
+                        } else if (!isNaN(newValue) && newValue !== '') {
+                            parsedValue = Number(newValue);
+                        }
+                        specs[newKey] = parsedValue;
+                    } else if (newKey && !newValue) {
+                        // Keep key but remove value
+                        delete specs[newKey];
+                    }
+                    
+                    updateSpecsJson();
+                }
+                
+                keyInput.addEventListener('blur', updateSpec);
+                valueInput.addEventListener('blur', updateSpec);
+                
+                // Remove row
+                removeBtn.addEventListener('click', function() {
+                    const keyToRemove = keyInput.value.trim() || key;
+                    if (keyToRemove) {
+                        delete specs[keyToRemove];
+                        updateSpecsJson();
+                    }
+                    row.remove();
+                });
+                
+                return row;
+            }
+            
+            // Initialize with existing specs
+            for (const [key, value] of Object.entries(specs)) {
+                const row = createSpecRow(key, value);
+                specsContainer.appendChild(row);
+            }
+            
+            // Add new spec row
+            addSpecBtn.addEventListener('click', function() {
+                const row = createSpecRow('', '');
+                specsContainer.appendChild(row);
+                // Focus on key input
+                row.querySelector('.spec-key').focus();
+            });
+            
+            // Initialize hidden input
+            updateSpecsJson();
+        })();
+        /*]]>*/
+    </script>
+
+    <!-- Script for PC Builder Attributes Visibility -->
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        document.addEventListener('DOMContentLoaded', function() {
+            const categorySelect = document.getElementById('categoryId');
+            const pcBuilderSection = document.getElementById('pcBuilderSection');
+            const pcBuilderDivider = document.querySelector('.pc-builder-divider');
+            
+            if (!categorySelect || !pcBuilderSection || !pcBuilderDivider) {
+                return;
+            }
+            
+            // Function to get category name from selected option
+            function getCategoryName() {
+                const selectedOption = categorySelect.options[categorySelect.selectedIndex];
+                return selectedOption ? selectedOption.text.trim() : '';
+            }
+            
+            // Function to show/hide PC Builder fields based on category
+            function updatePCBuilderFields() {
+                const categoryName = getCategoryName();
+                const socketField = document.getElementById('socketField');
+                const memoryTypeField = document.getElementById('memoryTypeField');
+                const storageInterfaceField = document.getElementById('storageInterfaceField');
+                const m2SlotsField = document.getElementById('m2SlotsField');
+                const sataPortsField = document.getElementById('sataPortsField');
+                
+                if (!socketField || !memoryTypeField || !storageInterfaceField || 
+                    !m2SlotsField || !sataPortsField) {
+                    return;
+                }
+                
+                // Hide all fields first
+                socketField.style.display = 'none';
+                memoryTypeField.style.display = 'none';
+                storageInterfaceField.style.display = 'none';
+                m2SlotsField.style.display = 'none';
+                sataPortsField.style.display = 'none';
+                
+                // GPU: Hide entire section
+                if (categoryName === 'Card đồ họa (GPU)') {
+                    pcBuilderSection.style.display = 'none';
+                    pcBuilderDivider.style.display = 'none';
+                    return;
+                }
+                
+                // Show section and divider for other categories
+                pcBuilderSection.style.display = 'block';
+                pcBuilderDivider.style.display = 'block';
+                
+                // CPU: Only show socket
+                if (categoryName === 'Bộ vi xử lý (CPU)') {
+                    socketField.style.display = 'block';
+                    return;
+                }
+                
+                // Mainboard: Show socket, memoryType, m2Slots, sataPorts
+                if (categoryName === 'Bo mạch chủ (Mainboard)') {
+                    socketField.style.display = 'block';
+                    memoryTypeField.style.display = 'block';
+                    m2SlotsField.style.display = 'block';
+                    sataPortsField.style.display = 'block';
+                    return;
+                }
+                
+                // RAM: Show only memoryType
+                if (categoryName === 'Bộ nhớ RAM (RAM)') {
+                    memoryTypeField.style.display = 'block';
+                    return;
+                }
+                
+                // Storage: Show only storageInterface
+                if (categoryName === 'Ổ cứng (Storage)') {
+                    storageInterfaceField.style.display = 'block';
+                    return;
+                }
+                
+                // For other categories, hide the section
+                pcBuilderSection.style.display = 'none';
+                pcBuilderDivider.style.display = 'none';
+            }
+            
+            // Listen for category changes
+            categorySelect.addEventListener('change', updatePCBuilderFields);
+            
+            // Initialize on page load
+            updatePCBuilderFields();
+        });
+        /*]]>*/
+    </script>
+
+</main>
+</body>
+</html>
