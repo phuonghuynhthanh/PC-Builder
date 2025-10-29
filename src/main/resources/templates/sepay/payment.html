@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout/user-layout :: layout(~{::main})}">
+<head>
+    <meta charset="UTF-8">
+    <title>Thanh toán Sepay</title>
+</head>
+<body>
+    <main class="bg-base-200 min-h-screen">
+        <div class="container mx-auto px-4 py-8 max-w-4xl">
+            <div class="card bg-base-100 shadow-2xl">
+                <div class="card-body p-8">
+                    <div class="text-center mb-8">
+                        <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                            💳 Thanh toán Online
+                        </h1>
+                        <p class="text-base-content/70">Quét mã QR để thanh toán đơn hàng</p>
+                    </div>
+
+                    <div id="loading" class="text-center py-12">
+                        <span class="loading loading-spinner loading-lg text-primary"></span>
+                        <p class="mt-4 text-base-content/70">Đang tạo mã QR...</p>
+                    </div>
+
+                    <div id="qr-container" class="hidden">
+                        <div class="flex flex-col items-center space-y-6">
+                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                                <img id="qr-image" src="" alt="QR Code" class="w-64 h-64 mx-auto">
+                            </div>
+                            
+                            <div class="text-center space-y-2">
+                                <p class="text-lg font-semibold">Mã đơn hàng: <span id="order-id" class="text-primary"></span></p>
+                                <p class="text-base-content/70">Số tiền: <span id="order-amount" class="font-semibold text-primary"></span> VNĐ</p>
+                            </div>
+
+                            <div id="status-message" class="alert alert-info shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <span>Đang chờ thanh toán...</span>
+                            </div>
+
+                            <div id="success-message" class="hidden alert alert-success shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span>Thanh toán thành công! Đang chuyển hướng...</span>
+                            </div>
+
+                            <div id="error-message" class="hidden alert alert-error shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <span id="error-text">Có lỗi xảy ra. Vui lòng thử lại.</span>
+                            </div>
+
+                            <div id="timeout-message" class="hidden alert alert-warning shadow-lg">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                                <div>
+                                    <p class="font-semibold">Hết thời gian chờ thanh toán</p>
+                                    <p class="text-sm">Mã QR đã hết hạn sau 5 phút. Đơn hàng đã được hủy tự động. Đang chuyển về giỏ hàng...</p>
+                                </div>
+                            </div>
+
+                            <a th:href="@{/user/cart}" class="btn btn-outline mt-4">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                Về giỏ hàng
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script th:inline="javascript">
+            const contextPath = /*[[@{/}]]*/ '';
+            const orderId = new URLSearchParams(window.location.search).get('orderId');
+            let pollingInterval = null;
+            let timeoutTimer = null;
+            let pollingStartTime = null;
+            const PAYMENT_TIMEOUT = 5 * 60 * 1000; // 5 phút
+
+            if (!orderId) {
+                document.getElementById('loading').innerHTML = 
+                    '<div class="alert alert-error"><span>Không tìm thấy mã đơn hàng</span></div>';
+            } else {
+                generateQr();
+            }
+
+            function generateQr() {
+                fetch(contextPath + 'api/sepay/qr', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ orderId: parseInt(orderId) })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.error) {
+                        showError(data.error);
+                        return;
+                    }
+
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('qr-container').classList.remove('hidden');
+                    
+                    document.getElementById('qr-image').src = data.qrUrl;
+                    document.getElementById('order-id').textContent = '#' + data.orderId;
+                    document.getElementById('order-amount').textContent = formatCurrency(data.amount);
+
+                    startPolling();
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showError('Không thể tạo mã QR. Vui lòng thử lại.');
+                });
+            }
+
+            function startPolling() {
+                pollingStartTime = Date.now();
+                
+                timeoutTimer = setTimeout(() => {
+                    stopPolling();
+                    expireOrderAndRedirect();
+                }, PAYMENT_TIMEOUT);
+                
+                pollingInterval = setInterval(() => {
+                    checkOrderStatus();
+                }, 3000);
+                
+                checkOrderStatus();
+            }
+
+            function checkOrderStatus() {
+                fetch(contextPath + `api/sepay/order/${orderId}/status`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log('Status check response:', data);
+                        
+                        if (data.error) {
+                            console.error('Error checking status:', data.error);
+                            return;
+                        }
+
+                        // Check both isPaid and paid fields (Jackson may serialize isPaid differently)
+                        const isPaid = data.isPaid === true || data.paid === true;
+                        
+                        if (isPaid) {
+                            console.log('Order is paid, redirecting...');
+                            stopPolling();
+                            showSuccess();
+                            setTimeout(() => {
+                                window.location.href = contextPath + 'user/orders/' + orderId + '?payment=success';
+                            }, 2000);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error checking status:', error);
+                    });
+            }
+
+            function stopPolling() {
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                }
+                if (timeoutTimer) {
+                    clearTimeout(timeoutTimer);
+                    timeoutTimer = null;
+                }
+            }
+
+            function expireOrderAndRedirect() {
+                fetch(contextPath + `api/sepay/order/${orderId}/expire`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    console.log('Expire order response:', data);
+                    showTimeout();
+                    setTimeout(() => {
+                        window.location.href = contextPath + 'user/cart';
+                    }, 3000);
+                })
+                .catch(error => {
+                    console.error('Error expiring order:', error);
+                    showTimeout();
+                    setTimeout(() => {
+                        window.location.href = contextPath + 'user/cart';
+                    }, 3000);
+                });
+            }
+
+            function showSuccess() {
+                document.getElementById('status-message').classList.add('hidden');
+                document.getElementById('error-message').classList.add('hidden');
+                document.getElementById('success-message').classList.remove('hidden');
+            }
+
+            function showError(message) {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('qr-container').classList.remove('hidden');
+                document.getElementById('status-message').classList.add('hidden');
+                document.getElementById('success-message').classList.add('hidden');
+                document.getElementById('timeout-message').classList.add('hidden');
+                document.getElementById('error-message').classList.remove('hidden');
+                document.getElementById('error-text').textContent = message;
+                stopPolling();
+            }
+
+            function showTimeout() {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('qr-container').classList.remove('hidden');
+                document.getElementById('status-message').classList.add('hidden');
+                document.getElementById('success-message').classList.add('hidden');
+                document.getElementById('error-message').classList.add('hidden');
+                document.getElementById('timeout-message').classList.remove('hidden');
+            }
+
+            function formatCurrency(amount) {
+                return new Intl.NumberFormat('vi-VN').format(parseFloat(amount));
+            }
+
+            window.addEventListener('beforeunload', () => {
+                stopPolling();
+            });
+        </script>
+    </main>
+</body>
+</html>
+

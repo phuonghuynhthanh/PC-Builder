@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content)"
+      data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null ? pageTitle : 'PCBuilder'}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" th:href="@{/css/chat-widget.css}">
+    <!-- Pass userId to JavaScript if user is authenticated -->
+    <meta th:if="${currentUser != null and currentUser.userId != null}" 
+          name="user-id" 
+          th:content="${currentUser.userId}">
+</head>
+<body class="min-h-screen bg-gray-100 flex flex-col">
+    <!-- Navbar -->
+    <div class="navbar bg-white">
+        <div class="navbar-start">
+            <div class="dropdown">
+                <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+                    <th:block th:replace="~{fragments/svg-icons :: icon-menu}"></th:block>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 bg-white rounded-box w-52">
+                    <li><a th:href="@{/home}">Trang chủ</a></li>
+                    <li><a th:href="@{/products}">Sản phẩm</a></li>
+                    <li><a th:href="@{/configs}">Cấu hình Hot</a></li>
+                    <li sec:authorize="isAuthenticated()">
+                        <a th:href="@{/user/cart}" class="flex items-center gap-2">
+                            <span>Giỏ hàng</span>
+                            <span th:if="${cartItemCount != null and cartItemCount > 0}" 
+                                  class="badge badge-primary badge-sm" 
+                                  th:text="${cartItemCount}">0</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            <a th:href="@{/home}" class="btn btn-ghost text-xl">PCBuilder</a>
+        </div>
+        <div class="navbar-center lg:flex">
+            <ul class="menu menu-horizontal px-1">
+                <li><a th:href="@{/home}">Trang chủ</a></li>
+                <li><a th:href="@{/products}">Sản phẩm</a></li>
+                <li><a th:href="@{/configs}">Cấu hình Hot</a></li>
+                <li sec:authorize="isAuthenticated()">
+                    <a th:href="@{/user/cart}" class="flex items-center gap-2">
+                        <span>Giỏ hàng</span>
+                        <span th:if="${cartItemCount != null and cartItemCount > 0}" 
+                              class="badge badge-primary badge-sm" 
+                              th:text="${cartItemCount}">0</span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+        <div class="navbar-end">
+            <div th:if="${currentUser == null}" class="flex gap-2">
+                <a th:href="@{/login}" class="btn btn-ghost">Đăng nhập</a>
+                <a th:href="@{/register}" class="btn btn-primary">Đăng ký</a>
+            </div>
+            <div th:if="${currentUser != null}" class="dropdown dropdown-end">
+                <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                    <div class="w-10 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2 bg-base-300 flex items-center justify-center">
+                        <th:block th:replace="~{fragments/svg-icons :: icon-user}"></th:block>
+                    </div>
+                </div>
+                <ul tabindex="0" class="menu menu-sm dropdown-content bg-white rounded-box z-[1] mt-3 w-56 p-2 border border-base-300">
+                    <li>
+                        <a th:href="@{/user/profile}" class="flex items-center gap-2">
+                            <th:block th:replace="~{fragments/svg-icons :: icon-user-small}"></th:block>
+                            <span>Tài khoản</span>
+                        </a>
+                    </li>
+                    <li sec:authorize="hasRole('CUSTOMER')">
+                        <a th:href="@{/user/orders}" class="flex items-center gap-2">
+                            <th:block th:replace="~{fragments/svg-icons :: icon-clipboard}"></th:block>
+                            <span>Đơn hàng của tôi</span>
+                        </a>
+                    </li>
+                
+                    <li class="border-t border-base-300 mt-2 pt-2">
+                        <form th:action="@{/logout}" method="post" class="w-full block">
+                            <button type="submit" class="btn btn-outline btn-error btn-sm btn-block flex items-center justify-center gap-2">
+                                <th:block th:replace="~{fragments/svg-icons :: icon-logout}"></th:block>
+                                <span>Đăng xuất</span>
+                            </button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        <div th:replace="${content}"></div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer footer-center p-10 bg-base-100 text-base-content mt-auto">
+        <aside>
+            <p class="font-bold text-lg">PCBuilder</p>
+            <p>Hệ thống lắp ráp PC chuyên nghiệp</p>
+            <p>Copyright © 2025 - All rights reserved</p>
+        </aside>
+    </footer>
+    
+        <!-- Chat Widget -->
+    <div th:replace="~{fragments/chat-widget :: chatWidget}"></div>
+    <script th:src="@{/js/chat-widget.js}"></script>
+
+</body>
+</html>
+

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="layout(content)"
+      data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle != null ? pageTitle : 'Admin Dashboard'}"></title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@5" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Kích thước chữ mặc định: Lớn (112.5%) */
+        html {
+            font-size: 112.5%; /* 18px base (16px * 1.125) */
+        }
+        
+        /* Đảm bảo body kế thừa font-size từ html */
+        body {
+            font-size: inherit;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gray-100">
+
+<div class="drawer">
+    <input id="my-drawer-2" type="checkbox" class="drawer-toggle" />
+    <div class="drawer-content flex flex-col items-center">
+        <div class="navbar bg-white w-full">
+            <div class="flex-none">
+                <label for="my-drawer-2" aria-label="open sidebar" class="btn btn-square btn-ghost">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-6 w-6 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                </label>
+            </div>
+            <div class="flex-1">
+                <a th:href="@{/admin/reports/dashboard}" class="btn btn-ghost text-xl">PCBuilder Admin</a>
+            </div>
+            <div class="flex-none gap-2">
+                <div class="dropdown dropdown-end">
+                    <div tabindex="0" role="button" class="btn btn-ghost btn-circle avatar">
+                        <div class="w-10 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2 bg-base-300 flex items-center justify-center">
+                            <th:block th:replace="~{fragments/svg-icons :: icon-user}"></th:block>
+                        </div>
+                    </div>
+                    <ul tabindex="0" class="menu menu-lg dropdown-content bg-white rounded-box z-[1] mt-3 w-52 p-2 border border-base-300">
+                        <li class="px-2 py-1">
+                            <div class="flex items-center gap-2">
+                                <div class="flex flex-col leading-tight">
+                                    <span class="font-semibold" sec:authentication="principal.fullName"></span>
+                                    <span class="badge badge-outline mt-1" sec:authorize="isAuthenticated()" sec:authentication="principal.authorities"></span>
+                                </div>
+                            </div>
+                        </li>
+                        <li class="border-t border-base-300 mt-2 pt-2">
+                            <form th:action="@{/logout}" method="post" class="w-full block">
+                                <button type="submit" class="btn btn-outline btn-error btn-sm btn-block flex items-center justify-center gap-2">
+                                    <th:block th:replace="~{fragments/svg-icons :: icon-logout}"></th:block>
+                                    <span>Đăng xuất</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <main class="w-full p-6">
+            <div th:replace="${content}"></div>
+        </main>
+    </div>
+    <div class="drawer-side">
+        <label for="my-drawer-2" aria-label="close sidebar" class="drawer-overlay"></label>
+        <ul class="menu bg-base-100 text-base-content min-h-full w-60 p-4">
+            <li class="menu-title"><span>Quản lý</span></li>
+            <li><a th:href="@{/admin/categories}">Danh mục</a></li>
+            <li><a th:href="@{/admin/suppliers}">Nhà cung cấp</a></li>
+            <li><a th:href="@{/admin/users}">Người dùng</a></li>
+            <li><a th:href="@{/admin/products}">Sản phẩm</a></li>
+            <li><a th:href="@{/admin/vouchers}">Mã giảm giá</a></li>
+            <li class="menu-title mt-4"><span>Nghiệp vụ</span></li>
+            <li><a th:href="@{/admin/orders}">Đơn hàng</a></li>
+            <li><a th:href="@{/admin/importslips}">Phiếu nhập</a></li>
+            <li><a th:href="@{/admin/hotpcconfigs}">Cấu hình Hot</a></li>
+            <li class="menu-title mt-4"><span>Báo cáo</span></li>
+            <li><a th:href="@{/admin/reports/dashboard}">Dashboard Tổng hợp</a></li>
+            <li><a th:href="@{/admin/reports/revenue}">Doanh thu</a></li>
+            <li><a th:href="@{/admin/reports/orders}">Đơn hàng</a></li>
+            <li><a th:href="@{/admin/reports/products}">Sản phẩm</a></li>
+            <li><a th:href="@{/admin/reports/users}">Người dùng</a></li>
+            <li><a th:href="@{/admin/reports/imports}">Nhập kho</a></li>
+        </ul>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<div xmlns:th="http://www.thymeleaf.org" th:fragment="chatWidget">
+
+    <!-- KHÔNG LOAD CSS / JS Ở ĐÂY -->
+
+    <!-- Chat Button -->
+   <button id="ai-widget-button" class="chat-widget-btn">💬</button>
+
+<div id="ai-widget-box" class="chat-widget-container">
+
+    <div class="chat-widget-header">
+        <span>AI Assistant - PCBuilder</span>
+        <button id="ai-clear-btn">🗑️</button>
+        <button id="ai-close-btn">✕</button>
+    </div>
+
+    <div id="ai-chat-body" class="chat-messages">
+        <div class="chat-message assistant">
+            <div class="message-content">
+                Xin chào! 👋 Tôi là AI Assistant của PCBuilder.
+            </div>
+        </div>
+    </div>
+
+    <div class="chat-input-container">
+        <input id="ai-input" type="text" class="chat-input" placeholder="Nhập câu hỏi...">
+        <button id="ai-send-btn" class="send-button">Gửi</button>
+    </div>
+
+</div>
+
+
+</div>
+
