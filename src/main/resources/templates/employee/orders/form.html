@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/employee-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${pageTitle}">Chi tiết Đơn hàng</title>
+</head>
+
+<body>
+<main class="container mx-auto p-4 lg:p-6">
+
+    <!-- Header Section -->
+    <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="avatar placeholder">
+                <div class="bg-primary text-primary-content rounded-full w-12">
+                    <span class="text-2xl">📦</span>
+                </div>
+            </div>
+            <div>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Chi tiết Đơn hàng</h1>
+                <p class="text-sm text-base-content/70 mt-1">Thông tin chi tiết đơn hàng và sản phẩm</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+        <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <div th:if="${order}" class="space-y-6">
+        <!-- Order Basic Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 0 1 1.063.852l-.708 2.836a.75.75 0 0 0 1.063.853l.041-.021M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Zm-9-3.75h.008v.008H12V8.25Z" />
+                    </svg>
+                    Thông tin cơ bản
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">ID Đơn hàng</span>
+                        </label>
+                        <div class="text-lg font-mono" th:text="${order.orderId}">#12345</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Ngày đặt hàng</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                            01/01/2024 10:00
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Trạng thái</span>
+                        </label>
+                        <div>
+                            <span th:switch="${order.status.name()}" class="badge badge-outline badge-lg"
+                                  th:classappend="${order.status.name() == 'PENDING' ? 'badge-warning' :
+                                                   order.status.name() == 'PAYMENT_IN_PROGRESS' ? 'badge-info' :
+                                                   order.status.name() == 'CONFIRMED' ? 'badge-info' :
+                                                   order.status.name() == 'PACKING_READY' ? 'badge-info' :
+                                                   order.status.name() == 'OUT_FOR_DELIVERY' ? 'badge-info' :
+                                                   order.status.name() == 'PAID' ? 'badge-success' :
+                                                   order.status.name() == 'CONFIRMED_COMPLETION' ? 'badge-success' :
+                                                   order.status.name() == 'COMPLETED' ? 'badge-success' :
+                                                   order.status.name() == 'FAILED' ? 'badge-error' :
+                                                   order.status.name() == 'CANCELLED' ? 'badge-error' :
+                                                   order.status.name() == 'EXPIRED' ? 'badge-error' : ''}"
+                                  th:text="${order.status.displayName}">
+                            </span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Tổng tiền</span>
+                        </label>
+                        <div class="text-lg font-bold text-primary" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                            1,000,000 ₫
+                        </div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Phương thức thanh toán</span>
+                        </label>
+                        <div class="text-lg" 
+                             th:text="${order.orderType.displayName}">COD</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Shipping Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 18.75a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h6m-9 0H3.375a1.125 1.125 0 0 1-1.125-1.125V14.25m17.25 4.5a1.5 1.5 0 0 1-3 0m3 0a1.5 1.5 0 0 0-3 0m3 0h1.125c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H21m-1.125-4.5V9.75m0 0h-1.5m1.5 0v-1.5m0 1.5h-1.5m-6.75 3h6.75m0 0h-1.5m1.5 0v-1.5m0 1.5v1.5m0-6.75h-1.5m1.5 0v-1.5m0 1.5h-1.5" />
+                    </svg>
+                    Thông tin giao hàng
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Tên người nhận</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Số điện thoại</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.shippingPhone ?: '-'}">0901234567</div>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="label">
+                            <span class="label-text font-semibold">Địa chỉ giao hàng</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.shippingAddress ?: '-'}">123 Đường ABC, Quận XYZ, TP.HCM</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
+                    </svg>
+                    Thông tin khách hàng
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4" th:if="${order.user != null}">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Email</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.user.email}">user@example.com</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Họ tên</span>
+                        </label>
+                        <div class="text-lg" th:text="${order.user.fullName ?: '-'}">Nguyễn Văn A</div>
+                    </div>
+                </div>
+                <div th:if="${order.user == null}" class="text-base-content/70">Không có thông tin khách hàng</div>
+            </div>
+        </div>
+
+        <!-- Voucher Information -->
+        <div class="card bg-base-100 shadow-xl" th:if="${order.voucher != null}">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.568 3H5.25A2.25 2.25 0 0 0 3 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 0 0 5.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 0 0 9.568 3Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6Z" />
+                    </svg>
+                    Thông tin Voucher
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Mã voucher</span>
+                        </label>
+                        <div class="text-lg font-mono" th:text="${order.voucher.code}">VOUCHER123</div>
+                    </div>
+                    <div>
+                        <label class="label">
+                            <span class="label-text font-semibold">Giá trị giảm</span>
+                        </label>
+                        <div class="text-lg font-semibold text-success" th:text="${order.voucher.discountType != null and order.voucher.discountType.name() == 'PERCENT' ? 
+                                                                                    #numbers.formatDecimal(order.voucher.value, 0, 'COMMA', 0, 'POINT') + '%' : 
+                                                                                    #numbers.formatDecimal(order.voucher.value, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                            10%
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Details Table -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 0 1 4.5 9h15A2.25 2.25 0 0 1 21.75 12v.75m-8.69-6.44-2.12-2.12a1.5 1.5 0 0 0-1.061-.44H4.5A2.25 2.25 0 0 0 2.25 6v12a2.25 2.25 0 0 0 2.25 2.25h15A2.25 2.25 0 0 0 21.75 18V9a2.25 2.25 0 0 0-2.25-2.25h-5.379a1.5 1.5 0 0 1-1.06-.44Z" />
+                    </svg>
+                    Chi tiết sản phẩm
+                </h2>
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra w-full">
+                        <thead>
+                        <tr>
+                            <th>STT</th>
+                            <th>Tên sản phẩm</th>
+                            <th>SKU</th>
+                            <th>Số lượng</th>
+                            <th>Đơn giá</th>
+                            <th>Thành tiền</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="detail, iterStat : ${order.orderDetails}">
+                            <td th:text="${iterStat.count}">1</td>
+                            <td th:text="${detail.product != null ? detail.product.productName : '-'}">Sản phẩm A</td>
+                            <td class="font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
+                            <td th:text="${detail.quantity}">2</td>
+                            <td th:text="${#numbers.formatDecimal(detail.unitPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">500,000 ₫</td>
+                            <td class="font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.unitPrice.doubleValue(), 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                                1,000,000 ₫
+                            </td>
+                        </tr>
+                        <tr th:if="${order.orderDetails == null or order.orderDetails.isEmpty()}">
+                            <td colspan="6" class="text-center">Không có sản phẩm nào trong đơn hàng này.</td>
+                        </tr>
+                        </tbody>
+                        <tfoot>
+                        <tr>
+                            <th colspan="5" class="text-right">Tổng tiền:</th>
+                            <th class="text-primary text-lg" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                                1,000,000 ₫
+                            </th>
+                        </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Proof Images Section -->
+        <div class="card bg-base-100 shadow-xl" th:if="${order.packingProofUrl != null or order.deliveryProofUrl != null or order.paymentProofUrl != null}">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 0 1 3.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 0 1 3.182 0l2.909 2.909m-6.364-6.364l3.409-3.409m-12.182 0L2.25 12.75m12.682-12.682L17.25 2.25m-3.636 3.636L12.75 8.25m-3.182 0l-1.5 1.5" />
+                    </svg>
+                    Hình ảnh minh chứng
+                </h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div th:if="${order.packingProofUrl != null}">
+                        <label class="label">
+                            <span class="label-text font-semibold">Minh chứng đóng gói</span>
+                        </label>
+                        <div class="aspect-video rounded-lg overflow-hidden border">
+                            <img th:src="${order.packingProofUrl}" alt="Minh chứng đóng gói" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div th:if="${order.deliveryProofUrl != null}">
+                        <label class="label">
+                            <span class="label-text font-semibold">Minh chứng giao hàng</span>
+                        </label>
+                        <div class="aspect-video rounded-lg overflow-hidden border">
+                            <img th:src="${order.deliveryProofUrl}" alt="Minh chứng giao hàng" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                    <div th:if="${order.paymentProofUrl != null}">
+                        <label class="label">
+                            <span class="label-text font-semibold">Minh chứng thanh toán</span>
+                        </label>
+                        <div class="aspect-video rounded-lg overflow-hidden border">
+                            <img th:src="${order.paymentProofUrl}" alt="Minh chứng thanh toán" class="w-full h-full object-cover">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons Section -->
+        <div class="card bg-base-100 shadow-xl" th:if="${canAdvance or canCancel}">
+            <div class="card-body p-6 lg:p-8">
+                <h2 class="card-title text-2xl mb-4 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.425.5.765.924.765h1.51a2.25 2.25 0 0 1 2.25 2.25v1.5a2.25 2.25 0 0 1-2.25 2.25h-1.51a.75.75 0 0 0-.924.765l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.063-.425-.5-.765-.924-.765H6.75a2.25 2.25 0 0 1-2.25-2.25V6.75A2.25 2.25 0 0 1 6.75 4.5h1.51a.75.75 0 0 0 .924-.765l.213-1.28Z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+                    </svg>
+                    Hành động xử lý đơn hàng
+                </h2>
+                
+                <!-- Advance Trigger Form -->
+                <div th:if="${canAdvance}" class="mb-6">
+                    <form th:action="@{/employee/orders/{id}/advance(id=${order.orderId})}" method="post" 
+                          th:enctype="${requiresProof ? 'multipart/form-data' : 'application/x-www-form-urlencoded'}" 
+                          class="space-y-4">
+                        <div class="form-control" th:if="${requiresProof}">
+                            <label class="label">
+                                <span class="label-text font-semibold">
+                                    Minh chứng hoàn thành giai đoạn <span th:text="${currentStageName}">Đóng gói</span>
+                                    <span class="text-error">*</span>
+                                </span>
+                            </label>
+                            <input type="file" name="proofFile" accept="image/*" 
+                                   required
+                                   class="file-input file-input-bordered file-input-primary w-full">
+                        <label class="label">
+                                <span class="label-text-alt text-error">* Bắt buộc upload hình ảnh minh chứng để hoàn thành giai đoạn <span th:text="${currentStageName}">Đóng gói</span></span>
+                        </label>
+                        </div>
+                        <div th:if="${!requiresProof}">
+                            <p class="text-base-content/70 mb-4">
+                                <span th:text="${actionDisplayName}">Chuyển đổi trạng thái</span>
+                            </p>
+                    </div>
+                    <button type="submit" class="btn btn-primary">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                            </svg>
+                            <span th:text="${actionDisplayName}">Chuyển đổi trạng thái</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</main>
+</body>
+</html>

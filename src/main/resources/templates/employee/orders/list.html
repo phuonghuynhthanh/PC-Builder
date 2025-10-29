@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout/employee-layout :: layout(~{::main})}">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý Đơn hàng</title>
+    <style>
+        .sortable {
+            position: relative;
+            cursor: pointer;
+            user-select: none;
+        }
+        .sortable:hover {
+            background-color: rgba(0, 0, 0, 0.05);
+        }
+        .sort-indicator {
+            display: inline-block;
+            margin-left: 4px;
+            opacity: 0.3;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+<main class="container mx-auto p-4">
+
+    <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+        <span>&#10003;</span>
+        <span th:text="${successMessage}"></span>
+    </div>
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+        <span>&#10060;</span>
+        <span th:text="${errorMessage}"></span>
+    </div>
+
+    <!-- Filter Form -->
+    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+        <form method="get" th:action="@{/employee/orders}">
+            <input type="hidden" name="page" value="1" />
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Tìm kiếm tên</span>
+                    </label>
+                    <input type="text" 
+                           name="nameSearch" 
+                           th:value="${nameSearch != null ? nameSearch : ''}"
+                           class="input input-bordered w-full" 
+                           placeholder="Tên khách hàng hoặc người nhận" />
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Trạng thái</span>
+                    </label>
+                    <select name="status" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="status : ${orderStatuses}" 
+                                th:value="${status.name()}" 
+                                th:text="${status.displayName}"
+                                th:selected="${selectedStatus != null && selectedStatus == status}">
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Phương thức thanh toán</span>
+                    </label>
+                    <select name="orderType" class="select select-bordered w-full">
+                        <option value="">Tất cả</option>
+                        <option th:each="type : ${orderTypes}" 
+                                th:value="${type.name()}" 
+                                th:text="${type.displayName}"
+                                th:selected="${selectedOrderType != null && selectedOrderType == type}">
+                        </option>
+                    </select>
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Số items mỗi trang</span>
+                    </label>
+                    <input type="number" 
+                           name="size" 
+                           th:value="${ordersPage != null ? ordersPage.size : 10}"
+                           min="1" 
+                           max="100"
+                           step="1"
+                           class="input input-bordered w-full" 
+                           placeholder="10" />
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="startDate" 
+                           th:value="${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến ngày</span>
+                    </label>
+                    <input type="date" 
+                           name="endDate" 
+                           th:value="${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}"
+                           class="input input-bordered w-full" />
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Từ số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="minPrice" 
+                           th:value="${minPrice != null ? minPrice : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="0" />
+                </div>
+                
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Đến số tiền (₫)</span>
+                    </label>
+                    <input type="number" 
+                           name="maxPrice" 
+                           th:value="${maxPrice != null ? maxPrice : ''}"
+                           min="0" 
+                           step="1000"
+                           class="input input-bordered w-full" 
+                           placeholder="Không giới hạn" />
+                </div>
+                
+                <div class="form-control">
+                    <div class="flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
+                        <a th:href="@{/employee/orders(page=1, size=${ordersPage != null ? ordersPage.size : 10})}" 
+                           th:if="${nameSearch != null || selectedStatus != null || selectedOrderType != null || startDate != null || endDate != null || minPrice != null || maxPrice != null}"
+                           class="btn btn-ghost">Xóa bộ lọc</a>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+        <table class="table table-zebra w-full">
+            <thead>
+            <tr>
+                <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="date">Ngày đặt <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Khách hàng <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="3" data-type="text">Người nhận <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="6" data-type="text">Phương thức thanh toán <span class="sort-indicator">⇅</span></th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${ordersPage.content}">
+                <td th:text="${order.orderId}">1</td>
+                <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                    01/01/2024 10:00
+                </td>
+                <td>
+                    <div th:if="${order.user != null}">
+                        <div th:text="${order.user.email}">user@example.com</div>
+                        <div class="text-xs text-base-content/70" th:text="${order.user.fullName ?: ''}"></div>
+                    </div>
+                    <span th:if="${order.user == null}">-</span>
+                </td>
+                <td th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</td>
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                    1,000,000 ₫
+                </td>
+                <td>
+                    <span th:switch="${order.status.name()}" class="badge badge-outline"
+                          th:classappend="${order.status.name() == 'PENDING' ? 'badge-warning' :
+                                           order.status.name() == 'PAYMENT_IN_PROGRESS' ? 'badge-info' :
+                                           order.status.name() == 'CONFIRMED' ? 'badge-info' :
+                                           order.status.name() == 'PACKING_READY' ? 'badge-info' :
+                                           order.status.name() == 'OUT_FOR_DELIVERY' ? 'badge-info' :
+                                           order.status.name() == 'PAID' ? 'badge-success' :
+                                           order.status.name() == 'CONFIRMED_COMPLETION' ? 'badge-success' :
+                                           order.status.name() == 'COMPLETED' ? 'badge-success' :
+                                           order.status.name() == 'FAILED' ? 'badge-error' :
+                                           order.status.name() == 'CANCELLED' ? 'badge-error' :
+                                           order.status.name() == 'EXPIRED' ? 'badge-error' : ''}"
+                          th:text="${order.status.displayName}">
+                    </span>
+                </td>
+                <td th:text="${order.orderType.displayName}">COD</td>
+                <td class="flex gap-2">
+                    <a th:href="@{/employee/orders/{id}(id=${order.orderId})}"
+                       class="btn btn-sm btn-primary">Xem chi tiết</a>
+                </td>
+            </tr>
+            <tr th:if="${ordersPage.empty}">
+                <td colspan="8" class="text-center">Không tìm thấy đơn hàng nào.</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script th:inline="javascript">
+        /*<![CDATA[*/
+        (function() {
+            const table = document.querySelector('table');
+            if (!table) return;
+
+            const tbody = table.querySelector('tbody');
+            const headers = table.querySelectorAll('th.sortable');
+            let currentSort = { column: -1, direction: 'asc' };
+
+            headers.forEach((header, index) => {
+                header.addEventListener('click', () => sortTable(index));
+            });
+
+            function sortTable(columnIndex) {
+                const rows = Array.from(tbody.querySelectorAll('tr')).filter(row =>
+                    !row.querySelector('td[colspan]')
+                );
+
+                if (rows.length === 0) return;
+
+                const dataType = headers[columnIndex].dataset.type;
+                const isAsc = currentSort.column === columnIndex && currentSort.direction === 'asc';
+                const direction = isAsc ? 'desc' : 'asc';
+
+                currentSort = { column: columnIndex, direction };
+
+                headers.forEach(h => {
+                    const indicator = h.querySelector('.sort-indicator');
+                    if (indicator) {
+                        indicator.textContent = '⇅';
+                        indicator.style.opacity = '0.3';
+                    }
+                });
+
+                const currentIndicator = headers[columnIndex].querySelector('.sort-indicator');
+                if (currentIndicator) {
+                    currentIndicator.textContent = direction === 'asc' ? '↑' : '↓';
+                    currentIndicator.style.opacity = '1';
+                }
+
+                rows.sort((a, b) => {
+                    const aCell = a.cells[columnIndex];
+                    const bCell = b.cells[columnIndex];
+
+                    let aValue = aCell.textContent.trim();
+                    let bValue = bCell.textContent.trim();
+
+                    if (dataType === 'number') {
+                        aValue = parseFloat(aValue.replace(/[,\s₫]/g, '')) || 0;
+                        bValue = parseFloat(bValue.replace(/[,\s₫]/g, '')) || 0;
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else if (dataType === 'date') {
+                        const parseDate = (str) => {
+                            const parts = str.split(' ');
+                            if (parts.length < 2) return 0;
+                            const datePart = parts[0].split('/');
+                            const timePart = parts[1].split(':');
+                            if (datePart.length !== 3 || timePart.length !== 2) return 0;
+                            return new Date(datePart[2], datePart[1] - 1, datePart[0], timePart[0], timePart[1]).getTime();
+                        };
+                        aValue = parseDate(aValue);
+                        bValue = parseDate(bValue);
+                        return direction === 'asc' ? aValue - bValue : bValue - aValue;
+                    } else {
+                        aValue = aValue.toLowerCase();
+                        bValue = bValue.toLowerCase();
+                        return direction === 'asc'
+                            ? aValue.localeCompare(bValue, 'vi')
+                            : bValue.localeCompare(aValue, 'vi');
+                    }
+                });
+
+                rows.forEach(row => tbody.appendChild(row));
+            }
+        })();
+        /*]]>*/
+    </script>
+
+    <div th:if="${ordersPage.totalPages > 1}" class="flex justify-center mt-6">
+        <div class="join">
+            <a th:href="@{/employee/orders(page=1, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">«</a>
+
+            <a th:href="@{/employee/orders(page=${ordersPage.number}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.first ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">‹</a>
+
+            <a th:each="pageNumber : ${pageNumbers}"
+               th:if="${pageNumber >= ordersPage.number - 1 and pageNumber <= ordersPage.number + 3}"
+               th:text="${pageNumber}"
+               th:href="@{/employee/orders(page=${pageNumber}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${pageNumber == ordersPage.number + 1} ? 'btn-active btn-primary' : ''"
+               class="join-item btn btn-sm"></a>
+
+            <a th:href="@{/employee/orders(page=${ordersPage.number + 2}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">›</a>
+
+            <a th:href="@{/employee/orders(page=${ordersPage.totalPages}, size=${ordersPage.size}, startDate=${startDate != null ? #temporals.format(startDate, 'yyyy-MM-dd') : ''}, endDate=${endDate != null ? #temporals.format(endDate, 'yyyy-MM-dd') : ''}, minPrice=${minPrice}, maxPrice=${maxPrice}, status=${selectedStatus != null ? selectedStatus.name() : ''}, orderType=${selectedOrderType != null ? selectedOrderType.name() : ''}, nameSearch=${nameSearch})}"
+               th:classappend="${ordersPage.last ? 'btn-disabled' : ''}"
+               class="join-item btn btn-sm">»</a>
+        </div>
+    </div>
+    
+    <div th:if="${ordersPage.totalElements > 0}" class="text-center mt-4 text-sm text-base-content/70">
+        Hiển thị <span th:text="${ordersPage.number * ordersPage.size + 1}">1</span> - 
+        <span th:text="${ordersPage.number * ordersPage.size + ordersPage.numberOfElements}">10</span> 
+        trong tổng số <span th:text="${ordersPage.totalElements}">100</span> đơn hàng 
+        (Trang <span th:text="${ordersPage.number + 1}">1</span>/<span th:text="${ordersPage.totalPages}">1</span>)
+    </div>
+
+</main>
+</body>
+</html>
