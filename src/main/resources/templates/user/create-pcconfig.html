@@ -8,9 +8,9 @@
 </head>
 <body>
     <main>
-        <div class="container mx-auto px-4 py-8 max-w-7xl">
+        <div class="site-container py-8 sm:py-12">
             <!-- Breadcrumb -->
-            <div class="breadcrumbs text-sm mb-6">
+            <div class="breadcrumbs mb-6 text-xs text-slate-500">
                 <ul>
                     <li><a th:href="@{/home}">Trang chủ</a></li>
                     <li>Lắp ráp PC</li>
@@ -18,7 +18,7 @@
             </div>
 
             <!-- Header Section -->
-            <div class="mb-6">
+            <div class="mb-8">
                 <div class="flex items-center gap-3 mb-2">
                     <div class="avatar placeholder">
                         <div class="bg-primary text-primary-content rounded-full w-12">
@@ -27,13 +27,14 @@
                             </svg>
                         </div>
                     </div>
-                    <h1 class="text-3xl font-bold">Lắp ráp PC</h1>
+                    <div><p class="page-kicker">Compatibility engine</p><h1 class="page-heading mt-2">Tự xây dựng cấu hình PC</h1></div>
                 </div>
-                <p class="text-base-content/70 text-sm ml-16">Chọn các linh kiện để tự cấu hình PC của bạn</p>
+                <p class="page-description mt-3 ml-16">Chọn lần lượt từng linh kiện. Hệ thống sẽ tự động loại bỏ lựa chọn không tương thích và cập nhật tổng giá ngay lập tức.</p>
             </div>
 
+            <div class="pc-builder-workspace">
             <!-- Total Price Card -->
-            <div class="card bg-white border border-primary/20 mb-6">
+            <div class="pc-builder-total app-surface border-blue-200 bg-gradient-to-br from-blue-600 to-blue-700 text-white">
                 <div class="card-body py-4">
                     <div class="flex items-center justify-between">
                         <div class="flex items-center gap-3">
@@ -45,8 +46,12 @@
                                 </div>
                             </div>
                             <div>
-                                <p class="text-sm text-base-content/70 font-medium">Tổng giá hiện tại</p>
-                                <p class="text-2xl font-bold text-primary" id="totalPrice">0 VNĐ</p>
+                                <p class="text-xs font-semibold text-blue-100">Tổng giá hiện tại</p>
+                                <p class="mt-1 text-2xl font-extrabold tracking-tight text-white" id="totalPrice">0 ₫</p>
+                                <div class="builder-progress mt-3" aria-live="polite">
+                                    <div class="builder-progress-track"><span id="builderProgressBar"></span></div>
+                                    <p id="builderProgressText">0/5 linh kiện đã chọn</p>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -54,13 +59,13 @@
             </div>
 
             <!-- Component Constraints Card -->
-            <div class="card bg-white border border-base-300 mb-6">
+            <div class="pc-builder-constraints app-surface">
                 <div class="card-body p-6">
                     <h2 class="card-title text-lg mb-4">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Ràng buộc giữa các linh kiện
+                        Thông tin tương thích
                     </h2>
                     <div class="space-y-3" id="constraintsContainer">
                         <!-- Socket Constraint -->
@@ -132,13 +137,13 @@
             </div>
 
             <!-- Alert Messages -->
-            <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
+            <div th:if="${successMessage}" role="alert" class="pc-builder-alert alert alert-success mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
                 <span th:text="${successMessage}"></span>
             </div>
-            <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-4">
+            <div th:if="${errorMessage}" role="alert" class="pc-builder-alert alert alert-error mb-4">
                 <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -146,10 +151,10 @@
             </div>
 
             <!-- PC Builder Form -->
-            <div class="card bg-white border border-base-300">
+            <div class="pc-builder-form app-surface">
                 <div class="card-body p-6 md:p-8">
                     <form id="pcBuilderForm" method="post">
-                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        <div class="builder-components mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
                             <!-- CPU -->
                             <div class="form-control">
                                 <label class="label pb-2">
@@ -291,14 +296,14 @@
                         </div>
 
                         <!-- Action Buttons -->
-                        <div class="flex flex-col sm:flex-row gap-3 justify-end mt-6">
-                            <button type="button" id="addToCartBtn" class="btn btn-success" onclick="addPCConfigToCart(false)" disabled>
+                        <div class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+                            <button type="button" id="addToCartBtn" class="btn h-12 rounded-xl border-slate-300 bg-white px-6 text-slate-700 hover:border-blue-300 hover:bg-blue-50" onclick="addPCConfigToCart(false)" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
                                 Thêm vào giỏ hàng
                             </button>
-                            <button type="button" id="buyNowBtn" class="btn btn-warning" onclick="addPCConfigToCart(true)" disabled>
+                            <button type="button" id="buyNowBtn" class="btn btn-primary h-12 rounded-xl border-0 px-7 text-white shadow-lg shadow-blue-100" onclick="addPCConfigToCart(true)" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -307,6 +312,7 @@
                         </div>
                     </form>
                 </div>
+            </div>
             </div>
         </div>
     <!-- Hidden forms for add to cart and buy now -->
@@ -379,6 +385,7 @@
             updateComponentDetails(specs);
             updateConstraints(specs);
             updateTotalPrice();
+            updateBuilderProgress();
         }
 
         // 4. Hàm lấy dữ liệu từ option đang chọn
@@ -580,7 +587,7 @@
         }
 
         // 8. Tính tổng tiền
-            function updateTotalPrice() {
+        function updateTotalPrice() {
                 let total = 0;
                 Object.values(selects).forEach(sel => {
                 const data = getOptionData(sel);
@@ -595,6 +602,14 @@
                 document.getElementById('addToCartBtn').disabled = !hasItems;
                 document.getElementById('buyNowBtn').disabled = !hasItems;
             }
+
+        function updateBuilderProgress() {
+            const selectedCount = Object.values(selects).filter(select => select && select.value).length;
+            const text = document.getElementById('builderProgressText');
+            const bar = document.getElementById('builderProgressBar');
+            if (text) text.textContent = `${selectedCount}/5 linh kiện đã chọn`;
+            if (bar) bar.style.width = `${selectedCount * 20}%`;
+        }
     
         // Helpers
         function setText(id, text) {

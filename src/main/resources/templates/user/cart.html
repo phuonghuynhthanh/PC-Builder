@@ -8,7 +8,7 @@
 </head>
 <body>
     <main>
-        <div class="container mx-auto px-4 py-8">
+        <div class="site-container py-8 lg:py-10">
             <!-- Breadcrumb -->
             <div class="breadcrumbs text-sm mb-6">
                 <ul>
@@ -18,7 +18,11 @@
             </div>
 
             <!-- Page Title -->
-            <h1 class="text-4xl font-bold mb-6">Giỏ hàng của tôi</h1>
+            <div class="mb-7">
+                <p class="page-kicker">Đơn hàng của bạn</p>
+                <h1 class="page-heading mt-2">Giỏ hàng của tôi</h1>
+                <p class="page-description mt-2">Kiểm tra sản phẩm, số lượng và tổng chi phí trước khi thanh toán.</p>
+            </div>
 
             <!-- Success/Error Messages -->
             <div th:if="${successMessage}" class="alert alert-success mb-4">
@@ -37,7 +41,7 @@
 
             <!-- Empty Cart -->
             <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="text-center py-12">
-                <div class="card bg-base-200 shadow-xl max-w-md mx-auto">
+                <div class="card bg-base-100 max-w-md mx-auto">
                     <div class="card-body items-center text-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
@@ -66,9 +70,9 @@
                                                  th:src="${item.imageUrl}"
                                                  th:alt="${item.productName}"
                                                  class="w-full h-full object-cover" />
-                                            <div th:unless="${item.imageUrl != null}" 
-                                                 class="w-full h-full flex items-center justify-center text-base-content/50">
-                                                No Image
+                                            <div th:unless="${item.imageUrl != null}"
+                                                 class="category-placeholder">
+                                                <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh linh kiện đang cập nhật" />
                                             </div>
                                         </div>
                                     </a>

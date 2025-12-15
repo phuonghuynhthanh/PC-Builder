@@ -1,0 +1,110 @@
+name: pcbuilder
+
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_NAME:-pcbuilder_db}
+      MARIADB_USER: ${DB_USERNAME:-pcbuilder}
+      MARIADB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the environment file}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in the environment file}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+    networks:
+      - backend
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_PORT: 8080
+      SERVER_SERVLET_CONTEXT_PATH: /pcbuilder
+      SPRING_DATASOURCE_URL: jdbc:mariadb://db:3306/${DB_NAME:-pcbuilder_db}?useUnicode=true&characterEncoding=utf8
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-pcbuilder}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in the environment file}
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.mariadb.jdbc.Driver
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_THYMELEAF_ENABLED: "true"
+      SPRING_SERVLET_MULTIPART_MAX_FILE_SIZE: ${MAX_FILE_SIZE:-10MB}
+      SPRING_SERVLET_MULTIPART_MAX_REQUEST_SIZE: ${MAX_REQUEST_SIZE:-10MB}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:?Set CLOUDINARY_CLOUD_NAME in the environment file}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:?Set CLOUDINARY_API_KEY in the environment file}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:?Set CLOUDINARY_API_SECRET in the environment file}
+      CLOUDINARY_URL: ${CLOUDINARY_URL:?Set CLOUDINARY_URL in the environment file}
+      SEPAY_ACCOUNT: ${SEPAY_ACCOUNT:?Set SEPAY_ACCOUNT in the environment file}
+      SEPAY_BANK: ${SEPAY_BANK:?Set SEPAY_BANK in the environment file}
+      SEPAY_DEMO_MODE: ${SEPAY_DEMO_MODE:-true}
+      SEPAY_DEMO_AMOUNT: ${SEPAY_DEMO_AMOUNT:-2000}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY in the environment file}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the environment file}
+      JWT_EXPIRATION: ${JWT_EXPIRATION:-3600000}
+      APP_DEMO_DATA_ENABLED: ${APP_DEMO_DATA_ENABLED:-true}
+      APP_DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:?Set DEMO_ADMIN_PASSWORD in the environment file}
+      APP_DEMO_EMPLOYEE_PASSWORD: ${DEMO_EMPLOYEE_PASSWORD:?Set DEMO_EMPLOYEE_PASSWORD in the environment file}
+      APP_DEMO_CUSTOMER_PASSWORD: ${DEMO_CUSTOMER_PASSWORD:?Set DEMO_CUSTOMER_PASSWORD in the environment file}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -T 5 -O /dev/null http://127.0.0.1:8080/pcbuilder/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - backend
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate --loglevel info --metrics 0.0.0.0:2000 run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - backend
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mariadb_data:
+
+networks:
+  backend:
+    driver: bridge

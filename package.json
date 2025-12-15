@@ -1,0 +1,13 @@
+{
+  "name": "pcbuilder-ui",
+  "private": true,
+  "scripts": {
+    "build:css": "tailwindcss -i ./src/main/frontend/app.css -o ./src/main/resources/static/css/app.css --minify",
+    "watch:css": "tailwindcss -i ./src/main/frontend/app.css -o ./src/main/resources/static/css/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.1.14",
+    "daisyui": "^5.6.18",
+    "tailwindcss": "^4.1.14"
+  }
+}

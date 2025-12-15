@@ -7,8 +7,8 @@
     <title th:text="${pageTitle}">Thanh toán</title>
 </head>
 <body>
-    <main class="bg-base-200 min-h-screen">
-        <div class="container mx-auto px-4 py-8 max-w-7xl">
+    <main class="min-h-screen">
+        <div class="site-container py-8 lg:py-10">
             <!-- Breadcrumb -->
             <div class="breadcrumbs text-sm mb-6 px-2">
                 <ul>
@@ -20,11 +20,19 @@
 
             <!-- Page Title -->
             <div class="mb-8 px-2">
-                <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
+                <p class="page-kicker">Thanh toán bảo mật</p>
+                <h1 class="page-heading mt-2">
                     Thanh toán
                 </h1>
                 <p class="text-base-content/70">Vui lòng điền thông tin để hoàn tất đơn hàng</p>
             </div>
+
+            <ol class="checkout-steps mb-8" aria-label="Tiến trình thanh toán">
+                <li class="is-complete"><span>1</span><strong>Giỏ hàng</strong></li>
+                <li class="is-current"><span>2</span><strong>Giao hàng</strong></li>
+                <li><span>3</span><strong>Thanh toán</strong></li>
+                <li><span>4</span><strong>Hoàn tất</strong></li>
+            </ol>
 
             <!-- Error Messages -->
             <div th:if="${errorMessage}" class="alert alert-error mb-6 shadow-lg">
@@ -48,7 +56,7 @@
                 <!-- Left Column: Checkout Form -->
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Shipping Information -->
-                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                    <div class="checkout-card card bg-base-100">
                         <div class="card-body p-6 lg:p-8">
                             <div class="flex items-center gap-3 mb-6">
                                 <div class="avatar placeholder">
@@ -109,7 +117,7 @@
                     </div>
 
                     <!-- Payment Method -->
-                    <div class="card bg-base-100 shadow-xl border border-base-300">
+                    <div class="checkout-card card bg-base-100">
                         <div class="card-body p-6 lg:p-8">
                             <div class="flex items-center gap-3 mb-6">
                                 <div class="avatar placeholder">
@@ -122,7 +130,7 @@
                             
                             <div class="space-y-4">
                                 <div class="form-control">
-                                    <label class="label cursor-pointer p-4 rounded-lg border-2 border-base-300 hover:border-primary transition-all hover:bg-base-200">
+                                    <label class="payment-option label cursor-pointer p-4">
                                         <div class="flex items-center gap-4">
                                             <input type="radio" 
                                                    th:field="*{paymentMethod}" 
@@ -141,7 +149,7 @@
                                 </div>
 
                                 <div class="form-control">
-                                    <label class="label cursor-pointer p-4 rounded-lg border-2 border-base-300 hover:border-primary transition-all hover:bg-base-200">
+                                    <label class="payment-option label cursor-pointer p-4">
                                         <div class="flex items-center gap-4">
                                             <input type="radio" 
                                                    th:field="*{paymentMethod}" 
@@ -167,7 +175,7 @@
 
                 <!-- Right Column: Order Summary -->
                 <div class="lg:col-span-1">
-                    <div class="card bg-base-100 shadow-2xl border border-base-300 sticky top-6">
+                    <div class="checkout-summary card bg-base-100 sticky top-24">
                         <div class="card-body p-6">
                             <div class="flex items-center gap-3 mb-6">
                                 <div class="avatar placeholder">
@@ -180,15 +188,15 @@
 
                             <!-- Cart Items Summary -->
                             <div class="space-y-3 mb-6 max-h-72 overflow-y-auto pr-2 custom-scrollbar">
-                                <div th:each="item : ${checkoutSummary.cartItems}" class="flex gap-3 p-3 rounded-lg bg-base-200 hover:bg-base-300 transition-colors">
+                                <div th:each="item : ${checkoutSummary.cartItems}" class="checkout-summary-item flex gap-3 p-3">
                                     <div class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-base-300 shadow-md">
                                         <img th:if="${item.imageUrl != null}"
                                              th:src="${item.imageUrl}"
                                              th:alt="${item.productName}"
                                              class="w-full h-full object-cover" />
-                                        <div th:unless="${item.imageUrl != null}" 
-                                             class="w-full h-full flex items-center justify-center text-base-content/50 text-xs">
-                                            No Image
+                                        <div th:unless="${item.imageUrl != null}"
+                                             class="category-placeholder">
+                                            <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh linh kiện đang cập nhật" />
                                         </div>
                                     </div>
                                     <div class="flex-grow min-w-0">
@@ -224,7 +232,7 @@
                             </div>
 
                             <!-- Price Summary -->
-                            <div class="space-y-3 mb-6 p-4 bg-base-200 rounded-lg">
+                            <div class="checkout-total space-y-3 mb-6 p-4">
                                 <div class="flex justify-between items-center">
                                     <span class="text-base-content/70">Tạm tính:</span>
                                     <span class="font-semibold text-base" th:text="${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'COMMA', 0, 'POINT')}"></span>
@@ -257,29 +265,6 @@
                 </div>
             </form>
         </div>
-
-        <style>
-            /* Custom Scrollbar */
-            .custom-scrollbar::-webkit-scrollbar {
-                width: 6px;
-            }
-            .custom-scrollbar::-webkit-scrollbar-track {
-                background: transparent;
-                border-radius: 10px;
-            }
-            .custom-scrollbar::-webkit-scrollbar-thumb {
-                background: hsl(var(--bc) / 0.3);
-                border-radius: 10px;
-            }
-            .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                background: hsl(var(--bc) / 0.5);
-            }
-            
-            /* Smooth transitions */
-            * {
-                transition-property: color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;
-            }
-        </style>
 
         <script th:inline="javascript">
             /*<![CDATA[*/

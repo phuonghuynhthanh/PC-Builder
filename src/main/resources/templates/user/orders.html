@@ -8,7 +8,7 @@
 </head>
 <body>
     <main>
-        <div class="container mx-auto px-4 py-8">
+        <div class="site-container py-8 lg:py-10">
             <!-- Breadcrumb -->
             <div class="breadcrumbs text-sm mb-6">
                 <ul>
@@ -18,7 +18,11 @@
             </div>
 
             <!-- Page Title -->
-            <h1 class="text-4xl font-bold mb-6">Đơn hàng của tôi</h1>
+            <div class="mb-7">
+                <p class="page-kicker">Theo dõi mua hàng</p>
+                <h1 class="page-heading mt-2">Đơn hàng của tôi</h1>
+                <p class="page-description mt-2">Kiểm tra trạng thái thanh toán, xử lý và lịch sử đơn hàng.</p>
+            </div>
 
             <!-- Error Message -->
             <div th:if="${errorMessage}" class="alert alert-error mb-4">
@@ -30,7 +34,7 @@
 
             <!-- Empty Orders -->
             <div th:if="${orders == null or #lists.isEmpty(orders)}" class="text-center py-12">
-                <div class="card bg-base-200 shadow-xl max-w-md mx-auto">
+                <div class="card bg-base-100 max-w-md mx-auto">
                     <div class="card-body items-center text-center">
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />

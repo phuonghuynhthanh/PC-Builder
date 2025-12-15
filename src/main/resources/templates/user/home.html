@@ -1,153 +1,157 @@
 <!DOCTYPE html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:replace="~{layout/user-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
     <title>Trang chủ</title>
 </head>
 <body>
-    <main>
-        <!-- Logout Message -->
-        <div th:if="${logoutMessage}" class="alert alert-success mb-4 mx-4 mt-4">
-            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
+<main>
+    <div th:if="${logoutMessage}" class="site-container pt-5">
+        <div class="alert border border-emerald-200 bg-emerald-50 text-emerald-800 shadow-sm">
+            <th:block th:replace="~{fragments/svg-icons :: icon-success}"></th:block>
             <span th:text="${logoutMessage}"></span>
         </div>
-        
-        <!-- Hero Section -->
-        <div class="hero bg-base-200 min-h-[400px] md:min-h-[500px] relative overflow-hidden">
-            <!-- Banner Image -->
-            <div class="w-full h-full absolute inset-0">
-                <img src="https://res.cloudinary.com/dqxfeattc/image/upload/v1765185541/banner_q8smnh.jpg" 
-                     alt="Banner PCBuilder" 
-                     class="w-full h-full object-cover" />
-                <!-- Dark Overlay for better text readability -->
-                <div class="absolute inset-0 bg-black/40"></div>
-            </div>
-            <!-- Hero Content Overlay -->
-            <div class="hero-content text-center relative z-10 px-4">
-                <div class="max-w-2xl">
-                    <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-white drop-shadow-lg mb-4">
-                        PCBuilder
-                    </h1>
-                    <p class="py-4 md:py-6 text-white text-lg md:text-xl drop-shadow-md">
-                        Hệ thống lắp ráp PC chuyên nghiệp. Tự do lựa chọn, tự do sáng tạo.
-                    </p>
-                    <a th:href="@{/pc-builder}" class="btn btn-primary btn-lg mt-4 shadow-lg">
-                        Lắp rắp ngay
+    </div>
+
+    <section class="relative overflow-hidden border-b border-slate-200 bg-white">
+        <div class="hero-grid pointer-events-none absolute inset-0"></div>
+        <div class="site-container relative grid min-h-[650px] items-center gap-10 py-16 lg:grid-cols-[1.05fr_.95fr] lg:py-20">
+            <div class="max-w-2xl">
+                <div class="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+                    <span class="h-2 w-2 rounded-full bg-blue-600"></span>
+                    Build đúng ngay từ linh kiện đầu tiên
+                </div>
+                <h1 class="text-4xl font-extrabold leading-[1.08] tracking-[-0.045em] text-slate-950 sm:text-5xl lg:text-6xl">
+                    Cấu hình PC phù hợp.<br>
+                    <span class="bg-gradient-to-r from-blue-600 to-cyan-500 bg-clip-text text-transparent">Không còn đoán mò.</span>
+                </h1>
+                <p class="mt-6 max-w-xl text-base leading-7 text-slate-600 sm:text-lg">
+                    PCBuilder kiểm tra socket, chuẩn RAM và giao tiếp lưu trữ ngay khi bạn chọn linh kiện—để mỗi cấu hình đều hợp lý trước khi đặt hàng.
+                </p>
+                <div class="mt-8 flex flex-col gap-3 sm:flex-row">
+                    <a th:href="@{/pc-builder}" class="btn btn-primary h-12 rounded-xl border-0 px-6 text-white shadow-lg shadow-blue-200">
+                        Bắt đầu build PC
+                        <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block>
                     </a>
+                    <a th:href="@{/configs}" class="btn h-12 rounded-xl border-slate-300 bg-white px-6 text-slate-700 hover:border-blue-300 hover:bg-blue-50">Xem cấu hình đề xuất</a>
+                </div>
+                <div class="mt-10 grid max-w-xl grid-cols-3 gap-4 border-t border-slate-200 pt-6">
+                    <div><p class="text-xl font-extrabold tracking-tight text-slate-900">50+</p><p class="mt-1 text-xs text-slate-500">Linh kiện mẫu</p></div>
+                    <div><p class="text-xl font-extrabold tracking-tight text-slate-900">5 lớp</p><p class="mt-1 text-xs text-slate-500">Kiểm tra tương thích</p></div>
+                    <div><p class="text-xl font-extrabold tracking-tight text-slate-900">AI</p><p class="mt-1 text-xs text-slate-500">Giải thích kỹ thuật</p></div>
                 </div>
             </div>
+
+            <div class="relative mx-auto w-full max-w-2xl">
+                <div class="absolute inset-x-16 bottom-4 h-24 rounded-full bg-blue-300/30 blur-3xl"></div>
+                <img th:src="@{/images/brand/pcbuilder-hero.svg}" alt="Minh họa bộ PC và kiểm tra tương thích" class="relative w-full drop-shadow-xl">
+            </div>
+        </div>
+    </section>
+
+    <section class="site-container relative z-10 -mt-8 grid gap-4 sm:grid-cols-3">
+        <article class="app-surface flex items-start gap-4 p-5">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-600"><th:block th:replace="~{fragments/svg-icons :: icon-cpu}"></th:block></span>
+            <div><h2 class="text-sm font-bold text-slate-900">Tương thích theo thời gian thực</h2><p class="mt-1 text-xs leading-5 text-slate-500">Loại bỏ lựa chọn sai socket và chuẩn bộ nhớ.</p></div>
+        </article>
+        <article class="app-surface flex items-start gap-4 p-5">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-cyan-50 text-cyan-700"><th:block th:replace="~{fragments/svg-icons :: icon-info-circle}"></th:block></span>
+            <div><h2 class="text-sm font-bold text-slate-900">AI Assistant tích hợp</h2><p class="mt-1 text-xs leading-5 text-slate-500">Giải thích lựa chọn kỹ thuật bằng ngôn ngữ dễ hiểu.</p></div>
+        </article>
+        <article class="app-surface flex items-start gap-4 p-5">
+            <span class="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700"><th:block th:replace="~{fragments/svg-icons :: icon-check}"></th:block></span>
+            <div><h2 class="text-sm font-bold text-slate-900">Tồn kho và giá rõ ràng</h2><p class="mt-1 text-xs leading-5 text-slate-500">Theo dõi tổng chi phí ngay khi thay đổi cấu hình.</p></div>
+        </article>
+    </section>
+
+    <section class="site-container py-20" th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}">
+        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="page-kicker">Được tuyển chọn</p>
+                <h2 class="section-heading mt-2">Cấu hình nổi bật</h2>
+                <p class="mt-2 text-sm text-slate-500">Những bộ PC cân bằng tốt giữa hiệu năng, chi phí và khả năng nâng cấp.</p>
+            </div>
+            <a th:href="@{/configs}" class="btn btn-ghost btn-sm rounded-xl text-blue-600">Xem tất cả <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
         </div>
 
-        <!-- Hot PC Configs Section -->
-        <div class="container mx-auto px-4 py-8" th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-3xl font-bold">Cấu hình PC Hot</h2>
-                <a th:href="@{/configs}" class="btn btn-outline btn-primary">
-                    Xem tất cả
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 ml-1">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-                <a th:each="config, iterStat : ${hotConfigs}" 
-                   th:if="${iterStat.index < 5}"
-                   th:href="@{/config/{id}(id=${config.configId})}"
-                   class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow cursor-pointer">
-                    <figure class="px-4 pt-4">
-                        <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
-                             th:src="${config.url}" 
-                             th:alt="${config.configName}"
-                             class="rounded-xl h-55 w-full object-cover" />
-                        <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" 
-                             class="rounded-xl h-55 w-full bg-base-200 flex items-center justify-center">
-                            <span class="text-base-content/50">No Image</span>
-                        </div>
-                    </figure>
-                    <div class="card-body">
-                        <h3 class="card-title" th:text="${config.configName}">Cấu hình PC</h3>
-                        <p th:text="${config.description}" class="text-sm text-base-content/70 line-clamp-2"></p>
-                        <div class="card-actions justify-between mt-4">
-                            <div class="text-xl font-bold text-primary" th:if="${config.totalPrice != null}">
-                                <span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
-                                <span> VNĐ</span>
-                            </div>
-                            <div class="text-lg text-base-content/50" th:if="${config.totalPrice == null}">
-                                Liên hệ
-                            </div>
-                        </div>
+        <div class="grid gap-5 md:grid-cols-3">
+            <a th:each="config, iterStat : ${hotConfigs}"
+               th:if="${iterStat.index < 3}"
+               th:href="@{/config/{id}(id=${config.configId})}"
+               class="group app-surface app-surface-interactive overflow-hidden p-3">
+                <div class="product-card-image">
+                    <img th:if="${config.url != null and !#strings.isEmpty(config.url)}" th:src="${config.url}" th:alt="${config.configName}">
+                    <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" class="category-placeholder">
+                        <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh minh họa cấu hình PC">
                     </div>
-                </a>
-            </div>
-        </div>
-
-        <!-- Products Section -->
-        <div class="container mx-auto px-4 py-8">
-            <div class="flex justify-between items-center mb-6">
-                <h2 class="text-3xl font-bold">Sản phẩm nổi bật</h2>
-                <a th:href="@{/products}" class="btn btn-outline btn-primary">
-                    Xem tất cả
-                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 ml-1">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
-                    </svg>
-                </a>
-            </div>
-            
-            <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center py-12">
-                <p class="text-lg text-base-content/70">Hiện chưa có sản phẩm nào.</p>
-            </div>
-
-            <div th:if="${products != null and !#lists.isEmpty(products)}" 
-                 class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
-                <a th:each="productData, iterStat : ${products}" 
-                   th:if="${iterStat.index < 5}"
-                   th:href="@{/product/{id}(id=${productData.product.productId})}"
-                   class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow cursor-pointer">
-                    <figure class="px-4 pt-4">
-                        <img th:if="${productData.imageUrl != null}"
-                             th:src="${productData.imageUrl}" 
-                             th:alt="${productData.product.productName}"
-                             class="rounded-xl h-55 w-full object-cover" />
-                        <div th:unless="${productData.imageUrl != null}" 
-                             class="rounded-xl h-55 w-full bg-base-200 flex items-center justify-center">
-                            <span class="text-base-content/50">No Image</span>
-                        </div>
-                    </figure>
-                    <div class="card-body">
-                        <h3 class="card-title text-lg line-clamp-2" 
-                            th:text="${productData.product.productName}">
-                            Tên sản phẩm
-                        </h3>
-                        <p class="text-sm text-base-content/70 line-clamp-2" 
-                           th:text="${productData.product.description}">
-                            Mô tả sản phẩm
-                        </p>
-                        <div class="card-actions justify-between items-center mt-4">
-                            <div class="text-xl font-bold text-primary" th:if="${productData.currentPrice != null}">
-                                <span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
-                                <span> VNĐ</span>
-                            </div>
-                            <div class="text-lg text-base-content/50" th:if="${productData.currentPrice == null}">
-                                Liên hệ
-                            </div>
-                            <div class="badge badge-outline" th:if="${productData.product.stockQuantity > 0}">
-                                <span>Còn </span>
-                                <span th:text="${productData.product.stockQuantity}"></span>
-                                <span> sản phẩm</span>
-                            </div>
-                            <div class="badge badge-error" 
-                                 th:if="${productData.product.stockQuantity == 0}">
-                                Hết hàng
-                            </div>
-                        </div>
+                </div>
+                <div class="p-3 pb-4">
+                    <div class="mb-3 flex items-center justify-between gap-3">
+                        <span class="rounded-full bg-blue-50 px-2.5 py-1 text-[11px] font-bold text-blue-700">PC đề xuất</span>
+                        <span class="text-xs text-slate-400">Đã kiểm tra</span>
                     </div>
-                </a>
-            </div>
+                    <h3 class="line-clamp-2 min-h-12 text-base font-bold leading-6 text-slate-900" th:text="${config.configName}">Cấu hình PC</h3>
+                    <p class="mt-2 line-clamp-2 text-sm leading-6 text-slate-500" th:text="${config.description}"></p>
+                    <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                        <p class="text-lg font-extrabold tracking-tight text-blue-600" th:if="${config.totalPrice != null}"><span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span> ₫</p>
+                        <p class="font-semibold text-slate-500" th:if="${config.totalPrice == null}">Liên hệ</p>
+                        <span class="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-slate-600 transition group-hover:bg-blue-600 group-hover:text-white"><th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></span>
+                    </div>
+                </div>
+            </a>
         </div>
-    </main>
+    </section>
+
+    <div class="soft-divider site-container"></div>
+
+    <section class="site-container py-20">
+        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div>
+                <p class="page-kicker">Linh kiện chính hãng</p>
+                <h2 class="section-heading mt-2">Sản phẩm đáng chú ý</h2>
+                <p class="mt-2 text-sm text-slate-500">Dữ liệu giá và tồn kho được đồng bộ xuyên suốt hành trình mua hàng.</p>
+            </div>
+            <a th:href="@{/products}" class="btn btn-ghost btn-sm rounded-xl text-blue-600">Khám phá catalog <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
+        </div>
+
+        <div th:if="${products == null or #lists.isEmpty(products)}" class="app-surface py-16 text-center">
+            <img th:src="@{/images/brand/component-placeholder.svg}" alt="" class="mx-auto h-20 w-20 opacity-60">
+            <p class="mt-4 text-sm text-slate-500">Hiện chưa có sản phẩm để hiển thị.</p>
+        </div>
+
+        <div th:if="${products != null and !#lists.isEmpty(products)}" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <a th:each="productData, iterStat : ${products}" th:if="${iterStat.index < 4}"
+               th:href="@{/product/{id}(id=${productData.product.productId})}"
+               class="group app-surface app-surface-interactive overflow-hidden p-3">
+                <div class="product-card-image">
+                    <img th:if="${productData.imageUrl != null}" th:src="${productData.imageUrl}" th:alt="${productData.product.productName}">
+                    <div th:unless="${productData.imageUrl != null}" class="category-placeholder"><img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh minh họa linh kiện"></div>
+                </div>
+                <div class="p-3 pb-4">
+                    <p class="text-[11px] font-bold uppercase tracking-wider text-blue-600" th:text="${productData.product.category != null ? productData.product.category.categoryName : 'Linh kiện'}">Linh kiện</p>
+                    <h3 class="mt-2 line-clamp-2 min-h-12 text-base font-bold leading-6 text-slate-900" th:text="${productData.product.productName}">Tên sản phẩm</h3>
+                    <div class="mt-4 flex items-end justify-between gap-2">
+                        <p class="text-lg font-extrabold tracking-tight text-blue-600" th:if="${productData.currentPrice != null}"><span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'COMMA', 0, 'POINT')}"></span> ₫</p>
+                        <p class="text-sm font-semibold text-slate-500" th:if="${productData.currentPrice == null}">Liên hệ</p>
+                        <span th:if="${productData.product.stockQuantity > 0}" class="status-pill status-success">Còn hàng</span>
+                        <span th:if="${productData.product.stockQuantity == 0}" class="status-pill status-danger">Hết hàng</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="border-y border-slate-200 bg-slate-950 text-white">
+        <div class="site-container grid items-center gap-8 py-14 md:grid-cols-[1fr_auto]">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.16em] text-cyan-400">Sẵn sàng bắt đầu?</p>
+                <h2 class="mt-3 text-2xl font-bold tracking-tight sm:text-3xl">Biến ngân sách của bạn thành một cấu hình hợp lý.</h2>
+                <p class="mt-3 max-w-2xl text-sm leading-6 text-slate-400">Chọn linh kiện, kiểm tra tương thích và theo dõi tổng giá trong cùng một trải nghiệm.</p>
+            </div>
+            <a th:href="@{/pc-builder}" class="btn h-12 rounded-xl border-0 bg-white px-6 text-slate-950 hover:bg-blue-50">Mở PC Builder <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
+        </div>
+    </section>
+</main>
 </body>
 </html>

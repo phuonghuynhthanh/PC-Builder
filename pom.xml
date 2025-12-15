@@ -159,6 +159,18 @@
     </dependencies>
 
     <build>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+            </resource>
+            <resource>
+                <directory>src/main/java/iuh/fit/nhom1/n1_18ctt_be/config</directory>
+                <includes>
+                    <include>db.sql</include>
+                </includes>
+                <targetPath>seed</targetPath>
+            </resource>
+        </resources>
         <plugins>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

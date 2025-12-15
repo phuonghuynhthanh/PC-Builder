@@ -93,7 +93,8 @@ public class AuthController {
             // Set HttpOnly cookie
             Cookie jwtCookie = new Cookie("jwt_token", jwtToken);
             jwtCookie.setHttpOnly(true);
-            jwtCookie.setSecure(false); // Set true nếu dùng HTTPS
+            jwtCookie.setSecure(request.isSecure());
+            jwtCookie.setAttribute("SameSite", "Lax");
             jwtCookie.setPath("/");
             jwtCookie.setMaxAge(3600); // 1 giờ
             response.addCookie(jwtCookie);
@@ -242,7 +243,8 @@ public class AuthController {
             // Xóa cookie với path="/"
             Cookie jwtCookie = new Cookie("jwt_token", "");
             jwtCookie.setHttpOnly(true);
-            jwtCookie.setSecure(false);
+            jwtCookie.setSecure(request.isSecure());
+            jwtCookie.setAttribute("SameSite", "Lax");
             jwtCookie.setPath("/");
             jwtCookie.setMaxAge(0);
             response.addCookie(jwtCookie);
@@ -250,7 +252,8 @@ public class AuthController {
             // Xóa cookie với path cụ thể nếu có
             Cookie jwtCookieRoot = new Cookie("jwt_token", "");
             jwtCookieRoot.setHttpOnly(true);
-            jwtCookieRoot.setSecure(false);
+            jwtCookieRoot.setSecure(request.isSecure());
+            jwtCookieRoot.setAttribute("SameSite", "Lax");
             jwtCookieRoot.setPath(request.getContextPath() + "/");
             jwtCookieRoot.setMaxAge(0);
             response.addCookie(jwtCookieRoot);
@@ -261,7 +264,8 @@ public class AuthController {
                     if ("jwt_token".equals(cookie.getName())) {
                         Cookie deleteCookie = new Cookie("jwt_token", "");
                         deleteCookie.setHttpOnly(true);
-                        deleteCookie.setSecure(false);
+                        deleteCookie.setSecure(request.isSecure());
+                        deleteCookie.setAttribute("SameSite", "Lax");
                         deleteCookie.setPath(cookie.getPath() != null ? cookie.getPath() : "/");
                         deleteCookie.setMaxAge(0);
                         if (cookie.getDomain() != null) {

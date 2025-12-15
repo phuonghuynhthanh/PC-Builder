@@ -32,3 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 .env
+.env.*
+!.env.example
+!.env.production.example
+
+### Frontend build ###
+node_modules/
+npm-debug.log*
+PORTFOLIO_SCREENSHOT_GUIDE.md

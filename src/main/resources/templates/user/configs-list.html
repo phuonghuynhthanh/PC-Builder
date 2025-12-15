@@ -9,7 +9,7 @@
 <body>
     <main>
         <!-- Header Section -->
-        <div class="container mx-auto px-4 py-8">
+        <div class="site-container py-8 lg:py-10">
             <!-- Breadcrumb -->
             <div class="breadcrumbs text-sm mb-6">
                 <ul>
@@ -18,13 +18,18 @@
                 </ul>
             </div>
 
-            <div class="mb-6">
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Tất cả Cấu hình PC Hot</h1>
+            <div class="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <p class="page-kicker">Cấu hình tuyển chọn</p>
+                    <h1 class="page-heading mt-2" th:text="${pageTitle}">Tất cả Cấu hình PC Hot</h1>
+                    <p class="page-description mt-2">Các bộ máy cân bằng hiệu năng, khả năng nâng cấp và ngân sách.</p>
+                </div>
+                <a th:href="@{/pc-builder}" class="btn btn-primary">Tự build cấu hình</a>
             </div>
 
             <!-- Filter Section -->
-            <div class="card bg-base-100 mb-6">
-                <div class="card-body">
+            <div class="filter-panel mb-7">
+                <div>
                     <form th:action="@{/configs}" method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
                         <!-- Hidden field to reset to page 1 when filtering -->
                         <input type="hidden" name="page" value="1" />
@@ -99,21 +104,21 @@
 
             <!-- Hot PC Configs Grid -->
             <div th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}" 
-                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+                 class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <a th:each="config : ${hotConfigs}" 
                    th:href="@{/config/{id}(id=${config.configId})}"
-                   class="card bg-base-100 cursor-pointer">
-                    <figure class="px-4 pt-4">
+                   class="card bg-base-100 group cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+                    <figure class="product-card-image m-3 mb-0">
                         <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
                              th:src="${config.url}" 
                              th:alt="${config.configName}"
-                             class="rounded-xl h-55 w-full object-cover" />
+                             class="h-full w-full object-cover" />
                         <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" 
-                             class="rounded-xl h-55 w-full bg-base-200 flex items-center justify-center">
-                            <span class="text-base-content/50">No Image</span>
+                             class="category-placeholder">
+                            <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh cấu hình đang cập nhật" />
                         </div>
                     </figure>
-                    <div class="card-body">
+                    <div class="card-body p-5">
                         <h3 class="card-title" th:text="${config.configName}">Cấu hình PC</h3>
                         <p th:text="${config.description}" class="text-sm text-base-content/70 line-clamp-2"></p>
                         <div class="card-actions justify-between mt-4">

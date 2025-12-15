@@ -1,0 +1,9 @@
+.git
+.idea
+.vscode
+.env
+.env.*
+!.env.production.example
+target
+*.log
+DEPLOYMENT.md

@@ -39,7 +39,7 @@ public class SecurityConfig {
                 )
                 .authorizeHttpRequests(auth -> auth
                         // Public routes
-                        .requestMatchers("/", "/home", "/register", "/static/**", "/css/**", "/js/**", "/access-denied").permitAll()
+                        .requestMatchers("/", "/home", "/register", "/static/**", "/css/**", "/js/**", "/images/**", "/fonts/**", "/access-denied").permitAll()
                         // Public product and config detail pages
                         .requestMatchers("/product/**", "/config/**", "/products", "/configs").permitAll()
                         // Sepay API routes - public for webhook and QR generation
