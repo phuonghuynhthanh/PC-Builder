@@ -214,7 +214,7 @@
                     
                     productCard.innerHTML = `
                         <div class="card-body p-4 ${isAdded ? 'opacity-50' : ''}">
-                            <h4 class="card-title text-sm">${escapeHtml(product.productName || 'N/A')}</h4>
+                            <h3 class="card-title text-sm">${escapeHtml(product.productName || 'N/A')}</h3>
                             <p class="text-xs text-base-content/70 font-mono">SKU: ${escapeHtml(product.sku || 'N/A')}</p>
                             ${isAdded ? '<span class="badge badge-warning badge-sm mt-2">Đã thêm</span>' : ''}
                         </div>
