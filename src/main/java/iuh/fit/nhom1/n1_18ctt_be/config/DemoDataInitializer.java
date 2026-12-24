@@ -116,6 +116,8 @@ public class DemoDataInitializer implements ApplicationRunner {
                 statement.execute("SET FOREIGN_KEY_CHECKS=0");
                 ScriptUtils.executeSqlScript(connection, new ClassPathResource("seed/db.sql"));
                 statement.execute("SET FOREIGN_KEY_CHECKS=1");
+                refreshSeedDates(statement);
+                useGpuImageForConfigs(statement);
                 connection.commit();
                 log.info("Imported demo database from classpath:seed/db.sql");
             } catch (Exception exception) {
@@ -128,6 +130,25 @@ public class DemoDataInitializer implements ApplicationRunner {
                 connection.setAutoCommit(previousAutoCommit);
             }
         }
+    }
+
+    /** Dời mốc thời gian của dữ liệu mẫu về gần hôm nay để báo cáo và mã giảm giá còn hiệu lực. */
+    private void refreshSeedDates(Statement statement) throws SQLException {
+        statement.execute("SET @days = (SELECT DATEDIFF(NOW(), MAX(order_date)) FROM orders)");
+        statement.execute("UPDATE orders SET order_date = order_date + INTERVAL @days DAY, created_at = created_at + INTERVAL @days DAY");
+        statement.execute("UPDATE import_slips SET import_date = import_date + INTERVAL @days DAY, created_at = created_at + INTERVAL @days DAY");
+        statement.execute("UPDATE vouchers SET start_date = start_date + INTERVAL @days DAY, end_date = end_date + INTERVAL @days DAY");
+    }
+
+    /** Cấu hình mẫu chưa có ảnh riêng thì dùng ảnh card đồ họa của nó. */
+    private void useGpuImageForConfigs(Statement statement) throws SQLException {
+        statement.execute("""
+                UPDATE hot_pc_configs c
+                JOIN hot_pc_config_details d ON d.config_id = c.config_id
+                JOIN products p ON p.product_id = d.product_id AND p.sku LIKE 'GPU%'
+                SET c.url = p.main_image_url
+                WHERE c.url IS NULL
+                """);
     }
 
     private boolean hasProducts(Connection connection) throws SQLException {
