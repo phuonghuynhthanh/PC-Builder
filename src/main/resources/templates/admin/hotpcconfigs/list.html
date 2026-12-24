@@ -4,14 +4,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Cấu hình PC Hot</title>
+    <title>Quản lý cấu hình đề xuất</title>
 </head>
 
 <body>
 <main class="container mx-auto p-4">
 
     <div class="flex justify-between items-center mb-4">
-        <h1 class="text-3xl font-bold">Quản lý Cấu hình PC Hot</h1>
+        <h1 class="text-3xl font-bold">Quản lý cấu hình đề xuất</h1>
         <a th:href="@{/admin/hotpcconfigs/new}" class="btn btn-primary">
             Thêm mới Cấu hình
         </a>
@@ -62,7 +62,7 @@
                 <!-- Khoảng giá - Giá tối thiểu -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Giá tối thiểu (VNĐ)</span>
+                        <span class="label-text">Giá tối thiểu ( ₫)</span>
                     </label>
                     <input type="text" 
                            name="minPrice" 
@@ -74,7 +74,7 @@
                 <!-- Khoảng giá - Giá tối đa -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Giá tối đa (VNĐ)</span>
+                        <span class="label-text">Giá tối đa ( ₫)</span>
                     </label>
                     <input type="text" 
                            name="maxPrice" 
@@ -86,10 +86,10 @@
             
             <!-- Filter Row 2: Page size and action buttons (4 filters per row) -->
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
-                <!-- Số items mỗi trang -->
+                <!-- Số dòng mỗi trang -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Số items mỗi trang</span>
+                        <span class="label-text">Số dòng mỗi trang</span>
                     </label>
                     <input type="number" 
                            name="size" 
@@ -120,7 +120,7 @@
             <tr>
                 <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="1" data-type="text">Tên Cấu hình <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="2" data-type="number">Tổng giá (VNĐ) <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="number">Tổng giá ( ₫) <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="3" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
                 <th>Hành động</th>
             </tr>
@@ -129,7 +129,7 @@
             <tr th:each="cfg : ${hotConfigPage.content}">
                 <td th:text="${cfg.configId}">1</td>
                 <td th:text="${cfg.configName}" class="max-w-md truncate">Cấu hình Gaming Tầm trung</td>
-                <td th:text="${#numbers.formatDecimal(cfg.totalPrice, 0, 'COMMA', 0, 'POINT')}">25,000,000</td>
+                <td th:text="${#numbers.formatDecimal(cfg.totalPrice, 0, 'POINT', 0, 'COMMA')}">25,000,000</td>
                 <td>
                             <span th:if="${cfg.status.name() == 'ACTIVE'}"
                                   class="badge badge-success badge-outline">
@@ -196,7 +196,7 @@
     </div>
     
     <!-- Page Info -->
-    <div class="text-center mt-4 text-sm text-gray-600">
+    <div class="text-center mt-4 text-sm text-muted">
         <span>Hiển thị <span th:text="${hotConfigPage.numberOfElements}">0</span> / <span th:text="${hotConfigPage.totalElements}">0</span> cấu hình</span>
         <span th:if="${hotConfigPage.totalPages > 1}">
             (Trang <span th:text="${hotConfigPage.number + 1}">1</span> / <span th:text="${hotConfigPage.totalPages}">1</span>)
@@ -260,8 +260,8 @@
                     
                     if (dataType === 'number') {
                         // Remove commas and parse as number
-                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
-                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        aValue = Number(aValue.replace(/[^\d-]/g, '')) || 0;
+                        bValue = Number(bValue.replace(/[^\d-]/g, '')) || 0;
                         return direction === 'asc' ? aValue - bValue : bValue - aValue;
                     } else {
                         // Text comparison

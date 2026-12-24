@@ -59,7 +59,7 @@
                     </div>
                     <span th:if="${importSlip.admin == null}">-</span>
                 </td>
-                <td class="font-semibold" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                     1,000,000 ₫
                 </td>
                 <td>

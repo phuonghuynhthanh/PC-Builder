@@ -9,6 +9,7 @@
 
 <body>
 <main class="container mx-auto p-4">
+    <h1 class="sr-only">Quản lý đơn hàng</h1>
 
     <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
         <span>&#10003;</span>
@@ -69,10 +70,10 @@
                     </select>
                 </div>
                 
-                <!-- Số items mỗi trang -->
+                <!-- Số dòng mỗi trang -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Số items mỗi trang</span>
+                        <span class="label-text">Số dòng mỗi trang</span>
                     </label>
                     <input type="number" 
                            name="size" 
@@ -187,7 +188,7 @@
             <thead>
             <tr>
                 <th>
-                    <input type="checkbox" id="selectAll" class="checkbox checkbox-primary" />
+                    <input type="checkbox" id="selectAll" aria-label="Chọn mọi đơn trên trang" class="checkbox checkbox-primary" />
                 </th>
                 <th class="sortable" data-column="1" data-type="number">ID <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="2" data-type="date">Ngày đặt <span class="sort-indicator">⇅</span></th>
@@ -203,6 +204,7 @@
             <tr th:each="order : ${ordersPage.content}">
                 <td>
                     <input type="checkbox" 
+                           th:aria-label="|Chọn đơn ${order.orderId}|"
                            class="order-checkbox checkbox checkbox-primary" 
                            th:data-order-id="${order.orderId}"
                            th:data-order-status="${order.status.name()}" />
@@ -219,7 +221,7 @@
                     <span th:if="${order.user == null}">-</span>
                 </td>
                 <td th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</td>
-                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                     1,000,000 ₫
                 </td>
                 <td>
@@ -487,8 +489,8 @@
                     let bValue = bCell.textContent.trim();
                     
                     if (dataType === 'number') {
-                        aValue = parseFloat(aValue.replace(/[,\s₫]/g, '')) || 0;
-                        bValue = parseFloat(bValue.replace(/[,\s₫]/g, '')) || 0;
+                        aValue = Number(aValue.replace(/[^\d-]/g, '')) || 0;
+                        bValue = Number(bValue.replace(/[^\d-]/g, '')) || 0;
                         return direction === 'asc' ? aValue - bValue : bValue - aValue;
                     } else if (dataType === 'date') {
                         // Parse DD/MM/YYYY HH:mm format

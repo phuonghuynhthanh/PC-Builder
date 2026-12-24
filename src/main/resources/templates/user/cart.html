@@ -19,8 +19,7 @@
 
             <!-- Page Title -->
             <div class="mb-7">
-                <p class="page-kicker">Đơn hàng của bạn</p>
-                <h1 class="page-heading mt-2">Giỏ hàng của tôi</h1>
+                <h1 class="page-heading">Giỏ hàng của tôi</h1>
                 <p class="page-description mt-2">Kiểm tra sản phẩm, số lượng và tổng chi phí trước khi thanh toán.</p>
             </div>
 
@@ -59,7 +58,7 @@
             <div th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Cart Items List -->
                 <div class="lg:col-span-2 space-y-4">
-                    <div th:each="item : ${cartItems}" class="card bg-base-100 shadow-lg">
+                    <div th:each="item : ${cartItems}" class="card bg-base-100 ">
                         <div class="card-body">
                             <div class="flex flex-col md:flex-row gap-4">
                                 <!-- Product Image -->
@@ -80,20 +79,20 @@
 
                                 <!-- Product Info -->
                                 <div class="flex-grow">
-                                    <h3 class="card-title text-lg mb-2">
+                                    <h2 class="card-title text-lg mb-2">
                                         <a th:href="@{/product/{id}(id=${item.productId})}" 
                                            th:text="${item.productName}" 
                                            class="hover:text-primary">
                                             Tên sản phẩm
                                         </a>
-                                    </h3>
+                                    </h2>
                                     <p class="text-sm text-base-content/70 mb-2">
                                         <span>SKU: </span>
                                         <span th:text="${item.sku}"></span>
                                     </p>
                                     <div class="text-xl font-bold text-primary mb-4">
-                                        <span th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></span>
-                                        <span> VNĐ</span>
+                                        <span th:text="${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA')}"></span>
+                                        <span> ₫</span>
                                     </div>
 
                                     <!-- Quantity and Actions -->
@@ -126,9 +125,9 @@
                                     <!-- Stock Status -->
                                     <div class="mt-2">
                                         <div class="badge badge-success" th:if="${item.stockQuantity > 0}">
-                                            <span>Còn </span>
+                                            <span>Còn&nbsp;</span>
                                             <span th:text="${item.stockQuantity}"></span>
-                                            <span> sản phẩm</span>
+                                            <span>&nbsp;sản phẩm</span>
                                         </div>
                                         <div class="badge badge-error" th:if="${item.stockQuantity == 0}">
                                             Hết hàng
@@ -139,8 +138,8 @@
                                     <div class="mt-2 text-right">
                                         <span class="text-sm text-base-content/70">Thành tiền: </span>
                                         <span class="text-lg font-bold text-primary">
-                                            <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')}"></span>
-                                            <span> VNĐ</span>
+                                            <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'POINT', 0, 'COMMA')}"></span>
+                                            <span> ₫</span>
                                         </span>
                                     </div>
                                 </div>
@@ -151,7 +150,7 @@
 
                 <!-- Cart Summary -->
                 <div class="lg:col-span-1">
-                    <div class="card bg-base-100 shadow-xl sticky top-4">
+                    <div class="card bg-base-100 sticky top-4">
                         <div class="card-body">
                             <h2 class="card-title text-2xl mb-4">Tóm tắt đơn hàng</h2>
                             
@@ -164,8 +163,8 @@
                                 <div class="flex justify-between text-lg">
                                     <span class="font-bold">Tổng tiền:</span>
                                     <span class="font-bold text-primary text-xl">
-                                        <span th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT')}"></span>
-                                        <span> VNĐ</span>
+                                        <span th:text="${#numbers.formatDecimal(cartTotal, 0, 'POINT', 0, 'COMMA')}"></span>
+                                        <span> ₫</span>
                                     </span>
                                 </div>
                             </div>

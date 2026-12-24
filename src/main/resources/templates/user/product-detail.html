@@ -38,7 +38,7 @@
                     
                     <!-- Image Gallery -->
                     <div th:if="${images != null and !#lists.isEmpty(images)}" class="grid grid-cols-4 gap-2">
-                        <div th:each="image : ${images}" class="card bg-white cursor-pointer">
+                        <div th:each="image : ${images}" class="card bg-base-100" data-thumb>
                             <figure class="aspect-square">
                                 <img th:src="${image.url}"
                                      th:alt="${product.productName}"
@@ -52,8 +52,7 @@
                 <div class="space-y-5 lg:sticky lg:top-24 lg:self-start">
                     <!-- Product Name -->
                     <div>
-                        <p class="page-kicker">Chi tiết linh kiện</p>
-                        <h1 class="page-heading mt-2" th:text="${product.productName}">Tên sản phẩm</h1>
+                        <h1 class="page-heading" th:text="${product.productName}">Tên sản phẩm</h1>
                     </div>
                     
                     <!-- Category -->
@@ -66,7 +65,7 @@
                     <div class="price-stock-panel">
                         <div class="flex items-center gap-4 flex-wrap">
                             <div class="product-price text-3xl" th:if="${currentPrice != null}">
-                                <span th:text="${#numbers.formatDecimal(currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span th:text="${#numbers.formatDecimal(currentPrice, 0, 'POINT', 0, 'COMMA')}"></span>
                                 <span class="text-base">₫</span>
                             </div>
                             <div class="text-2xl text-base-content/50" th:if="${currentPrice == null}">
@@ -74,9 +73,9 @@
                             </div>
                             <div class="ml-auto flex items-center gap-4">
                                 <div class="stock-label stock-label-success" th:if="${product.stockQuantity > 0}">
-                                    <span>Còn </span>
+                                    <span>Còn&nbsp;</span>
                                     <span th:text="${product.stockQuantity}"></span>
-                                    <span> sản phẩm</span>
+                                    <span>&nbsp;sản phẩm</span>
                                 </div>
                                 <div class="stock-label stock-label-muted" th:if="${product.stockQuantity == 0}">
                                     Hết hàng
@@ -87,9 +86,8 @@
 
                     <!-- Description -->
                     <div class="app-surface p-6" th:if="${product.description != null and !product.description.isEmpty()}">
-                        <p class="page-kicker">Tổng quan</p>
-                        <h2 class="section-heading mt-2">Mô tả sản phẩm</h2>
-                        <p class="mt-3 whitespace-pre-line text-sm leading-7 text-slate-600" th:text="${product.description}">Mô tả sản phẩm</p>
+                        <h2 class="section-heading">Mô tả sản phẩm</h2>
+                        <p class="mt-3 whitespace-pre-line text-sm leading-7 text-muted" th:text="${product.description}">Mô tả sản phẩm</p>
                     </div>
 
                     <!-- Success/Error Messages -->
@@ -133,7 +131,7 @@
                                 </div>
 
                                 <!-- Action Buttons -->
-                                <div class="flex gap-3 flex-1">
+                                <div class="flex flex-wrap gap-3 flex-1">
                                     <button type="submit" 
                                             class="btn btn-primary btn-lg flex-1" 
                                             th:disabled="${product.stockQuantity == 0 or currentPrice == null}">
@@ -165,7 +163,7 @@
                     </div>
 
                     <!-- Login Prompt for Non-Authenticated Users -->
-                    <div sec:authorize="!isAuthenticated()" class="card bg-white p-6">
+                    <div sec:authorize="!isAuthenticated()" class="card bg-base-100 p-6">
                         <div class="text-center">
                             <p class="text-lg mb-4">Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng</p>
                             <div class="flex gap-4 justify-center">
@@ -176,7 +174,7 @@
                     </div>
 
                     <!-- Specifications -->
-                    <div class="card bg-white p-6" th:if="${product.specsJson != null and !product.specsJson.isEmpty()}">
+                    <div class="card bg-base-100 p-6" th:if="${product.specsJson != null and !product.specsJson.isEmpty()}">
                         <h2 class="text-2xl font-bold mb-4">Thông số kỹ thuật</h2>
                         <div id="specsContainer" class="overflow-x-auto">
                             <table class="table table-zebra w-full">

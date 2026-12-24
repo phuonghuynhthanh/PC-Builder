@@ -19,8 +19,7 @@
 
             <!-- Page Title -->
             <div class="mb-7">
-                <p class="page-kicker">Theo dõi mua hàng</p>
-                <h1 class="page-heading mt-2">Đơn hàng của tôi</h1>
+                <h1 class="page-heading">Đơn hàng của tôi</h1>
                 <p class="page-description mt-2">Kiểm tra trạng thái thanh toán, xử lý và lịch sử đơn hàng.</p>
             </div>
 
@@ -50,13 +49,13 @@
 
             <!-- Orders List -->
             <div th:if="${orders != null and !#lists.isEmpty(orders)}" class="space-y-4">
-                <div th:each="order : ${orders}" class="card bg-base-100 shadow-lg">
+                <div th:each="order : ${orders}" class="card bg-base-100 ">
                     <div class="card-body">
                         <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
                             <div class="flex-grow">
-                                <h3 class="text-xl font-bold mb-2">
+                                <h2 class="text-xl font-bold mb-2">
                                     Đơn hàng #<span th:text="${order.orderId}"></span>
-                                </h3>
+                                </h2>
                                 <p class="text-sm text-base-content/70 mb-2">
                                     <span>Ngày đặt: </span>
                                     <span th:if="${order.orderDate != null}" 
@@ -89,9 +88,9 @@
                             <div class="flex flex-col items-end gap-2">
                                 <div class="text-xl font-bold text-primary">
                                     <span th:if="${order.totalPrice != null}" 
-                                          th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                          th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span>
                                     <span th:if="${order.totalPrice == null}" class="text-error">Chưa có giá</span>
-                                    <span th:if="${order.totalPrice != null}"> VNĐ</span>
+                                    <span th:if="${order.totalPrice != null}"> ₫</span>
                                 </div>
                                 <a th:href="@{/user/orders/{orderId}(orderId=${order.orderId})}" 
                                    class="btn btn-primary btn-sm">

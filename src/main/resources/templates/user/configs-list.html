@@ -4,7 +4,7 @@
       th:replace="~{layout/user-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Tất cả Cấu hình PC Hot</title>
+    <title th:text="${pageTitle}">Tất cả cấu hình đề xuất</title>
 </head>
 <body>
     <main>
@@ -14,17 +14,16 @@
             <div class="breadcrumbs text-sm mb-6">
                 <ul>
                     <li><a th:href="@{/home}">Trang chủ</a></li>
-                    <li>Cấu hình Hot</li>
+                    <li>Cấu hình đề xuất</li>
                 </ul>
             </div>
 
             <div class="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="page-kicker">Cấu hình tuyển chọn</p>
-                    <h1 class="page-heading mt-2" th:text="${pageTitle}">Tất cả Cấu hình PC Hot</h1>
+                    <h1 class="page-heading" th:text="${pageTitle}">Tất cả cấu hình đề xuất</h1>
                     <p class="page-description mt-2">Các bộ máy cân bằng hiệu năng, khả năng nâng cấp và ngân sách.</p>
                 </div>
-                <a th:href="@{/pc-builder}" class="btn btn-primary">Tự build cấu hình</a>
+                <a th:href="@{/pc-builder}" class="btn btn-primary">Tự dựng máy</a>
             </div>
 
             <!-- Filter Section -->
@@ -64,7 +63,7 @@
                         <!-- Min Price -->
                         <div class="form-control">
                             <label class="label">
-                                <span class="label-text font-semibold">Giá tối thiểu (VNĐ)</span>
+                                <span class="label-text font-semibold">Giá tối thiểu ( ₫)</span>
                             </label>
                             <input type="number" 
                                    name="minPrice" 
@@ -78,7 +77,7 @@
                         <!-- Max Price -->
                         <div class="form-control">
                             <label class="label">
-                                <span class="label-text font-semibold">Giá tối đa (VNĐ)</span>
+                                <span class="label-text font-semibold">Giá tối đa ( ₫)</span>
                             </label>
                             <input type="number" 
                                    name="maxPrice" 
@@ -107,7 +106,7 @@
                  class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <a th:each="config : ${hotConfigs}" 
                    th:href="@{/config/{id}(id=${config.configId})}"
-                   class="card bg-base-100 group cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 hover:shadow-xl">
+                   class="card bg-base-100 group cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 ">
                     <figure class="product-card-image m-3 mb-0">
                         <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
                              th:src="${config.url}" 
@@ -119,12 +118,12 @@
                         </div>
                     </figure>
                     <div class="card-body p-5">
-                        <h3 class="card-title" th:text="${config.configName}">Cấu hình PC</h3>
+                        <h2 class="card-title" th:text="${config.configName}">Cấu hình PC</h2>
                         <p th:text="${config.description}" class="text-sm text-base-content/70 line-clamp-2"></p>
                         <div class="card-actions justify-between mt-4">
                             <div class="text-xl font-bold text-primary">
-                                <span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'COMMA', 0, 'POINT')}"></span>
-                                <span> VNĐ</span>
+                                <span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span>
+                                <span> ₫</span>
                             </div>
                         </div>
                     </div>
@@ -133,7 +132,7 @@
 
             <!-- Empty State -->
             <div th:if="${hotConfigs == null or #lists.isEmpty(hotConfigs)}" class="text-center py-12">
-                <p class="text-lg text-base-content/70">Hiện chưa có cấu hình PC Hot nào.</p>
+                <p class="text-lg text-base-content/70">Hiện chưa có cấu hình đề xuất nào.</p>
             </div>
 
             <!-- Pagination Controls -->

@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Form Cấu hình PC Hot</title>
+    <title th:text="${pageTitle}">Form cấu hình đề xuất</title>
 </head>
 
 <body>
@@ -13,13 +13,8 @@
     <!-- Header Section -->
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
-            <div class="avatar placeholder">
-                <div class="bg-primary text-primary-content rounded-full w-12">
-                    <span class="text-2xl">🖥️</span>
-                </div>
-            </div>
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Cấu hình PC Hot</h1>
+                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form cấu hình đề xuất</h1>
                 <p class="text-sm text-base-content/70 mt-1">Quản lý cấu hình PC nổi bật</p>
             </div>
         </div>
@@ -38,7 +33,7 @@
     </div>
 
     <!-- Error Message -->
-    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 shadow-lg">
+    <div th:if="${errorMessage}" role="alert" class="alert alert-error mb-6 ">
         <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
@@ -46,7 +41,7 @@
     </div>
 
     <!-- Form Card -->
-    <div class="card bg-base-100 shadow-xl max-w-3xl mx-auto">
+    <div class="card bg-base-100 max-w-3xl mx-auto">
         <div class="card-body p-6 lg:p-8">
             <form th:action="@{/admin/hotpcconfigs/save}" method="post" th:object="${hotConfig}" enctype="multipart/form-data">
                 <input type="hidden" th:field="*{configId}" />
@@ -103,7 +98,7 @@
                             </label>
                             <div class="w-full max-w-xs">
                                 <img th:src="${hotConfig.url}" alt="Current Preview" id="currentPreviewImage"
-                                     class="rounded-lg shadow-md border-2 border-primary/30 max-w-full h-auto object-contain" 
+                                     class="rounded-lg border-2 border-primary/30 max-w-full h-auto object-contain" 
                                      style="max-height: 300px;"
                                      onerror="this.onerror=null; this.style.display='none'; this.parentElement.parentElement.style.display='none';" />
                             </div>
@@ -129,7 +124,7 @@
                             </label>
                             <div class="w-full max-w-xs">
                                 <img id="previewImage" src="" alt="Preview" 
-                                     class="rounded-lg shadow-md border-2 border-success/30 max-w-full h-auto object-contain" 
+                                     class="rounded-lg border-2 border-success/30 max-w-full h-auto object-contain" 
                                      style="max-height: 300px;" />
                             </div>
                             <label class="label mt-2">
@@ -159,12 +154,12 @@
                     </div>
 
                     <!-- Info Alert -->
-                    <div class="alert alert-info shadow-lg">
+                    <div class="alert alert-info ">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                         <div>
-                            <h3 class="font-bold">Lưu ý</h3>
+                            <h2 class="font-bold">Lưu ý</h2>
                             <div class="text-xs">Sau khi lưu, bạn sẽ được chuyển đến trang quản lý linh kiện để thêm các thành phần cho cấu hình này.</div>
                         </div>
                     </div>

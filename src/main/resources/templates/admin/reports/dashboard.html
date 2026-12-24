@@ -4,14 +4,13 @@
       th:replace="~{layout/admin-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard Báo cáo</title>
+    <title>Tổng quan</title>
 </head>
 <body>
     <main th:fragment="main">
         <div>
             <div class="mb-7">
-                <p class="page-kicker">Business intelligence</p>
-                <h1 class="page-heading mt-2">Tổng quan kinh doanh</h1>
+                <h1 class="page-heading">Tổng quan kinh doanh</h1>
                 <p class="page-description mt-3">Theo dõi hiệu quả bán hàng, lợi nhuận và những công việc vận hành cần ưu tiên trong một màn hình.</p>
             </div>
 
@@ -19,18 +18,18 @@
             <div class="app-surface mb-6 p-5">
                     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <label class="label">
-                            <span class="label-text font-semibold text-slate-700">Khoảng thời gian báo cáo</span>
+                            <span class="label-text font-semibold text-muted">Khoảng thời gian báo cáo</span>
                         </label>
-                        <select id="globalPeriod" class="select select-bordered h-11 min-h-11 w-full rounded-xl border-slate-200 bg-slate-50 sm:max-w-xs" onchange="applyGlobalPeriod()">
+                        <select id="globalPeriod" class="select select-bordered h-11 min-h-11 w-full rounded-xl border-base-300 bg-base-200 sm:max-w-xs" onchange="applyGlobalPeriod()">
                             <option value="">Tất cả thời gian</option>
-                            <option value="1" th:selected="${globalPeriod == '1'}">1 ngày</option>
-                            <option value="3" th:selected="${globalPeriod == '3'}">3 ngày</option>
-                            <option value="7" th:selected="${globalPeriod == '7'}">1 tuần</option>
-                            <option value="14" th:selected="${globalPeriod == '14'}">2 tuần</option>
-                            <option value="30" th:selected="${globalPeriod == '30'}">1 tháng</option>
-                            <option value="90" th:selected="${globalPeriod == '90'}">3 tháng</option>
-                            <option value="180" th:selected="${globalPeriod == '180'}">6 tháng</option>
-                            <option value="365" th:selected="${globalPeriod == '365'}">1 năm</option>
+                            <option value="1" th:selected="${globalPeriod == 1}">1 ngày</option>
+                            <option value="3" th:selected="${globalPeriod == 3}">3 ngày</option>
+                            <option value="7" th:selected="${globalPeriod == 7}">1 tuần</option>
+                            <option value="14" th:selected="${globalPeriod == 14}">2 tuần</option>
+                            <option value="30" th:selected="${globalPeriod == 30}">1 tháng</option>
+                            <option value="90" th:selected="${globalPeriod == 90}">3 tháng</option>
+                            <option value="180" th:selected="${globalPeriod == 180}">6 tháng</option>
+                            <option value="365" th:selected="${globalPeriod == 365}">1 năm</option>
                         </select>
                     </div>
             </div>
@@ -44,7 +43,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Tổng Doanh thu</div>
-                    <div class="stat-value text-primary" th:text="${#numbers.formatDecimal(kpis.totalRevenue, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value text-primary" th:text="${#numbers.formatDecimal(kpis.totalRevenue, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
@@ -54,7 +53,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Tổng Chi phí</div>
-                    <div class="stat-value text-error" th:text="${#numbers.formatDecimal(kpis.totalCost, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value text-error" th:text="${#numbers.formatDecimal(kpis.totalCost, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
@@ -64,7 +63,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Lợi nhuận Ròng</div>
-                    <div class="stat-value text-success" th:text="${#numbers.formatDecimal(kpis.totalProfit, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value text-success" th:text="${#numbers.formatDecimal(kpis.totalProfit, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Doanh thu - Chi phí</div>
                 </div>
                 <div class="stat">
@@ -74,7 +73,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Tổng Đơn hàng</div>
-                    <div class="stat-value text-secondary" th:text="${#numbers.formatDecimal(kpis.totalOrders, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value text-secondary" th:text="${#numbers.formatDecimal(kpis.totalOrders, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
@@ -84,7 +83,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Tổng Cấu hình PC</div>
-                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalPCConfigs, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalPCConfigs, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
@@ -94,7 +93,7 @@
                         </svg>
                     </div>
                     <div class="stat-title">Tổng Sản phẩm</div>
-                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalProducts, 0, 'COMMA', 0, 'POINT')}">0</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalProducts, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
             </div>
@@ -102,25 +101,25 @@
             <!-- Pending Items -->
             <div class="app-surface mb-6">
                 <div class="card-body">
-                    <div><p class="page-kicker">Hàng đợi vận hành</p><h2 class="section-heading mt-2">Các mục cần xử lý</h2></div>
+                    <div><h2 class="section-heading">Các mục cần xử lý</h2></div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <a th:href="@{/admin/orders}" class="stat rounded-xl border border-amber-100 bg-amber-50/70 p-4 transition hover:border-amber-200 hover:bg-amber-50">
+                        <a th:href="@{/admin/orders}" class="stat rounded-xl border border-warning/40 bg-warning/15 p-4 transition hover:border-warning/40 hover:bg-warning/15">
                             <div class="stat-figure text-warning">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
                                 </svg>
                             </div>
                             <div class="stat-title">Đơn hàng cần xử lý</div>
-                            <div class="stat-value text-warning" th:text="${#numbers.formatDecimal(pendingOrdersCount, 0, 'COMMA', 0, 'POINT')}">0</div>
+                            <div class="stat-value text-warning" th:text="${#numbers.formatDecimal(pendingOrdersCount, 0, 'POINT', 0, 'COMMA')}">0</div>
                         </a>
-                        <a th:href="@{/admin/importslips}" class="stat rounded-xl border border-sky-100 bg-sky-50/70 p-4 transition hover:border-sky-200 hover:bg-sky-50">
+                        <a th:href="@{/admin/importslips}" class="stat rounded-xl border border-base-300 bg-base-200 p-4 transition hover:border-base-300 hover:bg-base-200">
                             <div class="stat-figure text-info">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
                                 </svg>
                             </div>
                             <div class="stat-title">Phiếu nhập cần xử lý</div>
-                            <div class="stat-value text-info" th:text="${#numbers.formatDecimal(pendingImportSlipsCount, 0, 'COMMA', 0, 'POINT')}">0</div>
+                            <div class="stat-value text-info" th:text="${#numbers.formatDecimal(pendingImportSlipsCount, 0, 'POINT', 0, 'COMMA')}">0</div>
                         </a>
                     </div>
                 </div>
@@ -130,7 +129,7 @@
             <div class="app-surface mb-6">
                 <div class="card-body">
                     <div class="flex justify-between items-center mb-4">
-                        <div><p class="page-kicker">Phân tích xu hướng</p><h2 class="section-heading mt-2">Doanh thu, đơn hàng và người dùng mới</h2></div>
+                        <div><h2 class="section-heading">Doanh thu, đơn hàng và người dùng mới</h2></div>
                     </div>
                     <div class="relative mt-2 min-h-80"><canvas id="trendingMetricsChart"></canvas></div>
                 </div>
@@ -138,6 +137,7 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
+        <script>Chart.defaults.color = '#c9ced8'; Chart.defaults.borderColor = '#343943'; Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
 
 
 
@@ -156,7 +156,7 @@
                     labels: trendingMetricsLabels,
                     datasets: [
                         {
-                            label: 'Doanh thu (VNĐ)',
+                            label: 'Doanh thu ( ₫)',
                             data: trendingMetricsRevenue,
                             borderColor: 'rgb(34, 197, 94)',
                             backgroundColor: 'rgba(34, 197, 94, 0.1)',
@@ -166,8 +166,8 @@
                         {
                             label: 'Số đơn hàng',
                             data: trendingMetricsOrders,
-                            borderColor: 'rgb(59, 130, 246)',
-                            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                            borderColor: 'rgb(255, 178, 36)',
+                            backgroundColor: 'rgba(255, 178, 36, 0.12)',
                             tension: 0.4,
                             yAxisID: 'y1'
                         },
@@ -192,8 +192,8 @@
                         tooltip: {
                             callbacks: {
                                 label: function(context) {
-                                    if (context.dataset.label === 'Doanh thu (VNĐ)') {
-                                        return context.dataset.label + ': ' + new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' VNĐ';
+                                    if (context.dataset.label === 'Doanh thu ( ₫)') {
+                                        return context.dataset.label + ': ' + new Intl.NumberFormat('vi-VN').format(context.parsed.y) + ' ₫';
                                     } else {
                                         return context.dataset.label + ': ' + context.parsed.y;
                                     }
@@ -209,7 +209,7 @@
                             beginAtZero: true,
                             ticks: {
                                 callback: function(value) {
-                                    return new Intl.NumberFormat('vi-VN').format(value) + ' VNĐ';
+                                    return new Intl.NumberFormat('vi-VN', { notation: 'compact' }).format(value);
                                 }
                             }
                         },

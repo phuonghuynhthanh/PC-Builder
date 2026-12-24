@@ -35,7 +35,7 @@
                 <!-- Tìm kiếm theo mã code (Priority) -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Mã Code</span>
+                        <span class="label-text">Mã</span>
                     </label>
                     <input type="text" 
                            name="code" 
@@ -74,10 +74,10 @@
                     </select>
                 </div>
                 
-                <!-- Số items mỗi trang -->
+                <!-- Số dòng mỗi trang -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Số items mỗi trang</span>
+                        <span class="label-text">Số dòng mỗi trang</span>
                     </label>
                     <input type="number" 
                            name="size" 
@@ -177,8 +177,8 @@
                 <td th:text="${v.voucherId}">1</td>
                 <td th:text="${v.code}" class="font-mono text-primary">SALE10</td>
                 <td th:text="${v.discountType.name() == 'PERCENT' ? '%' : 'Tiền'}">%</td>
-                <td th:text="${#numbers.formatDecimal(v.value, 0, 'COMMA', 0, 'POINT')}">10</td>
-                <td th:text="${v.minimumOrderValue != null ? #numbers.formatDecimal(v.minimumOrderValue, 0, 'COMMA', 0, 'POINT') : '-'}">2,000,000</td>
+                <td th:text="${#numbers.formatDecimal(v.value, 0, 'POINT', 0, 'COMMA')}">10</td>
+                <td th:text="${v.minimumOrderValue != null ? #numbers.formatDecimal(v.minimumOrderValue, 0, 'POINT', 0, 'COMMA') : '-'}">2,000,000</td>
                 <td th:text="${v.usageLimit}">200</td>
                 <td th:text="${v.usageCount}">0</td>
                 <td th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy HH:mm') : '-'}">27/10/2025 12:00</td>
@@ -302,8 +302,8 @@
                         // Handle '-' for minimum order value
                         if (aValue === '-') aValue = '0';
                         if (bValue === '-') bValue = '0';
-                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
-                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        aValue = Number(aValue.replace(/[^\d-]/g, '')) || 0;
+                        bValue = Number(bValue.replace(/[^\d-]/g, '')) || 0;
                         return direction === 'asc' ? aValue - bValue : bValue - aValue;
                     } else if (dataType === 'date') {
                         // Parse DD/MM/YYYY HH:mm format

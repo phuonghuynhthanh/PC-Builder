@@ -9,11 +9,11 @@
 <body>
     <main class="bg-base-200 min-h-screen">
         <div class="container mx-auto px-4 py-8 max-w-4xl">
-            <div class="card bg-base-100 shadow-2xl">
+            <div class="card bg-base-100 ">
                 <div class="card-body p-8">
                     <div class="text-center mb-8">
-                        <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                            💳 Thanh toán Online
+                        <h1 class="text-4xl font-bold mb-2">
+                            Thanh toán Online
                         </h1>
                         <p class="text-base-content/70">Quét mã QR để thanh toán đơn hàng</p>
                     </div>
@@ -25,37 +25,37 @@
 
                     <div id="qr-container" class="hidden">
                         <div class="flex flex-col items-center space-y-6">
-                            <div class="bg-white p-6 rounded-lg shadow-lg">
+                            <div class="bg-base-100 p-6 rounded-lg ">
                                 <img id="qr-image" src="" alt="QR Code" class="w-64 h-64 mx-auto">
                             </div>
                             
                             <div class="text-center space-y-2">
                                 <p class="text-lg font-semibold">Mã đơn hàng: <span id="order-id" class="text-primary"></span></p>
-                                <p class="text-base-content/70">Số tiền: <span id="order-amount" class="font-semibold text-primary"></span> VNĐ</p>
+                                <p class="text-base-content/70">Số tiền: <span id="order-amount" class="font-semibold text-primary"></span> ₫</p>
                             </div>
 
-                            <div id="status-message" class="alert alert-info shadow-lg">
+                            <div id="status-message" class="alert alert-info ">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                                 </svg>
                                 <span>Đang chờ thanh toán...</span>
                             </div>
 
-                            <div id="success-message" class="hidden alert alert-success shadow-lg">
+                            <div id="success-message" class="hidden alert alert-success ">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span>Thanh toán thành công! Đang chuyển hướng...</span>
                             </div>
 
-                            <div id="error-message" class="hidden alert alert-error shadow-lg">
+                            <div id="error-message" class="hidden alert alert-error ">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
                                 <span id="error-text">Có lỗi xảy ra. Vui lòng thử lại.</span>
                             </div>
 
-                            <div id="timeout-message" class="hidden alert alert-warning shadow-lg">
+                            <div id="timeout-message" class="hidden alert alert-warning ">
                                 <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current shrink-0 h-6 w-6" fill="none" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>

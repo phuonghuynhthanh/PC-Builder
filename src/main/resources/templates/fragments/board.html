@@ -1,0 +1,36 @@
+<div xmlns:th="http://www.thymeleaf.org">
+<!-- Bo mạch chủ: mỗi nhóm data-slot sáng lên khi có lớp is-on -->
+<svg th:fragment="board" class="board" viewBox="0 0 520 470" role="img" aria-label="Bo mạch chủ với khe CPU, RAM, ổ cứng và card đồ họa">
+    <g class="slot" data-slot="Mainboard">
+        <rect class="pcb" x="10" y="10" width="500" height="450" rx="16"/>
+        <path class="part" d="M10 60h34v120H10zM10 200h34v40H10z"/>
+        <circle class="hole" cx="66" cy="34" r="6"/><circle class="hole" cx="486" cy="34" r="6"/>
+        <circle class="hole" cx="66" cy="436" r="6"/><circle class="hole" cx="486" cy="436" r="6"/>
+        <text x="372" y="440">Mainboard</text>
+    </g>
+    <g class="slot" data-slot="CPU">
+        <path class="trace" d="M150 88H112V60M150 108H96V60M150 128H80V60"/>
+        <rect class="part" x="150" y="62" width="146" height="146" rx="8"/>
+        <rect class="core" x="178" y="90" width="90" height="90" rx="5"/>
+        <text x="223" y="141" text-anchor="middle">CPU</text>
+    </g>
+    <g class="slot" data-slot="RAM">
+        <path class="trace" d="M296 96h50M296 116h50M296 136h50M296 156h50"/>
+        <rect class="part" x="346" y="46" width="16" height="188" rx="4"/><rect class="core" x="372" y="46" width="16" height="188" rx="4"/>
+        <rect class="part" x="398" y="46" width="16" height="188" rx="4"/><rect class="core" x="424" y="46" width="16" height="188" rx="4"/>
+        <text x="393" y="258" text-anchor="middle">RAM</text>
+    </g>
+    <g class="slot" data-slot="Storage">
+        <path class="trace" d="M192 208v44M208 208v44M224 208v44"/>
+        <rect class="part" x="150" y="252" width="150" height="34" rx="5"/>
+        <rect class="core" x="158" y="259" width="92" height="20" rx="3"/>
+        <text x="204" y="274" text-anchor="middle">Ổ cứng</text>
+    </g>
+    <g class="slot" data-slot="GPU">
+        <path class="trace" d="M110 332V250h28v-60h12M126 332v-66h24"/>
+        <rect class="part" x="70" y="332" width="290" height="22" rx="5"/>
+        <rect class="core" x="70" y="362" width="290" height="50" rx="8"/>
+        <text x="215" y="393" text-anchor="middle">Card đồ họa</text>
+    </g>
+</svg>
+</div>

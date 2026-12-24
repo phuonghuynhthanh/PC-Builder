@@ -9,6 +9,7 @@
 
 <body>
 <main class="container mx-auto p-4">
+    <h1 class="sr-only">Quản lý đơn hàng</h1>
 
     <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
         <span>&#10003;</span>
@@ -66,7 +67,7 @@
                 
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Số items mỗi trang</span>
+                        <span class="label-text">Số dòng mỗi trang</span>
                     </label>
                     <input type="number" 
                            name="size" 
@@ -166,7 +167,7 @@
                     <span th:if="${order.user == null}">-</span>
                 </td>
                 <td th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</td>
-                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT') + ' ₫'}">
+                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                     1,000,000 ₫
                 </td>
                 <td>
@@ -247,8 +248,8 @@
                     let bValue = bCell.textContent.trim();
 
                     if (dataType === 'number') {
-                        aValue = parseFloat(aValue.replace(/[,\s₫]/g, '')) || 0;
-                        bValue = parseFloat(bValue.replace(/[,\s₫]/g, '')) || 0;
+                        aValue = Number(aValue.replace(/[^\d-]/g, '')) || 0;
+                        bValue = Number(bValue.replace(/[^\d-]/g, '')) || 0;
                         return direction === 'asc' ? aValue - bValue : bValue - aValue;
                     } else if (dataType === 'date') {
                         const parseDate = (str) => {

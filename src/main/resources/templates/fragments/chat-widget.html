@@ -3,26 +3,26 @@
     <!-- KHÔNG LOAD CSS / JS Ở ĐÂY -->
 
     <!-- Chat Button -->
-   <button id="ai-widget-button" class="chat-widget-btn">💬</button>
+   <button id="ai-widget-button" class="chat-widget-btn" aria-label="Mở trợ lý PCBuilder"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
 
 <div id="ai-widget-box" class="chat-widget-container">
 
     <div class="chat-widget-header">
-        <span>AI Assistant - PCBuilder</span>
-        <button id="ai-clear-btn">🗑️</button>
-        <button id="ai-close-btn">✕</button>
+        <span>Trợ lý PCBuilder</span>
+        <button id="ai-clear-btn" type="button">Xóa</button>
+        <button id="ai-close-btn" type="button">Đóng</button>
     </div>
 
     <div id="ai-chat-body" class="chat-messages">
         <div class="chat-message assistant">
             <div class="message-content">
-                Xin chào! 👋 Tôi là AI Assistant của PCBuilder.
+                Chào bạn. Bạn cần máy để làm gì và ngân sách khoảng bao nhiêu?
             </div>
         </div>
     </div>
 
     <div class="chat-input-container">
-        <input id="ai-input" type="text" class="chat-input" placeholder="Nhập câu hỏi...">
+        <input id="ai-input" type="text" aria-label="Câu hỏi" class="chat-input" placeholder="Nhập câu hỏi...">
         <button id="ai-send-btn" class="send-button">Gửi</button>
     </div>
 

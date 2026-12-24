@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    console.log("🔵 Chat Widget: DOMContentLoaded fired");
 
     const widgetButton = document.getElementById("ai-widget-button");
     const widgetBox = document.getElementById("ai-widget-box");
@@ -10,11 +9,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const closeBtn = document.getElementById("ai-close-btn");
 
     if (!widgetButton || !widgetBox || !sendBtn || !messageInput || !chatBody) {
-        console.error("❌ Chat widget: Missing elements!");
+        console.error("Chat widget: Missing elements!");
         return;
     }
-
-    console.log("✅ Chat widget initialized successfully!");
 
     // Session ID management - Sử dụng sessionStorage (mất khi tắt tab/trình duyệt)
     function getOrCreateSessionId() {
@@ -33,11 +30,9 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const sessionId = getOrCreateSessionId();
-    console.log("📌 Chat Session ID:", sessionId);
 
     // Toggle ẩn/hiện chatbox
     widgetButton.addEventListener("click", () => {
-        console.log("🖱️ Button clicked!");
         widgetBox.classList.toggle("active");
         if (widgetBox.classList.contains('active')) {
             messageInput.focus();
@@ -64,16 +59,14 @@ document.addEventListener("DOMContentLoaded", function () {
                 fetch(`/pcbuilder/api/chat/history/${sessionId}`, {
                     method: 'DELETE'
                 }).then(() => {
-                    console.log("✅ Chat history cleared");
                 }).catch(err => {
-                    console.log("⚠️ Could not clear from DB (might not be logged in):", err);
                 });
                 
                 // Reset UI
                 chatBody.innerHTML = `
                     <div class="chat-message assistant">
                         <div class="message-content">
-                            Xin chào! 👋 Tôi là AI Assistant của PCBuilder.
+                            Chào bạn. Bạn cần máy để làm gì và ngân sách khoảng bao nhiêu?
                         </div>
                     </div>
                 `;
@@ -82,7 +75,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     // Append message to UI
-    function appendMessage(role, text, recommendations = null) {
+    function appendMessage(role, text, recommendations = null, save = true) {
         const messageDiv = document.createElement("div");
         messageDiv.classList.add("chat-message", role);
 
@@ -110,7 +103,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         </div>
                     </div>
                     <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${product.productId}, '${product.productName.replace(/'/g, "\\'")}')">
-                        🛒 Thêm
+                        Thêm vào giỏ
                     </button>
                 `;
                 recsDiv.appendChild(productCard);
@@ -123,7 +116,7 @@ document.addEventListener("DOMContentLoaded", function () {
         chatBody.scrollTop = chatBody.scrollHeight;
         
         // Lưu lịch sử chat vào sessionStorage
-        saveChatToSession(role, text, recommendations);
+        if (save) saveChatToSession(role, text, recommendations);
     }
 
     // Lưu tin nhắn vào sessionStorage
@@ -146,12 +139,11 @@ document.addEventListener("DOMContentLoaded", function () {
         const chatHistory = JSON.parse(sessionStorage.getItem(key) || '[]');
         
         if (chatHistory.length > 0) {
-            console.log("📜 Loading chat history:", chatHistory.length, "messages");
             // Xóa message mặc định
             chatBody.innerHTML = '';
             // Render lại tất cả tin nhắn
             chatHistory.forEach(msg => {
-                appendMessage(msg.role, msg.text, msg.recommendations);
+                appendMessage(msg.role, msg.text, msg.recommendations, false);
             });
         }
     }
@@ -221,7 +213,7 @@ document.addEventListener("DOMContentLoaded", function () {
         } catch (err) {
             console.error("Chat error:", err);
             removeTypingIndicator();
-            appendMessage("assistant", "⚠ Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.");
+            appendMessage("assistant", "Xin lỗi, có lỗi xảy ra. Vui lòng thử lại.");
         } finally {
             sendBtn.disabled = false;
         }
@@ -247,16 +239,16 @@ document.addEventListener("DOMContentLoaded", function () {
         })
         .then(data => {
             if (data.success) {
-                showNotification('✅ Đã thêm "' + productName + '" vào giỏ hàng!', 'success');
+                showNotification('Đã thêm "' + productName + '" vào giỏ hàng!', 'success');
                 // Update cart count if exists
                 updateCartCount();
             } else {
-                showNotification('❌ ' + data.message, 'error');
+                showNotification('' + data.message, 'error');
             }
         })
         .catch(error => {
             console.error('Error adding to cart:', error);
-            showNotification('❌ ' + error.message, 'error');
+            showNotification('' + error.message, 'error');
         });
     };
 

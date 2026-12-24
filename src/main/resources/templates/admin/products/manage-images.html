@@ -25,7 +25,7 @@
     </div>
 
     <!-- Thông tin sản phẩm -->
-    <div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card bg-base-100 mb-6">
         <div class="card-body">
             <h2 class="card-title text-2xl mb-4" th:text="${product.productName}">Tên sản phẩm</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -47,7 +47,7 @@
     </div>
 
     <!-- Quản lý hình ảnh chính -->
-    <div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card bg-base-100 mb-6">
         <div class="card-body">
             <h2 class="card-title text-xl mb-4">Hình ảnh chính</h2>
             
@@ -104,7 +104,7 @@
     </div>
 
     <!-- Quản lý hình ảnh phụ -->
-    <div class="card bg-base-100 shadow-xl mb-6">
+    <div class="card bg-base-100 mb-6">
         <div class="card-body">
             <h2 class="card-title text-xl mb-4">
                 Hình ảnh phụ
@@ -141,13 +141,13 @@
                 </form>
             </div>
             <div th:if="${additionalImages != null and additionalImages.size() >= 4}" class="alert alert-warning mb-4">
-                <span>⚠️</span>
+                <span></span>
                 <span>Đã đạt tối đa 4 hình ảnh phụ. Vui lòng xóa một hình ảnh trước khi thêm mới.</span>
             </div>
 
             <!-- Danh sách hình ảnh phụ -->
             <div th:if="${additionalImages != null and !additionalImages.isEmpty()}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div th:each="image : ${additionalImages}" class="card bg-base-200 shadow-md">
+                <div th:each="image : ${additionalImages}" class="card bg-base-200 ">
                     <figure class="aspect-square">
                         <img th:src="${image.url}" 
                              alt="Hình ảnh phụ"

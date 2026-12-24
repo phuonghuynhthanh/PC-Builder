@@ -20,8 +20,7 @@
 
             <!-- Page Title -->
             <div class="mb-8 px-2">
-                <p class="page-kicker">Thanh toán bảo mật</p>
-                <h1 class="page-heading mt-2">
+                <h1 class="page-heading">
                     Thanh toán
                 </h1>
                 <p class="text-base-content/70">Vui lòng điền thông tin để hoàn tất đơn hàng</p>
@@ -35,7 +34,7 @@
             </ol>
 
             <!-- Error Messages -->
-            <div th:if="${errorMessage}" class="alert alert-error mb-6 shadow-lg">
+            <div th:if="${errorMessage}" class="alert alert-error mb-6 ">
                 <th:block th:replace="~{fragments/svg-icons :: icon-error}"></th:block>
                 <span th:text="${errorMessage}"></span>
             </div>
@@ -59,11 +58,6 @@
                     <div class="checkout-card card bg-base-100">
                         <div class="card-body p-6 lg:p-8">
                             <div class="flex items-center gap-3 mb-6">
-                                <div class="avatar placeholder">
-                                    <div class="bg-primary text-primary-content rounded-full w-10">
-                                        <th:block th:replace="~{fragments/svg-icons :: icon-location}"></th:block>
-                                    </div>
-                                </div>
                                 <h2 class="card-title text-2xl">Thông tin giao hàng</h2>
                             </div>
                             
@@ -120,11 +114,6 @@
                     <div class="checkout-card card bg-base-100">
                         <div class="card-body p-6 lg:p-8">
                             <div class="flex items-center gap-3 mb-6">
-                                <div class="avatar placeholder">
-                                    <div class="bg-secondary text-secondary-content rounded-full w-10">
-                                        <th:block th:replace="~{fragments/svg-icons :: icon-credit-card}"></th:block>
-                                    </div>
-                                </div>
                                 <h2 class="card-title text-2xl">Phương thức thanh toán</h2>
                             </div>
                             
@@ -138,7 +127,7 @@
                                                    class="radio radio-primary" 
                                                    checked />
                                             <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-1">
+                                                <div class="flex flex-wrap items-center gap-2 mb-1">
                                                     <span class="font-semibold text-lg">Thanh toán khi nhận hàng (COD)</span>
                                                     <span class="badge badge-primary badge-sm">Khuyến nghị</span>
                                                 </div>
@@ -156,7 +145,7 @@
                                                    value="ONLINE" 
                                                    class="radio radio-primary" />
                                             <div class="flex-1">
-                                                <div class="flex items-center gap-2 mb-1">
+                                                <div class="flex flex-wrap items-center gap-2 mb-1">
                                                     <span class="font-semibold text-lg">Thanh toán online</span>
                                                 </div>
                                                 <p class="text-sm text-base-content/70">Thanh toán qua Sepay - Quét mã QR để thanh toán</p>
@@ -178,18 +167,13 @@
                     <div class="checkout-summary card bg-base-100 sticky top-24">
                         <div class="card-body p-6">
                             <div class="flex items-center gap-3 mb-6">
-                                <div class="avatar placeholder">
-                                    <div class="bg-accent text-accent-content rounded-full w-10">
-                                        <th:block th:replace="~{fragments/svg-icons :: icon-cart}"></th:block>
-                                    </div>
-                                </div>
                                 <h2 class="card-title text-2xl">Tóm tắt đơn hàng</h2>
                             </div>
 
                             <!-- Cart Items Summary -->
-                            <div class="space-y-3 mb-6 max-h-72 overflow-y-auto pr-2 custom-scrollbar">
+                            <div class="space-y-3 mb-6 max-h-72 overflow-y-auto pr-2 custom-scrollbar" tabindex="0" role="group" aria-label="Sản phẩm trong đơn">
                                 <div th:each="item : ${checkoutSummary.cartItems}" class="checkout-summary-item flex gap-3 p-3">
-                                    <div class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-base-300 shadow-md">
+                                    <div class="flex-shrink-0 w-20 h-20 rounded-lg overflow-hidden bg-base-300 ">
                                         <img th:if="${item.imageUrl != null}"
                                              th:src="${item.imageUrl}"
                                              th:alt="${item.productName}"
@@ -203,7 +187,7 @@
                                         <p class="text-sm font-semibold line-clamp-2 mb-1" th:text="${item.productName}"></p>
                                         <p class="text-xs text-base-content/70">
                                             <span class="font-medium" th:text="${item.quantity}"></span> x 
-                                            <span class="font-semibold text-primary" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')}"></span> VNĐ
+                                            <span class="font-semibold text-primary" th:text="${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                                         </p>
                                     </div>
                                 </div>
@@ -214,7 +198,7 @@
                             <!-- Voucher Section -->
                             <div class="form-control mb-6">
                                 <label class="label pb-2">
-                                    <span class="label-text font-semibold">🎁 Mã giảm giá</span>
+                                    <span class="label-text font-semibold">Mã giảm giá</span>
                                 </label>
                                 <div class="flex gap-2">
                                     <input type="text" 
@@ -235,28 +219,28 @@
                             <div class="checkout-total space-y-3 mb-6 p-4">
                                 <div class="flex justify-between items-center">
                                     <span class="text-base-content/70">Tạm tính:</span>
-                                    <span class="font-semibold text-base" th:text="${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'COMMA', 0, 'POINT')}"></span>
-                                    <span class="text-sm"> VNĐ</span>
+                                    <span class="font-semibold text-base" th:text="${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'POINT', 0, 'COMMA')}"></span>
+                                    <span class="text-sm"> ₫</span>
                                 </div>
                                 <div class="flex justify-between items-center text-success" id="discountRow" style="display: none;">
                                     <span class="text-base-content/70">Giảm giá:</span>
                                     <span class="font-semibold text-base" id="discountAmount">0</span>
-                                    <span class="text-sm"> VNĐ</span>
+                                    <span class="text-sm"> ₫</span>
                                 </div>
                                 <div class="divider my-3"></div>
                                 <div class="flex justify-between items-center pt-2">
                                     <span class="font-bold text-lg">Tổng tiền:</span>
                                     <span class="font-bold text-primary text-2xl">
                                         <span id="totalPrice" 
-                                              th:text="${#numbers.formatDecimal(checkoutSummary.totalPrice, 0, 'COMMA', 0, 'POINT')}"
-                                              th:attr="data-original=${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'COMMA', 0, 'POINT')}"></span>
-                                        <span class="text-lg"> VNĐ</span>
+                                              th:text="${#numbers.formatDecimal(checkoutSummary.totalPrice, 0, 'POINT', 0, 'COMMA')}"
+                                              th:attr="data-original=${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'POINT', 0, 'COMMA')}"></span>
+                                        <span class="text-lg"> ₫</span>
                                     </span>
                                 </div>
                             </div>
 
                             <!-- Submit Button -->
-                            <button type="submit" class="btn btn-primary btn-block btn-lg shadow-lg hover:shadow-xl transition-all">
+                            <button type="submit" class="btn btn-primary btn-block btn-lg transition-all">
                                 <th:block th:replace="~{fragments/svg-icons :: icon-check}"></th:block>
                                 Đặt hàng
                             </button>
@@ -280,17 +264,6 @@
                     alert('Vui lòng chọn phương thức thanh toán');
                     return false;
                 }
-                
-                // Log form data for debugging (can be removed in production)
-                const formData = new FormData(form);
-                console.log('Submitting form with payment method:', paymentMethod.value);
-                console.log('Form action:', form.action);
-                
-                // Form will submit normally
-                // Controller will handle:
-                // 1. Creating the order
-                // 2. Redirecting to /sepay/payment?orderId=... if payment method is ONLINE
-                // 3. Redirecting to order confirmation if payment method is COD
             });
             
             document.getElementById('applyVoucherBtn').addEventListener('click', function() {
@@ -329,7 +302,7 @@
                         discountAmount.textContent = '0';
                         const originalTotal = totalPrice.getAttribute('data-original');
                         if (originalTotal) {
-                            totalPrice.textContent = new Intl.NumberFormat('vi-VN').format(parseInt(originalTotal.replace(/,/g, '')));
+                            totalPrice.textContent = new Intl.NumberFormat('vi-VN').format(Number(originalTotal.replace(/\D/g, '')));
                         }
                     }
                 })

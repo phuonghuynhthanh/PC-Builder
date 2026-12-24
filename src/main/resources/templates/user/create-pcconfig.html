@@ -10,51 +10,29 @@
     <main>
         <div class="site-container py-8 sm:py-12">
             <!-- Breadcrumb -->
-            <div class="breadcrumbs mb-6 text-xs text-slate-500">
+            <div class="breadcrumbs mb-6 text-xs text-muted">
                 <ul>
                     <li><a th:href="@{/home}">Trang chủ</a></li>
                     <li>Lắp ráp PC</li>
                 </ul>
             </div>
 
-            <!-- Header Section -->
             <div class="mb-8">
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="avatar placeholder">
-                        <div class="bg-primary text-primary-content rounded-full w-12">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
-                            </svg>
-                        </div>
-                    </div>
-                    <div><p class="page-kicker">Compatibility engine</p><h1 class="page-heading mt-2">Tự xây dựng cấu hình PC</h1></div>
-                </div>
-                <p class="page-description mt-3 ml-16">Chọn lần lượt từng linh kiện. Hệ thống sẽ tự động loại bỏ lựa chọn không tương thích và cập nhật tổng giá ngay lập tức.</p>
+                <h1 class="page-heading">Tự dựng máy</h1>
+                <p class="page-description mt-3">Chọn từng linh kiện. Món không lắp vừa sẽ bị loại khỏi danh sách, khe tương ứng trên bo mạch sáng lên khi bạn chọn xong.</p>
             </div>
 
             <div class="pc-builder-workspace">
-            <!-- Total Price Card -->
-            <div class="pc-builder-total app-surface border-blue-200 bg-gradient-to-br from-blue-600 to-blue-700 text-white">
-                <div class="card-body py-4">
-                    <div class="flex items-center justify-between">
-                        <div class="flex items-center gap-3">
-                            <div class="avatar placeholder">
-                                <div class="bg-primary text-primary-content rounded-full w-10">
-                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                </div>
-                            </div>
-                            <div>
-                                <p class="text-xs font-semibold text-blue-100">Tổng giá hiện tại</p>
-                                <p class="mt-1 text-2xl font-extrabold tracking-tight text-white" id="totalPrice">0 ₫</p>
-                                <div class="builder-progress mt-3" aria-live="polite">
-                                    <div class="builder-progress-track"><span id="builderProgressBar"></span></div>
-                                    <p id="builderProgressText">0/5 linh kiện đã chọn</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+            <!-- Bo mạch và tổng giá -->
+            <div class="pc-builder-total app-surface p-5">
+                <svg th:replace="~{fragments/board :: board}"></svg>
+                <div class="mt-5 flex items-end justify-between gap-4">
+                    <p class="text-sm text-muted">Tổng giá</p>
+                    <p class="font-[family-name:var(--font-display)] text-3xl font-bold text-primary" id="totalPrice" aria-live="polite">0 ₫</p>
+                </div>
+                <div class="builder-progress mt-3">
+                    <div class="builder-progress-track"><span id="builderProgressBar"></span></div>
+                    <p id="builderProgressText">0/5 linh kiện đã chọn</p>
                 </div>
             </div>
 
@@ -84,12 +62,12 @@
                         <!-- Memory Type Constraint -->
                         <div class="flex items-center gap-3 p-3 rounded-lg bg-accent/5 border border-accent/20" id="memoryTypeConstraint" style="display: none;">
                             <div class="flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                                 </svg>
                                 </div>
                             <div class="flex-1">
-                                <div class="text-sm font-semibold text-accent">Memory Type</div>
+                                <div class="text-sm font-semibold text-accent">Chuẩn RAM</div>
                                 <div class="text-xs text-base-content/70" id="memoryTypeConstraintText"></div>
                             </div>
                         </div>
@@ -97,12 +75,12 @@
                         <!-- M.2 Slots Constraint -->
                         <div class="flex items-center gap-3 p-3 rounded-lg bg-info/5 border border-info/20" id="m2SlotsConstraint" style="display: none;">
                             <div class="flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
                                 </svg>
                                 </div>
                             <div class="flex-1">
-                                <div class="text-sm font-semibold text-info">M.2 Slots</div>
+                                <div class="text-sm font-semibold text-info">Khe M.2</div>
                                 <div class="text-xs text-base-content/70" id="m2SlotsConstraintText"></div>
                             </div>
                         </div>
@@ -110,12 +88,12 @@
                         <!-- SATA Ports Constraint -->
                         <div class="flex items-center gap-3 p-3 rounded-lg bg-warning/5 border border-warning/20" id="sataPortsConstraint" style="display: none;">
                             <div class="flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
                                 </svg>
                                 </div>
                             <div class="flex-1">
-                                <div class="text-sm font-semibold text-warning">SATA Ports</div>
+                                <div class="text-sm font-semibold text-warning">Cổng SATA</div>
                                 <div class="text-xs text-base-content/70" id="sataPortsConstraintText"></div>
                             </div>
                         </div>
@@ -123,12 +101,12 @@
                         <!-- Storage Interface Constraint -->
                         <div class="flex items-center gap-3 p-3 rounded-lg bg-secondary/5 border border-secondary/20" id="storageInterfaceConstraint" style="display: none;">
                             <div class="flex-shrink-0">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
                                 </svg>
                                 </div>
                             <div class="flex-1">
-                                <div class="text-sm font-semibold text-secondary">Storage Interface</div>
+                                <div class="text-sm font-semibold text-secondary">Chuẩn ổ cứng</div>
                                 <div class="text-xs text-base-content/70" id="storageInterfaceConstraintText"></div>
                             </div>
                         </div>
@@ -157,7 +135,7 @@
                         <div class="builder-components mb-6 grid grid-cols-1 gap-4 xl:grid-cols-2">
                             <!-- CPU -->
                             <div class="form-control">
-                                <label class="label pb-2">
+                                <label class="label pb-2" for="cpuSelect">
                                     <span class="label-text font-semibold flex items-center gap-2">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" />
@@ -165,7 +143,7 @@
                                         CPU
                                     </span>
                                 </label>
-                                <select name="CPU" id="cpuSelect" class="select select-bordered select-primary w-full pc-component-select" data-component="CPU">
+                                <select name="CPU" id="cpuSelect" class="select select-bordered w-full pc-component-select" data-component="CPU">
                                     <option value="">-- Chọn CPU --</option>
                                     <option th:each="prod : ${productsByCategory['CPU']}"
                                             th:value="${prod.productId}"
@@ -186,15 +164,15 @@
 
                             <!-- Mainboard -->
                             <div class="form-control">
-                                <label class="label pb-2">
+                                <label class="label pb-2" for="mainboardSelect">
                                     <span class="label-text font-semibold flex items-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM14 5a1 1 0 011-1h4a1 1 0 011 1v7a1 1 0 01-1 1h-4a1 1 0 01-1-1V5zM4 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1H5a1 1 0 01-1-1v-3zM14 16a1 1 0 011-1h4a1 1 0 011 1v3a1 1 0 01-1 1h-4a1 1 0 01-1-1v-3z" />
                                         </svg>
                                         Mainboard
                                     </span>
                                 </label>
-                                <select name="Mainboard" id="mainboardSelect" class="select select-bordered select-secondary w-full pc-component-select" data-component="Mainboard">
+                                <select name="Mainboard" id="mainboardSelect" class="select select-bordered w-full pc-component-select" data-component="Mainboard">
                                     <option value="">-- Chọn Mainboard --</option>
                                     <option th:each="prod : ${productsByCategory['Mainboard']}"
                                             th:value="${prod.productId}"
@@ -218,15 +196,15 @@
 
                             <!-- RAM -->
                             <div class="form-control">
-                                <label class="label pb-2">
+                                <label class="label pb-2" for="ramSelect">
                                     <span class="label-text font-semibold flex items-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-accent" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
                                         </svg>
                                         RAM
                                     </span>
                                 </label>
-                                <select name="RAM" id="ramSelect" class="select select-bordered select-accent w-full pc-component-select" data-component="RAM">
+                                <select name="RAM" id="ramSelect" class="select select-bordered w-full pc-component-select" data-component="RAM">
                                     <option value="">-- Chọn RAM --</option>
                                     <option th:each="prod : ${productsByCategory['RAM']}"
                                             th:value="${prod.productId}"
@@ -247,15 +225,15 @@
 
                             <!-- Storage -->
                             <div class="form-control">
-                                <label class="label pb-2">
+                                <label class="label pb-2" for="storageSelect">
                                     <span class="label-text font-semibold flex items-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-info" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01" />
                                         </svg>
                                         Ổ cứng (Storage)
                                     </span>
                                 </label>
-                                <select name="Storage" id="storageSelect" class="select select-bordered select-info w-full pc-component-select" data-component="Storage">
+                                <select name="Storage" id="storageSelect" class="select select-bordered w-full pc-component-select" data-component="Storage">
                                     <option value="">-- Chọn Ổ cứng --</option>
                                     <option th:each="prod : ${productsByCategory['Storage']}"
                                             th:value="${prod.productId}"
@@ -276,15 +254,15 @@
 
                             <!-- GPU -->
                             <div class="form-control">
-                                <label class="label pb-2">
+                                <label class="label pb-2" for="gpuSelect">
                                     <span class="label-text font-semibold flex items-center gap-2">
-                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-warning" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                         </svg>
                                         Card đồ họa (GPU)
                                     </span>
                                 </label>
-                                <select name="GPU" id="gpuSelect" class="select select-bordered select-warning w-full pc-component-select" data-component="GPU">
+                                <select name="GPU" id="gpuSelect" class="select select-bordered w-full pc-component-select" data-component="GPU">
                                     <option value="">-- Chọn GPU --</option>
                                     <option th:each="prod : ${productsByCategory['GPU']}"
                                             th:value="${prod.productId}"
@@ -296,14 +274,14 @@
                         </div>
 
                         <!-- Action Buttons -->
-                        <div class="mt-6 flex flex-col gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
-                            <button type="button" id="addToCartBtn" class="btn h-12 rounded-xl border-slate-300 bg-white px-6 text-slate-700 hover:border-blue-300 hover:bg-blue-50" onclick="addPCConfigToCart(false)" disabled>
+                        <div class="mt-6 flex flex-col gap-3 border-t border-base-300 pt-6 sm:flex-row sm:justify-end">
+                            <button type="button" id="addToCartBtn" class="btn h-12 rounded-xl border-base-300 bg-base-100 px-6 text-muted hover:border-primary hover:bg-base-300" onclick="addPCConfigToCart(false)" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                                 </svg>
                                 Thêm vào giỏ hàng
                             </button>
-                            <button type="button" id="buyNowBtn" class="btn btn-primary h-12 rounded-xl border-0 px-7 text-white shadow-lg shadow-blue-100" onclick="addPCConfigToCart(true)" disabled>
+                            <button type="button" id="buyNowBtn" class="btn btn-primary h-12 rounded-xl border-0 px-7 " onclick="addPCConfigToCart(true)" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
@@ -325,7 +303,7 @@
 
 <script>
         document.addEventListener('DOMContentLoaded', function() {
-        console.log("=== PC BUILDER SCRIPT (DATA MODE) ===");
+        
 
         // 1. Khai báo các Select Element
         const selects = {
@@ -386,6 +364,7 @@
             updateConstraints(specs);
             updateTotalPrice();
             updateBuilderProgress();
+            document.querySelectorAll('.board [data-slot]').forEach(slot => slot.classList.toggle('is-on', Boolean(selects[slot.dataset.slot]?.value)));
         }
 
         // 4. Hàm lấy dữ liệu từ option đang chọn
@@ -647,10 +626,6 @@
             return;
         }
 
-        // Debug log
-        console.log('Selected products:', selectedProducts);
-        console.log('Buy now:', buyNow);
-
         // Sử dụng hidden form có sẵn
         const targetForm = buyNow ? document.getElementById('buyNowForm') : document.getElementById('addToCartForm');
         if (!targetForm) {
@@ -673,14 +648,6 @@
             input.name = key;
             input.value = value;
             targetForm.appendChild(input);
-            console.log('Added input:', key, '=', value);
-        }
-
-        // Debug: Log form data before submit
-        const formData = new FormData(targetForm);
-        console.log('Form data before submit:');
-        for (const [key, value] of formData.entries()) {
-            console.log(key, ':', value);
         }
 
         // Submit form

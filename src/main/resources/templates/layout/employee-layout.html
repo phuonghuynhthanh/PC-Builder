@@ -2,67 +2,67 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:fragment="layout(content)"
-      data-theme="light">
+      data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#ffffff">
+    <meta name="theme-color" content="#14161a">
     <title th:text="${pageTitle != null ? pageTitle + ' · PCBuilder Employee' : 'PCBuilder Employee'}"></title>
     <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body class="min-h-screen antialiased">
 <div class="drawer lg:drawer-open">
-    <input id="workspace-drawer" type="checkbox" class="drawer-toggle">
+    <input id="workspace-drawer" type="checkbox" class="drawer-toggle" aria-label="Mở menu">
     <div class="drawer-content min-w-0 bg-[var(--app-bg)]">
         <header class="app-navbar sticky top-0 z-30">
             <div class="flex h-18 items-center gap-3 px-4 lg:px-7">
-                <label for="workspace-drawer" aria-label="Mở menu nhân viên" class="btn btn-ghost btn-square lg:hidden">
+                <label for="workspace-drawer" class="btn btn-ghost btn-square lg:hidden"><span class="sr-only">Mở menu nhân viên</span>
                     <th:block th:replace="~{fragments/svg-icons :: icon-menu}"></th:block>
                 </label>
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-semibold text-slate-900" th:text="${pageTitle != null ? pageTitle : 'Không gian nhân viên'}">Không gian nhân viên</p>
-                    <p class="hidden text-xs text-slate-500 sm:block">Xử lý đơn hàng và đối soát nhập kho</p>
+                    <p class="truncate text-sm font-semibold text-base-content" th:text="${pageTitle != null ? pageTitle : 'Không gian nhân viên'}">Không gian nhân viên</p>
+                    <p class="hidden text-xs text-muted sm:block">Xử lý đơn hàng và đối soát nhập kho</p>
                 </div>
                 <div class="dropdown dropdown-end">
-                    <button tabindex="0" type="button" class="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-1.5 pr-3 transition hover:border-blue-200 hover:bg-blue-50">
-                        <span class="grid h-9 w-9 place-items-center rounded-lg bg-cyan-50 text-cyan-600"><th:block th:replace="~{fragments/svg-icons :: icon-user}"></th:block></span>
+                    <button tabindex="0" type="button" aria-label="Tài khoản" class="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-1.5 pr-3 transition hover:border-primary hover:bg-base-300">
+                        <span class="grid h-9 w-9 place-items-center rounded-lg bg-base-200 text-info"><th:block th:replace="~{fragments/svg-icons :: icon-user}"></th:block></span>
                         <span class="hidden text-left sm:block">
-                            <span class="block max-w-40 truncate text-xs font-bold text-slate-900" sec:authentication="principal.fullName">Nhân viên</span>
-                            <span class="block text-[11px] font-medium text-cyan-700">Employee</span>
+                            <span class="block max-w-40 truncate text-xs font-bold text-base-content" sec:authentication="principal.fullName">Nhân viên</span>
+                            <span class="block text-[11px] font-medium text-info">Nhân viên</span>
                         </span>
                     </button>
-                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                        <li class="px-3 py-2 text-xs text-slate-500">Phiên làm việc nhân viên</li>
-                        <li class="mt-1 border-t border-slate-100 pt-2">
+                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-2xl border border-base-300 bg-base-100 p-2 ">
+                        <li class="px-3 py-2 text-xs text-muted">Phiên làm việc nhân viên</li>
+                        <li class="mt-1 border-t border-base-300 pt-2">
                             <form th:action="@{/logout}" method="post" class="w-full">
-                                <button type="submit" class="btn btn-ghost btn-sm w-full justify-start text-red-600 hover:bg-red-50"><th:block th:replace="~{fragments/svg-icons :: icon-logout}"></th:block>Đăng xuất</button>
+                                <button type="submit" class="btn btn-ghost btn-sm w-full justify-start text-error hover:bg-error/15"><th:block th:replace="~{fragments/svg-icons :: icon-logout}"></th:block>Đăng xuất</button>
                             </form>
                         </li>
                     </ul>
                 </div>
             </div>
         </header>
-        <main class="w-full p-4 sm:p-6 lg:p-8">
+        <div class="w-full p-4 sm:p-6 lg:p-8">
             <div class="workspace-container" th:replace="${content}"></div>
-        </main>
+        </div>
     </div>
 
-    <aside class="drawer-side z-40 border-r border-slate-200">
-        <label for="workspace-drawer" aria-label="Đóng menu nhân viên" class="drawer-overlay"></label>
-        <div class="flex min-h-full w-68 flex-col bg-white p-4">
+    <aside class="drawer-side z-40 border-r border-base-300">
+        <label for="workspace-drawer" class="drawer-overlay"><span class="sr-only">Đóng menu nhân viên</span></label>
+        <div class="flex min-h-full w-68 flex-col bg-base-100 p-4">
             <a th:href="@{/employee/importslips}" class="mb-5 flex items-center gap-3 px-2 py-2">
                 <img th:src="@{/images/brand/pcbuilder-mark.svg}" alt="" class="h-11 w-11">
-                <span><span class="block text-base font-extrabold tracking-tight text-slate-900">PCBuilder</span><span class="block text-[11px] font-semibold uppercase tracking-[0.15em] text-cyan-700">Employee workspace</span></span>
+                <span><span class="block text-base font-bold text-base-content">PCBuilder</span><span class="block text-[11px] font-semibold text-info">Nhân viên</span></span>
             </a>
             <nav class="flex-1" aria-label="Điều hướng nhân viên">
                 <p class="sidebar-section-label">Vận hành</p>
                 <a data-nav-link th:href="@{/employee/importslips}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-import}"></th:block>Phiếu nhập cần xác nhận</a>
                 <a data-nav-link th:href="@{/employee/orders}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-orders}"></th:block>Đơn hàng cần xử lý</a>
             </nav>
-            <div class="mt-5 rounded-2xl border border-cyan-100 bg-cyan-50 p-4">
-                <p class="text-xs font-bold text-cyan-900">Quy trình vận hành</p>
-                <p class="mt-1 text-xs leading-5 text-cyan-700">Kiểm tra số lượng và minh chứng trước khi xác nhận.</p>
+            <div class="mt-5 rounded-2xl border border-base-300 bg-base-200 p-4">
+                <p class="text-xs font-bold text-info">Quy trình vận hành</p>
+                <p class="mt-1 text-xs leading-5 text-info">Kiểm tra số lượng và minh chứng trước khi xác nhận.</p>
             </div>
         </div>
     </aside>

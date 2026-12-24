@@ -4,7 +4,7 @@
       th:replace="~{layout/user-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Tất cả Sản phẩm</title>
+    <title th:text="${pageTitle}">Tất cả sản phẩm</title>
 </head>
 <body>
     <main>
@@ -20,8 +20,7 @@
 
             <div class="page-intro mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <p class="page-kicker">Danh mục linh kiện</p>
-                    <h1 class="page-heading mt-2" th:text="${pageTitle}">Tất cả Sản phẩm</h1>
+                    <h1 class="page-heading" th:text="${pageTitle}">Tất cả sản phẩm</h1>
                     <p class="page-description mt-2">Tìm linh kiện phù hợp theo nhu cầu, mức giá và tình trạng kho.</p>
                 </div>
                 <span th:if="${productPage != null}" class="status-pill status-info"><span th:text="${productPage.totalElements}">0</span> sản phẩm</span>
@@ -63,7 +62,7 @@
                         <!-- Giá tối thiểu -->
                         <div class="form-control">
                             <label class="label">
-                                <span class="label-text font-semibold">Giá tối thiểu (VNĐ)</span>
+                                <span class="label-text font-semibold">Giá tối thiểu ( ₫)</span>
                             </label>
                             <input type="number" 
                                    name="minPrice" 
@@ -77,7 +76,7 @@
                         <!-- Giá tối đa -->
                         <div class="form-control">
                             <label class="label">
-                                <span class="label-text font-semibold">Giá tối đa (VNĐ)</span>
+                                <span class="label-text font-semibold">Giá tối đa ( ₫)</span>
                             </label>
                             <input type="number" 
                                    name="maxPrice" 
@@ -101,13 +100,13 @@
                 </form>
             </div>
 
-            <div class="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-500"
+            <div class="mb-7 flex flex-wrap items-center gap-2 text-sm text-muted"
                  th:if="${filterName != null and !#strings.isEmpty(filterName) || filterCategoryId != null || (filterMinPrice != null and !#strings.isEmpty(filterMinPrice)) || (filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice))}">
-                <span class="font-semibold text-slate-700">Đang lọc:</span>
+                <span class="font-semibold text-muted">Đang lọc:</span>
                 <span class="filter-chip" th:if="${filterName != null and !#strings.isEmpty(filterName)}">Từ khóa: <strong th:text="${filterName}"></strong></span>
                 <span class="filter-chip" th:if="${filterCategoryId != null}">Theo danh mục</span>
-                <span class="filter-chip" th:if="${filterMinPrice != null and !#strings.isEmpty(filterMinPrice)}">Từ <strong th:text="${#numbers.formatDecimal(filterMinPrice, 0, 'COMMA', 0, 'POINT')}"></strong> ₫</span>
-                <span class="filter-chip" th:if="${filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice)}">Đến <strong th:text="${#numbers.formatDecimal(filterMaxPrice, 0, 'COMMA', 0, 'POINT')}"></strong> ₫</span>
+                <span class="filter-chip" th:if="${filterMinPrice != null and !#strings.isEmpty(filterMinPrice)}">Từ <strong th:text="${#numbers.formatDecimal(filterMinPrice, 0, 'POINT', 0, 'COMMA')}"></strong> ₫</span>
+                <span class="filter-chip" th:if="${filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice)}">Đến <strong th:text="${#numbers.formatDecimal(filterMaxPrice, 0, 'POINT', 0, 'COMMA')}"></strong> ₫</span>
             </div>
 
             <!-- Products Grid -->
@@ -132,23 +131,23 @@
                             <span class="stock-dot stock-dot-success" th:if="${productData.product.stockQuantity > 0}" aria-label="Còn hàng"></span>
                             <span class="stock-dot stock-dot-muted" th:if="${productData.product.stockQuantity == 0}" aria-label="Hết hàng"></span>
                         </div>
-                        <h3 class="card-title mt-2 text-lg line-clamp-2"
+                        <h2 class="card-title mt-2 text-lg line-clamp-2"
                             th:text="${productData.product.productName}">
                             Tên sản phẩm
-                        </h3>
+                        </h2>
                         <p class="product-sku" th:text="${productData.product.sku}">SKU</p>
                         <div class="card-actions mt-5 items-end justify-between gap-3">
                             <div class="product-price" th:if="${productData.currentPrice != null}">
-                                <span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'COMMA', 0, 'POINT')}"></span>
+                                <span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'POINT', 0, 'COMMA')}"></span>
                                 <span class="text-sm">₫</span>
                             </div>
                             <div class="text-lg font-bold text-base-content/50" th:if="${productData.currentPrice == null}">
                                 Liên hệ
                             </div>
                             <div class="stock-label stock-label-success" th:if="${productData.product.stockQuantity > 0}">
-                                <span>Còn </span>
+                                <span>Còn&nbsp;</span>
                                 <span th:text="${productData.product.stockQuantity}"></span>
-                                <span> sp</span>
+                                <span>&nbsp;món</span>
                             </div>
                             <div class="stock-label stock-label-muted"
                                  th:if="${productData.product.stockQuantity == 0}">

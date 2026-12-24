@@ -59,10 +59,10 @@
                     </select>
                 </div>
                 
-                <!-- Số items mỗi trang -->
+                <!-- Số dòng mỗi trang -->
                 <div class="form-control">
                     <label class="label">
-                        <span class="label-text">Số items mỗi trang</span>
+                        <span class="label-text">Số dòng mỗi trang</span>
                     </label>
                     <input type="number" 
                            name="size" 
@@ -218,8 +218,8 @@
                     let bValue = bCell.textContent.trim();
                     
                     if (dataType === 'number') {
-                        aValue = parseFloat(aValue.replace(/,/g, '')) || 0;
-                        bValue = parseFloat(bValue.replace(/,/g, '')) || 0;
+                        aValue = Number(aValue.replace(/[^\d-]/g, '')) || 0;
+                        bValue = Number(bValue.replace(/[^\d-]/g, '')) || 0;
                         return direction === 'asc' ? aValue - bValue : bValue - aValue;
                     } else {
                         aValue = aValue.toLowerCase();
