@@ -253,6 +253,9 @@
         <script th:inline="javascript">
             /*<![CDATA[*/
             const validateVoucherUrl = /*[[@{/user/checkout/validate-voucher}]]*/ '/user/checkout/validate-voucher';
+            // Mua ngay: máy chủ cần biết đang mua món nào, vì giỏ hàng có thể chứa món khác.
+            const buyNowProductIds = /*[[${(isBuyNow == true or isBuyNowConfig == true or isBuyNowPCConfig == true) ? checkoutSummary.cartItems.![productId] : null}]]*/ null;
+            const buyNowQuantity = /*[[${quantity != null ? quantity : 1}]]*/ 1;
             
             // Handle form submission to ensure payment method is selected and all data is preserved
             const form = document.getElementById('checkoutForm');
@@ -287,7 +290,10 @@
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
                     },
-                    body: 'voucherCode=' + encodeURIComponent(voucherCode)
+                    body: new URLSearchParams({
+                        voucherCode,
+                        ...(buyNowProductIds && { productIds: buyNowProductIds.join(','), quantity: buyNowQuantity })
+                    })
                 })
                 .then(response => response.json())
                 .then(data => {

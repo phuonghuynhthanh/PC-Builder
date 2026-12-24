@@ -368,14 +368,34 @@ public class CheckoutController {
         return "user/checkout";
     }
 
+    /** Tạm tính của các món mua ngay, theo giá hiện tại trong cơ sở dữ liệu. */
+    private BigDecimal calculateSubtotal(List<Long> productIds, int quantity) {
+        if (quantity < 1) {
+            throw new IllegalArgumentException("Số lượng không hợp lệ");
+        }
+        BigDecimal subtotal = BigDecimal.ZERO;
+        for (Long productId : productIds) {
+            BigDecimal price = productRepository.findById(productId)
+                    .flatMap(productService::getCurrentPrice)
+                    .map(ProductPrice::getPrice)
+                    .orElseThrow(() -> new IllegalArgumentException("Sản phẩm không còn bán"));
+            subtotal = subtotal.add(price.multiply(BigDecimal.valueOf(quantity)));
+        }
+        return subtotal;
+    }
+
     @PostMapping("/validate-voucher")
     @ResponseBody
     public Map<String, Object> validateVoucher(@RequestParam("voucherCode") String voucherCode,
-                                                 @AuthenticationPrincipal User user) {
+                                               @RequestParam(value = "productIds", required = false) List<Long> productIds,
+                                               @RequestParam(value = "quantity", defaultValue = "1") int quantity,
+                                               @AuthenticationPrincipal User user) {
         Map<String, Object> response = new HashMap<>();
         
         try {
-            BigDecimal subtotal = cartService.getCartTotal(user);
+            BigDecimal subtotal = productIds == null || productIds.isEmpty()
+                    ? cartService.getCartTotal(user)
+                    : calculateSubtotal(productIds, quantity);
             Voucher voucher = voucherService.validateVoucher(voucherCode, subtotal);
             BigDecimal discount = voucherService.calculateDiscount(voucher, subtotal);
             BigDecimal totalPrice = subtotal.subtract(discount);
