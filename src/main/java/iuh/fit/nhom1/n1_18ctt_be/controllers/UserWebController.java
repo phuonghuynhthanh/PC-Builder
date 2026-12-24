@@ -12,6 +12,7 @@ import iuh.fit.nhom1.n1_18ctt_be.repository.ProductPriceRepository;
 import iuh.fit.nhom1.n1_18ctt_be.repository.ProductRepository;
 import iuh.fit.nhom1.n1_18ctt_be.repository.UserRepository;
 import iuh.fit.nhom1.n1_18ctt_be.services.ProductService;
+import iuh.fit.nhom1.n1_18ctt_be.services.CartService;
 import iuh.fit.nhom1.n1_18ctt_be.services.SessionCartService;
 import iuh.fit.nhom1.n1_18ctt_be.utils.ImageUrlUtils;
 import jakarta.servlet.http.HttpSession;
@@ -45,6 +46,7 @@ public class UserWebController {
     private final ProductImageRepository productImageRepository;
     private final CategoryRepository categoryRepository;
     private final SessionCartService sessionCartService;
+    private final CartService cartService;
 
     @GetMapping({"/", "/home"})
     public String home(@RequestParam(value = "logout", required = false) String logout,
@@ -274,7 +276,7 @@ public class UserWebController {
     }
 
     /**
-     * Xem tất cả cấu hình PC Hot
+     * Xem tất cả cấu hình đề xuất
      */
     @GetMapping("/configs")
     public String viewAllConfigs(
@@ -330,7 +332,7 @@ public class UserWebController {
         model.addAttribute("hotConfigPage", hotConfigPage);
         model.addAttribute("hotConfigs", hotConfigPage.getContent());
         model.addAttribute("cpuProducts", cpuProducts);
-        model.addAttribute("pageTitle", "Tất cả Cấu hình PC Hot");
+        model.addAttribute("pageTitle", "Tất cả cấu hình đề xuất");
         
         // Pass filter values back to view for form persistence
         model.addAttribute("filterName", searchName != null ? searchName : "");
@@ -665,17 +667,10 @@ public class UserWebController {
                                           @RequestParam(value = "Storage", required = false) String storage,
                                           @RequestParam(value = "GPU", required = false) String gpu,
                                           @RequestParam(value = "buyNow", required = false) String buyNow,
+                                          @AuthenticationPrincipal User user,
                                           HttpSession session,
                                           RedirectAttributes redirectAttributes) {
         Map<String, Long> config = new HashMap<>();
-        
-        // Debug: Log received data
-        System.out.println("Received CPU: " + cpu);
-        System.out.println("Received Mainboard: " + mainboard);
-        System.out.println("Received RAM: " + ram);
-        System.out.println("Received Storage: " + storage);
-        System.out.println("Received GPU: " + gpu);
-        System.out.println("Received buyNow: " + buyNow);
         
         // Lấy cấu hình từ form
         Map<String, String> products = new HashMap<>();
@@ -693,13 +688,10 @@ public class UserWebController {
                 }
             } catch (NumberFormatException e) {
                 // Bỏ qua các giá trị không hợp lệ
-                System.out.println("Invalid productId: " + entry.getValue());
             }
         }
-        
-        System.out.println("Parsed config: " + config);
-        
-        if (config.isEmpty()) {
+
+if (config.isEmpty()) {
             redirectAttributes.addFlashAttribute("errorMessage", "Chưa có cấu hình nào được chọn. Vui lòng chọn linh kiện trước.");
             return "redirect:/pc-builder";
         }
@@ -717,15 +709,12 @@ public class UserWebController {
                 return "redirect:/user/checkout/buy-now-pc-config?productIds=" + productIds.toString();
             } else {
                 // Thêm vào giỏ hàng: Thêm từng sản phẩm vào giỏ hàng
-                System.out.println("Adding products to cart: " + config.values());
+                // Đã đăng nhập thì giỏ nằm trong CSDL, chưa đăng nhập thì nằm trong session
                 for (Long productId : config.values()) {
-                    try {
-                        System.out.println("Adding productId: " + productId);
+                    if (user != null) {
+                        cartService.addToCart(user, productId, 1);
+                    } else {
                         sessionCartService.addToCart(session, productId, 1);
-                        System.out.println("Successfully added productId: " + productId);
-                    } catch (Exception e) {
-                        System.err.println("Error adding productId " + productId + ": " + e.getMessage());
-                        e.printStackTrace();
                     }
                 }
                 redirectAttributes.addFlashAttribute("successMessage", "Đã thêm cấu hình PC vào giỏ hàng!");

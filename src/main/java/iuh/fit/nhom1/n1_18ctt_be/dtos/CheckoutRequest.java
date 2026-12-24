@@ -29,7 +29,8 @@ public class CheckoutRequest {
     
     @NotBlank(message = "Vui lòng chọn phương thức thanh toán")
     @NotNull(message = "Vui lòng chọn phương thức thanh toán")
-    private String paymentMethod; // "COD" hoặc "ONLINE"
+    @Builder.Default
+    private String paymentMethod = "COD"; // "COD" hoặc "ONLINE"
     
     private String voucherCode; // Optional
 }

@@ -124,7 +124,7 @@ public class HotPCConfigController {
         newConfig.setTotalPrice(BigDecimal.ZERO);
 
         model.addAttribute("hotConfig", newConfig);
-        model.addAttribute("pageTitle", "Thêm mới Cấu hình PC Hot");
+        model.addAttribute("pageTitle", "Thêm mới cấu hình đề xuất");
         model.addAttribute("isEditMode", false);
         model.addAttribute("configStatuses", ConfigStatus.values());
         return "admin/hotpcconfigs/form";
@@ -138,7 +138,7 @@ public class HotPCConfigController {
         Optional<HotPCConfig> configOpt = hotPCConfigRepository.findById(id);
         if (configOpt.isPresent()) {
             model.addAttribute("hotConfig", configOpt.get());
-            model.addAttribute("pageTitle", "Chỉnh sửa Cấu hình PC Hot");
+            model.addAttribute("pageTitle", "Chỉnh sửa cấu hình đề xuất");
             model.addAttribute("isEditMode", true);
             model.addAttribute("configStatuses", ConfigStatus.values());
             return "admin/hotpcconfigs/form";
@@ -161,7 +161,7 @@ public class HotPCConfigController {
         if (existingConfig.isPresent() && (hotConfig.getConfigId() == null || !existingConfig.get().getConfigId().equals(hotConfig.getConfigId()))) {
             model.addAttribute("errorMessage", "Tên cấu hình '" + hotConfig.getConfigName() + "' đã tồn tại.");
             model.addAttribute("hotConfig", hotConfig);
-            model.addAttribute("pageTitle", (hotConfig.getConfigId() == null) ? "Thêm mới Cấu hình PC Hot" : "Chỉnh sửa Cấu hình PC Hot");
+            model.addAttribute("pageTitle", (hotConfig.getConfigId() == null) ? "Thêm mới cấu hình đề xuất" : "Chỉnh sửa cấu hình đề xuất");
             model.addAttribute("isEditMode", hotConfig.getConfigId() != null);
             model.addAttribute("configStatuses", ConfigStatus.values());
             return "admin/hotpcconfigs/form";
@@ -175,7 +175,7 @@ public class HotPCConfigController {
                 if (contentType == null || !contentType.startsWith("image/")) {
                     model.addAttribute("errorMessage", "File phải là hình ảnh (JPG, PNG, etc.).");
                     model.addAttribute("hotConfig", hotConfig);
-                    model.addAttribute("pageTitle", (hotConfig.getConfigId() == null) ? "Thêm mới Cấu hình PC Hot" : "Chỉnh sửa Cấu hình PC Hot");
+                    model.addAttribute("pageTitle", (hotConfig.getConfigId() == null) ? "Thêm mới cấu hình đề xuất" : "Chỉnh sửa cấu hình đề xuất");
                     model.addAttribute("isEditMode", hotConfig.getConfigId() != null);
                     model.addAttribute("configStatuses", ConfigStatus.values());
                     return "admin/hotpcconfigs/form";

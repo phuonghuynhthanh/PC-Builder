@@ -69,7 +69,8 @@ public class ReportController {
         LocalDate globalEndDate = globalDateRange != null ? globalDateRange[1] : null;
         
         // Revenue by Time - Use globalPeriod dates if available
-        String timePeriod = revenueByTimePeriod != null ? revenueByTimePeriod : period;
+        String shortRange = globalPeriod != null && globalPeriod <= 90 ? "day" : period;
+        String timePeriod = revenueByTimePeriod != null ? revenueByTimePeriod : shortRange;
         LocalDate timeStartDate = revenueByTimeStartDate != null ? revenueByTimeStartDate : globalStartDate;
         LocalDate timeEndDate = revenueByTimeEndDate != null ? revenueByTimeEndDate : globalEndDate;
         model.addAttribute("revenueByTimePeriod", timePeriod);
@@ -452,7 +453,7 @@ public class ReportController {
             @RequestParam(value = "trendingMetricsStartDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate trendingMetricsStartDate,
             @RequestParam(value = "trendingMetricsEndDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate trendingMetricsEndDate,
             Model model) {
-        model.addAttribute("pageTitle", "Dashboard Báo cáo");
+        model.addAttribute("pageTitle", "Tổng quan");
         model.addAttribute("period", period);
         model.addAttribute("globalPeriod", globalPeriod);
         

@@ -28,6 +28,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -399,8 +400,10 @@ public class EmployeeOrderController {
     @GetMapping("/create-guest")
     public String showCreateGuestOrderForm(Model model) {
         // Lấy danh sách sản phẩm active
-        List<Product> activeProducts = productService.findActiveProducts();
-        model.addAttribute("products", activeProducts);
+        // Chỉ đưa các trường form cần: entity Product có quan hệ vòng nên không chuyển sang JSON được
+        model.addAttribute("products", productService.findActiveProducts().stream()
+                .map(p -> Map.of("productId", p.getProductId(), "productName", p.getProductName(), "stockQuantity", p.getStockQuantity()))
+                .toList());
         model.addAttribute("guestOrderRequest", new GuestOrderRequest());
         return "employee/orders/create-guest";
     }
