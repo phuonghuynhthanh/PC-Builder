@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Chi tiết Đơn hàng</title>
+    <title th:text="${workspaceTitle}">Chi tiết đơn hàng</title>
 </head>
 
 <body>
@@ -14,7 +14,7 @@
     <div class="employee-order-header mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="page-heading" th:text="${pageTitle}">Chi tiết Đơn hàng</h1>
+                <h1 class="page-heading" th:text="${workspaceTitle}">Chi tiết đơn hàng</h1>
                 <p class="page-description mt-2">Thông tin giao nhận, sản phẩm và các bước xử lý đơn hàng.</p>
             </div>
         </div>
@@ -154,7 +154,7 @@
                         <div class="text-lg" th:text="${order.user.fullName ?: '-'}">Nguyễn Văn A</div>
                     </div>
                 </div>
-                <div th:if="${order.user == null}" class="text-base-content/70">Không có thông tin khách hàng</div>
+                <div th:if="${order.user == null}" class="text-muted">Không có thông tin khách hàng</div>
             </div>
         </div>
 
@@ -206,18 +206,18 @@
                             <th>Tên sản phẩm</th>
                             <th>SKU</th>
                             <th>Số lượng</th>
-                            <th>Đơn giá</th>
-                            <th>Thành tiền</th>
+                            <th class="table-money">Đơn giá</th>
+                            <th class="table-money">Thành tiền</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="detail, iterStat : ${order.orderDetails}">
                             <td th:text="${iterStat.count}">1</td>
                             <td th:text="${detail.product != null ? detail.product.productName : '-'}">Sản phẩm A</td>
-                            <td class="font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
+                            <td class="table-code font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
                             <td th:text="${detail.quantity}">2</td>
-                            <td th:text="${#numbers.formatDecimal(detail.unitPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">500,000 ₫</td>
-                            <td class="font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.unitPrice.doubleValue(), 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                            <td class="table-money" th:text="${#numbers.formatDecimal(detail.unitPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">500,000 ₫</td>
+                            <td class="table-money font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.unitPrice.doubleValue(), 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                                 1,000,000 ₫
                             </td>
                         </tr>
@@ -228,7 +228,7 @@
                         <tfoot>
                         <tr>
                             <th colspan="5" class="text-right">Tổng tiền:</th>
-                            <th class="text-primary text-lg" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                            <th class="table-money text-primary text-lg" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                                 1,000,000 ₫
                             </th>
                         </tr>
@@ -307,7 +307,7 @@
                         </label>
                         </div>
                         <div th:if="${!requiresProof}">
-                            <p class="text-base-content/70 mb-4">
+                            <p class="text-muted mb-4">
                                 <span th:text="${actionDisplayName}">Chuyển đổi trạng thái</span>
                             </p>
                     </div>

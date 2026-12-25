@@ -4,14 +4,14 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Phiếu nhập</title>
+    <title>Quản lý phiếu nhập</title>
 </head>
 
 <body>
-<main class="container mx-auto p-4">
+<main class="container mx-auto">
 
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-3xl font-bold">Quản lý Phiếu nhập</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <h1 class="text-3xl font-bold">Quản lý phiếu nhập</h1>
         <a th:href="@{/admin/importslips/new}" class="btn btn-primary">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
@@ -30,13 +30,13 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+    <div class="workspace-filter px-4 py-5 sm:px-6 mb-6">
         <form method="get" th:action="@{/admin/importslips}">
             <!-- Hidden field để reset về page 1 khi submit filter -->
             <input type="hidden" name="page" value="1" />
             
             <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Tìm kiếm nhà cung cấp (Priority) -->
                 <div class="form-control">
                     <label class="label">
@@ -54,7 +54,7 @@
                     <label class="label">
                         <span class="label-text">Trạng thái</span>
                     </label>
-                    <select name="status" class="select select-bordered w-full">
+                    <select aria-label="Trạng thái" name="status" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="slipStatus : ${slipStatuses}" 
                                 th:value="${slipStatus.name()}" 
@@ -69,7 +69,7 @@
                     <label class="label">
                         <span class="label-text">Người tạo</span>
                     </label>
-                    <select name="adminId" class="select select-bordered w-full">
+                    <select aria-label="Người tạo" name="adminId" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="admin : ${admins}" 
                                 th:value="${admin.userId}" 
@@ -96,7 +96,7 @@
             </div>
             
             <!-- Filter Row 2: Date and amount filters (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Từ ngày -->
                 <div class="form-control">
                     <label class="label">
@@ -149,7 +149,7 @@
                 
                 <!-- Action Buttons -->
                 <div class="form-control">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
                         <a th:href="@{/admin/importslips(page=1, size=${importSlipPage != null ? importSlipPage.size : 10})}" 
                            th:if="${supplierSearch != null || status != null || adminId != null || startDate != null || endDate != null || minAmount != null || maxAmount != null}"
@@ -160,7 +160,7 @@
         </form>
     </div>
 
-    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+    <div class="overflow-x-auto bg-base-100 rounded-lg border border-base-300">
         <table class="table table-zebra w-full" id="sortableTable">
             <thead>
             <tr>
@@ -168,7 +168,7 @@
                 <th class="sortable" data-column="1" data-type="date">Ngày nhập <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="2" data-type="text">Nhà cung cấp <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="3" data-type="text">Người tạo <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
+                <th class="table-money sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
                 <th>Hành động</th>
             </tr>
@@ -176,7 +176,7 @@
             <tbody>
             <tr th:each="importSlip : ${importSlipPage.content}">
                 <td th:text="${importSlip.importSlipId}">1</td>
-                <td th:text="${importSlip.importDate != null ? #temporals.format(importSlip.importDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                <td class="table-code" th:text="${importSlip.importDate != null ? #temporals.format(importSlip.importDate, 'dd/MM/yyyy HH:mm') : '-'}">
                     01/01/2024 10:00
                 </td>
                 <td>
@@ -188,11 +188,11 @@
                 <td>
                     <div th:if="${importSlip.admin != null}">
                         <div th:text="${importSlip.admin.email}">admin@example.com</div>
-                        <div class="text-xs text-base-content/70" th:text="${importSlip.admin.fullName ?: ''}"></div>
+                        <div class="text-xs text-muted" th:text="${importSlip.admin.fullName ?: ''}"></div>
                     </div>
                     <span th:if="${importSlip.admin == null}">-</span>
                 </td>
-                <td class="font-semibold" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                <td class="table-money font-semibold" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                     1,000,000 ₫
                 </td>
                 <td>
@@ -205,7 +205,7 @@
                           th:text="${importSlip.status.displayName}">
                     </span>
                 </td>
-                <td class="flex gap-2">
+                <td class="table-actions">
                     <a th:href="@{/admin/importslips/{id}(id=${importSlip.importSlipId})}"
                        class="btn btn-sm btn-primary">Xem chi tiết</a>
                 </td>
@@ -251,7 +251,7 @@
     </div>
     
     <!-- Pagination Info -->
-    <div class="flex justify-center mt-4 text-sm text-base-content/70">
+    <div class="flex justify-center mt-4 text-sm text-muted">
         <span>Hiển thị <span th:text="${importSlipPage.number * importSlipPage.size + 1}">1</span> - 
               <span th:text="${importSlipPage.number * importSlipPage.size + importSlipPage.numberOfElements}">10</span> 
               trong tổng số <span th:text="${importSlipPage.totalElements}">0</span> phiếu nhập</span>

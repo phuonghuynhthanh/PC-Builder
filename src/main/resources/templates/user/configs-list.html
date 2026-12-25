@@ -21,15 +21,15 @@
             <div class="mb-7 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
                 <div>
                     <h1 class="page-heading" th:text="${pageTitle}">Tất cả cấu hình đề xuất</h1>
-                    <p class="page-description mt-2">Các bộ máy cân bằng hiệu năng, khả năng nâng cấp và ngân sách.</p>
+                    <p class="page-description mt-2">Lọc theo linh kiện và mức giá để chọn bộ máy phù hợp.</p>
                 </div>
                 <a th:href="@{/pc-builder}" class="btn btn-primary">Tự dựng máy</a>
             </div>
 
             <!-- Filter Section -->
-            <div class="filter-panel mb-7">
+            <div class="filter-panel catalog-filter-panel mb-7">
                 <div>
-                    <form th:action="@{/configs}" method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <form th:action="@{/configs}" method="get" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto] gap-4 items-end">
                         <!-- Hidden field to reset to page 1 when filtering -->
                         <input type="hidden" name="page" value="1" />
                         
@@ -50,7 +50,7 @@
                             <label class="label">
                                 <span class="label-text font-semibold">Loại CPU</span>
                             </label>
-                            <select name="cpuId" class="select select-bordered w-full">
+                            <select aria-label="Loại CPU" name="cpuId" class="select select-bordered w-full">
                                 <option value="">-- Tất cả CPU --</option>
                                 <option th:each="cpu : ${cpuProducts}"
                                         th:value="${cpu.productId}"
@@ -90,7 +90,7 @@
 
                         <!-- Action Buttons -->
                         <div class="form-control">
-                            <div class="flex gap-2">
+                            <div class="flex flex-wrap gap-2">
                                 <button type="submit" class="btn btn-primary flex-1">Tìm kiếm</button>
                                 <a th:href="@{/configs}" 
                                    th:if="${filterName != null and !#strings.isEmpty(filterName) || filterCpuId != null || (filterMinPrice != null and !#strings.isEmpty(filterMinPrice)) || (filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice))}"
@@ -106,20 +106,20 @@
                  class="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
                 <a th:each="config : ${hotConfigs}" 
                    th:href="@{/config/{id}(id=${config.configId})}"
-                   class="card bg-base-100 group cursor-pointer overflow-hidden transition duration-300 hover:-translate-y-1 ">
-                    <figure class="product-card-image m-3 mb-0">
+                   class="card group cursor-pointer overflow-hidden transition duration-300 ">
+                    <figure class="product-card-image">
                         <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
                              th:src="${config.url}" 
                              th:alt="${config.configName}"
-                             class="h-full w-full object-cover" />
+                             class="h-full w-full object-contain" />
                         <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" 
                              class="category-placeholder">
                             <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh cấu hình đang cập nhật" />
                         </div>
                     </figure>
-                    <div class="card-body p-5">
+                    <div class="card-body py-4 px-0">
                         <h2 class="card-title" th:text="${config.configName}">Cấu hình PC</h2>
-                        <p th:text="${config.description}" class="text-sm text-base-content/70 line-clamp-2"></p>
+                        <p th:text="${config.description}" class="text-sm text-muted line-clamp-2"></p>
                         <div class="card-actions justify-between mt-4">
                             <div class="text-xl font-bold text-primary">
                                 <span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span>
@@ -132,7 +132,7 @@
 
             <!-- Empty State -->
             <div th:if="${hotConfigs == null or #lists.isEmpty(hotConfigs)}" class="text-center py-12">
-                <p class="text-lg text-base-content/70">Hiện chưa có cấu hình đề xuất nào.</p>
+                <p class="text-lg text-muted">Hiện chưa có cấu hình đề xuất nào.</p>
             </div>
 
             <!-- Pagination Controls -->
@@ -149,7 +149,7 @@
                  class="flex flex-col items-center mt-8 gap-4">
                 
                 <!-- Pagination Info -->
-                <div class="text-sm text-base-content/70">
+                <div class="text-sm text-muted">
                     Hiển thị <span th:text="${hotConfigPage.number * hotConfigPage.size + 1}"></span> - 
                     <span th:text="${hotConfigPage.number * hotConfigPage.size + hotConfigPage.numberOfElements}"></span> 
                     trong tổng số <span th:text="${hotConfigPage.totalElements}"></span> cấu hình

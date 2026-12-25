@@ -1,36 +1,90 @@
 <div xmlns:th="http://www.thymeleaf.org">
-<!-- Bo mạch chủ: mỗi nhóm data-slot sáng lên khi có lớp is-on -->
-<svg th:fragment="board" class="board" viewBox="0 0 520 470" role="img" aria-label="Bo mạch chủ với khe CPU, RAM, ổ cứng và card đồ họa">
+<svg th:fragment="board" class="board" viewBox="0 0 520 450" role="img" aria-label="Bo mạch chủ với CPU, RAM, ổ cứng và card đồ họa">
+    <defs>
+        <pattern id="pins" width="6" height="8" patternUnits="userSpaceOnUse">
+            <path class="pcb-contact" d="M0 0h4v8H0z"/>
+        </pattern>
+        <pattern id="fins" width="8" height="8" patternUnits="userSpaceOnUse">
+            <path class="pcb-steel" d="M0 0h5v8H0z"/>
+        </pattern>
+        <g id="mount">
+            <circle r="10" class="pcb-contact"/>
+            <circle r="5" class="pcb-chip"/>
+        </g>
+        <g id="capacitor">
+            <circle r="10" class="pcb-chip"/>
+            <circle r="8" class="pcb-silver"/>
+            <path class="pcb-steel" d="M-8 0a8 8 0 0 1 16 0Z"/>
+        </g>
+        <g id="fan">
+            <circle r="42" class="pcb-chip"/>
+            <path id="blade" class="pcb-fan-blade" d="M0 -9Q-4 -32 22 -32Q10 -24 9 -6Z"/>
+            <use href="#blade" transform="rotate(45)"/>
+            <use href="#blade" transform="rotate(90)"/>
+            <use href="#blade" transform="rotate(135)"/>
+            <use href="#blade" transform="rotate(180)"/>
+            <use href="#blade" transform="rotate(225)"/>
+            <use href="#blade" transform="rotate(270)"/>
+            <use href="#blade" transform="rotate(315)"/>
+            <circle r="11" class="pcb-silver"/>
+            <circle r="6" class="pcb-steel"/>
+        </g>
+        <g id="dimm">
+            <rect width="23" height="186" rx="3" class="pcb-memory"/>
+            <path class="pcb-die" d="M5 10h13v35H5zM5 52h13v35H5zM5 99h13v35H5zM5 141h13v35H5z"/>
+            <path class="pcb-silver" d="M-1 -3h25v8H-1zM-1 181h25v8H-1z"/>
+        </g>
+    </defs>
+
     <g class="slot" data-slot="Mainboard">
-        <rect class="pcb" x="10" y="10" width="500" height="450" rx="16"/>
-        <path class="part" d="M10 60h34v120H10zM10 200h34v40H10z"/>
-        <circle class="hole" cx="66" cy="34" r="6"/><circle class="hole" cx="486" cy="34" r="6"/>
-        <circle class="hole" cx="66" cy="436" r="6"/><circle class="hole" cx="486" cy="436" r="6"/>
-        <text x="372" y="440">Mainboard</text>
+        <path class="pcb" d="M22 8H486L510 32V426L494 442H22L10 430V20Z"/>
+        <path class="trace" d="M27 40V26H462M43 43H93L123 73V150L145 172M70 65L110 105V167L150 207
+            M72 94L98 120V190L145 237H275L328 290H475M87 144V197L132 242V299
+            M76 182V206L121 251V299M65 182V214L110 259V299M65 230L99 264V299
+            M90 414H347L412 349H482M99 424H353L418 359H475M358 433L422 369H494
+            M317 32V193L345 221M329 32V185L350 206M459 66V220L493 254V331
+            M469 66V214L502 247V343M462 272L486 296V325L474 337H402L337 402"/>
+        <path class="trace" d="M268 109H320L351 78M268 119H325L351 93M268 129H330L351 108
+            M268 139H330L351 160M268 149H325L351 175M268 159H320L351 190
+            M187 194V224L168 243M198 194V230L185 243M209 194V243M220 194V243M231 194V243"/>
+        <use href="#mount" x="33" y="30"/><use href="#mount" x="481" y="36"/>
+        <use href="#mount" x="33" y="419"/><use href="#mount" x="485" y="419"/>
+        <path class="pcb-steel" d="M3 55H65V95H3zM3 105H65V180H3zM3 191H52V238H3z"/>
+        <path class="pcb-silver" d="M3 55H57V87H3zM3 105H57V172H3zM3 191H44V230H3z"/>
+        <path class="pcb-chip" d="M3 63H37V78H3zM3 115H40V134H3zM3 143H40V162H3zM3 202H27V219H3z"/>
+        <path class="pcb-chip" d="M145 38H299V64H145zM393 290H468V359H393zM460 80H496V202H460z"/>
+        <path fill="url(#fins)" d="M150 41H294V61H150zM398 295H463V354H398z"/>
+        <path fill="url(#pins)" d="M466 86H490V196H466zM112 423H310V433H112z"/>
+        <use href="#capacitor" x="119" y="50"/><use href="#capacitor" x="119" y="76"/>
+        <use href="#capacitor" x="119" y="102"/><use href="#capacitor" x="119" y="128"/>
+        <use href="#capacitor" x="119" y="154"/><use href="#capacitor" x="119" y="180"/>
+        <use href="#capacitor" x="39" y="269"/><use href="#capacitor" x="65" y="269"/>
+        <path class="socket" d="M381 371h115v35H381z"/>
+        <text x="438" y="397">Bo mạch</text>
     </g>
+
     <g class="slot" data-slot="CPU">
-        <path class="trace" d="M150 88H112V60M150 108H96V60M150 128H80V60"/>
-        <rect class="part" x="150" y="62" width="146" height="146" rx="8"/>
-        <rect class="core" x="178" y="90" width="90" height="90" rx="5"/>
-        <text x="223" y="141" text-anchor="middle">CPU</text>
+        <rect x="146" y="76" width="150" height="143" rx="6" class="socket"/>
+        <path class="frame" d="M158 88H284V206H158ZM303 93V212H319"/>
+        <path class="processor" d="M174 98H268V122H262V171H268V196H174V171H180V122H174Z"/>
+        <text x="221" y="156">CPU</text>
     </g>
     <g class="slot" data-slot="RAM">
-        <path class="trace" d="M296 96h50M296 116h50M296 136h50M296 156h50"/>
-        <rect class="part" x="346" y="46" width="16" height="188" rx="4"/><rect class="core" x="372" y="46" width="16" height="188" rx="4"/>
-        <rect class="part" x="398" y="46" width="16" height="188" rx="4"/><rect class="core" x="424" y="46" width="16" height="188" rx="4"/>
-        <text x="393" y="258" text-anchor="middle">RAM</text>
+        <use href="#dimm" x="344" y="45"/><use href="#dimm" x="372" y="45"/>
+        <use href="#dimm" x="400" y="45"/><use href="#dimm" x="428" y="45"/>
+        <text class="print" x="397" y="266">RAM</text>
     </g>
     <g class="slot" data-slot="Storage">
-        <path class="trace" d="M192 208v44M208 208v44M224 208v44"/>
-        <rect class="part" x="150" y="252" width="150" height="34" rx="5"/>
-        <rect class="core" x="158" y="259" width="92" height="20" rx="3"/>
-        <text x="204" y="274" text-anchor="middle">Ổ cứng</text>
+        <rect class="socket" x="145" y="239" width="168" height="45" rx="4"/>
+        <path class="pcb-die" d="M151 246h23v31h-23zM180 246h23v31h-23z"/>
+        <text class="drive" x="254" y="270">Ổ cứng</text>
     </g>
     <g class="slot" data-slot="GPU">
-        <path class="trace" d="M110 332V250h28v-60h12M126 332v-66h24"/>
-        <rect class="part" x="70" y="332" width="290" height="22" rx="5"/>
-        <rect class="core" x="70" y="362" width="290" height="50" rx="8"/>
-        <text x="215" y="393" text-anchor="middle">Card đồ họa</text>
+        <path class="pcb-steel" d="M8 288H47V411H31V300H8z"/>
+        <path class="socket" d="M42 296H348L373 321V388L355 404H42Z"/>
+        <path class="contacts" fill="url(#pins)" d="M99 404H173V414H99zM181 404H320V414H181z"/>
+        <use href="#fan" x="104" y="350"/><use href="#fan" x="307" y="350"/>
+        <text class="gpu" x="205" y="358">GPU</text>
     </g>
 </svg>
 </div>

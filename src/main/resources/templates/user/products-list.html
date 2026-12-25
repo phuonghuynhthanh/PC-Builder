@@ -4,7 +4,7 @@
       th:replace="~{layout/user-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Tất cả sản phẩm</title>
+    <title>Tất cả sản phẩm</title>
 </head>
 <body>
     <main>
@@ -20,10 +20,10 @@
 
             <div class="page-intro mb-7 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                    <h1 class="page-heading" th:text="${pageTitle}">Tất cả sản phẩm</h1>
+                    <h1 class="page-heading">Tất cả sản phẩm</h1>
                     <p class="page-description mt-2">Tìm linh kiện phù hợp theo nhu cầu, mức giá và tình trạng kho.</p>
                 </div>
-                <span th:if="${productPage != null}" class="status-pill status-info"><span th:text="${productPage.totalElements}">0</span> sản phẩm</span>
+                <span th:if="${productPage != null}" class="status-pill status-info w-fit"><span th:text="${productPage.totalElements}">0</span> sản phẩm</span>
             </div>
 
             <!-- Filter Form -->
@@ -31,7 +31,7 @@
                 <form method="get" th:action="@{/products}">
                     <!-- Hidden field để reset về page 1 khi filter -->
                     <input type="hidden" name="page" value="1" />
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 items-end">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr_auto] gap-4 items-end">
                         <!-- Tìm kiếm theo tên -->
                         <div class="form-control">
                             <label class="label">
@@ -49,7 +49,7 @@
                             <label class="label">
                                 <span class="label-text font-semibold">Danh mục</span>
                             </label>
-                            <select name="categoryId" class="select select-bordered w-full">
+                            <select aria-label="Danh mục" name="categoryId" class="select select-bordered w-full">
                                 <option value="">Tất cả</option>
                                 <option th:each="category : ${allCategories}" 
                                         th:value="${category.categoryId}" 
@@ -89,7 +89,7 @@
                         
                         <!-- Action Buttons -->
                         <div class="form-control">
-                            <div class="flex gap-2">
+                            <div class="flex flex-wrap gap-2">
                                 <button type="submit" class="btn btn-primary flex-1">Tìm kiếm</button>
                                 <a th:href="@{/products}" 
                                    th:if="${filterName != null and !#strings.isEmpty(filterName) || filterCategoryId != null || (filterMinPrice != null and !#strings.isEmpty(filterMinPrice)) || (filterMaxPrice != null and !#strings.isEmpty(filterMaxPrice))}"
@@ -114,18 +114,18 @@
                  class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 <a th:each="productData : ${products}" 
                    th:href="@{/product/{id}(id=${productData.product.productId})}"
-                   class="catalog-product-card card bg-base-100 group cursor-pointer overflow-hidden">
-                    <figure class="product-card-image m-3 mb-0">
+                   class="catalog-product-card card group cursor-pointer overflow-hidden">
+                    <figure class="product-card-image">
                         <img th:if="${productData.imageUrl != null}"
                              th:src="${productData.imageUrl}" 
                              th:alt="${productData.product.productName}"
-                             class="h-full w-full object-cover" />
+                             class="h-full w-full object-contain" />
                         <div th:unless="${productData.imageUrl != null}" 
                              class="category-placeholder">
                             <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh linh kiện đang cập nhật" />
                         </div>
                     </figure>
-                    <div class="card-body p-5">
+                    <div class="card-body py-4 px-0">
                         <div class="flex items-center justify-between gap-3">
                             <span class="product-overline" th:text="${productData.product.category != null ? productData.product.category.categoryName : 'Linh kiện PC'}">Linh kiện PC</span>
                             <span class="stock-dot stock-dot-success" th:if="${productData.product.stockQuantity > 0}" aria-label="Còn hàng"></span>
@@ -141,7 +141,7 @@
                                 <span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'POINT', 0, 'COMMA')}"></span>
                                 <span class="text-sm">₫</span>
                             </div>
-                            <div class="text-lg font-bold text-base-content/50" th:if="${productData.currentPrice == null}">
+                            <div class="text-lg font-bold text-muted" th:if="${productData.currentPrice == null}">
                                 Liên hệ
                             </div>
                             <div class="stock-label stock-label-success" th:if="${productData.product.stockQuantity > 0}">
@@ -160,7 +160,7 @@
 
             <!-- Empty State -->
             <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center py-12">
-                <p class="text-lg text-base-content/70">Hiện chưa có sản phẩm nào.</p>
+                <p class="text-lg text-muted">Hiện chưa có sản phẩm nào.</p>
             </div>
 
             <!-- Pagination -->
@@ -197,7 +197,7 @@
             </div>
 
             <!-- Pagination Info -->
-            <div th:if="${productPage != null}" class="flex justify-center mt-4 text-sm text-base-content/70">
+            <div th:if="${productPage != null}" class="flex justify-center mt-4 text-sm text-muted">
                 <span>Hiển thị <span th:text="${productPage.number * productPage.size + 1}">1</span> - 
                       <span th:text="${productPage.number * productPage.size + productPage.numberOfElements}">10</span> 
                       trong tổng số <span th:text="${productPage.totalElements}">0</span> sản phẩm

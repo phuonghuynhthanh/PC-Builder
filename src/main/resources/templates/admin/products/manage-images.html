@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Quản lý hình ảnh sản phẩm</title>
+    <title th:text="${workspaceTitle}">Quản lý hình ảnh sản phẩm</title>
 </head>
 
 <body>
@@ -30,17 +30,17 @@
             <h2 class="card-title text-2xl mb-4" th:text="${product.productName}">Tên sản phẩm</h2>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
-                    <span class="text-sm text-base-content/70">SKU:</span>
+                    <span class="text-sm text-muted">SKU:</span>
                     <span class="font-mono text-sm ml-2" th:text="${product.sku}">SKU_CODE</span>
                 </div>
                 <div>
-                    <span class="text-sm text-base-content/70">Danh mục:</span>
+                    <span class="text-sm text-muted">Danh mục:</span>
                     <span class="ml-2" th:text="${product.category?.categoryName}">Danh mục</span>
                 </div>
                 <div>
-                    <span class="text-sm text-base-content/70">Số hình ảnh phụ:</span>
+                    <span class="text-sm text-muted">Số hình ảnh phụ:</span>
                     <span class="ml-2 font-bold" th:text="${additionalImages != null ? additionalImages.size() : 0}">0</span>
-                    <span class="text-sm text-base-content/50">/ 4</span>
+                    <span class="text-sm text-muted">/ 4</span>
                 </div>
             </div>
         </div>
@@ -63,7 +63,7 @@
                              alt="Hình ảnh chính"
                              class="max-w-full max-h-[300px] object-contain rounded-lg">
                         <div th:if="${product.mainImageUrl == null or product.mainImageUrl.isEmpty()}"
-                             class="text-center text-base-content/50">
+                             class="text-center text-muted">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                             </svg>
@@ -88,7 +88,7 @@
                                    class="file-input file-input-bordered w-full"
                                    required>
                             <label class="label">
-                                <span class="label-text-alt text-base-content/50">Chọn file hình ảnh (JPG, PNG, etc.)</span>
+                                <span class="label-text-alt text-muted">Chọn file hình ảnh (JPG, PNG, etc.)</span>
                             </label>
                         </div>
                         <button type="submit" class="btn btn-primary w-full">
@@ -122,13 +122,13 @@
                             <label class="label">
                                 <span class="label-text font-semibold">Thêm hình ảnh phụ mới</span>
                             </label>
-                            <input type="file"
+                            <input aria-label="Thêm hình ảnh phụ mới" type="file"
                                    name="imageFile"
                                    accept="image/*"
                                    class="file-input file-input-bordered w-full"
                                    required>
                             <label class="label">
-                                <span class="label-text-alt text-base-content/50">Tối đa 4 hình ảnh phụ</span>
+                                <span class="label-text-alt text-muted">Tối đa 4 hình ảnh phụ</span>
                             </label>
                         </div>
                         <button type="submit" class="btn btn-primary mt-10">
@@ -147,7 +147,7 @@
 
             <!-- Danh sách hình ảnh phụ -->
             <div th:if="${additionalImages != null and !additionalImages.isEmpty()}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div th:each="image : ${additionalImages}" class="card bg-base-200 ">
+                <div th:each="image : ${additionalImages}" class="border-b border-base-300">
                     <figure class="aspect-square">
                         <img th:src="${image.url}" 
                              alt="Hình ảnh phụ"
@@ -169,7 +169,7 @@
                     </div>
                 </div>
             </div>
-            <div th:if="${additionalImages == null or additionalImages.isEmpty()}" class="text-center py-8 text-base-content/50">
+            <div th:if="${additionalImages == null or additionalImages.isEmpty()}" class="text-center py-8 text-muted">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 mx-auto mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>

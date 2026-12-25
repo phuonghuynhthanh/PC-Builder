@@ -4,11 +4,11 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Đơn hàng</title>
+    <title>Quản lý đơn hàng</title>
 </head>
 
 <body>
-<main class="container mx-auto p-4">
+<main class="container mx-auto">
     <h1 class="sr-only">Quản lý đơn hàng</h1>
 
     <div th:if="${successMessage}" role="alert" class="alert alert-success mb-4">
@@ -21,11 +21,11 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+    <div class="workspace-filter px-4 py-5 sm:px-6 mb-6">
         <form method="get" th:action="@{/employee/orders}">
             <input type="hidden" name="page" value="1" />
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">Tìm kiếm tên</span>
@@ -41,7 +41,7 @@
                     <label class="label">
                         <span class="label-text">Trạng thái</span>
                     </label>
-                    <select name="status" class="select select-bordered w-full">
+                    <select aria-label="Trạng thái" name="status" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="status : ${orderStatuses}" 
                                 th:value="${status.name()}" 
@@ -55,7 +55,7 @@
                     <label class="label">
                         <span class="label-text">Phương thức thanh toán</span>
                     </label>
-                    <select name="orderType" class="select select-bordered w-full">
+                    <select aria-label="Phương thức thanh toán" name="orderType" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="type : ${orderTypes}" 
                                 th:value="${type.name()}" 
@@ -80,7 +80,7 @@
                 </div>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <div class="form-control">
                     <label class="label">
                         <span class="label-text">Từ ngày</span>
@@ -128,7 +128,7 @@
                 </div>
                 
                 <div class="form-control">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
                         <a th:href="@{/employee/orders(page=1, size=${ordersPage != null ? ordersPage.size : 10})}" 
                            th:if="${nameSearch != null || selectedStatus != null || selectedOrderType != null || startDate != null || endDate != null || minPrice != null || maxPrice != null}"
@@ -139,7 +139,7 @@
         </form>
     </div>
 
-    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+    <div class="overflow-x-auto bg-base-100 rounded-lg border border-base-300">
         <table class="table table-zebra w-full">
             <thead>
             <tr>
@@ -147,7 +147,7 @@
                 <th class="sortable" data-column="1" data-type="date">Ngày đặt <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="2" data-type="text">Khách hàng <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="3" data-type="text">Người nhận <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
+                <th class="table-money sortable" data-column="4" data-type="number">Tổng tiền <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="6" data-type="text">Phương thức thanh toán <span class="sort-indicator">⇅</span></th>
                 <th>Hành động</th>
@@ -156,18 +156,18 @@
             <tbody>
             <tr th:each="order : ${ordersPage.content}">
                 <td th:text="${order.orderId}">1</td>
-                <td th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '-'}">
+                <td class="table-code" th:text="${order.orderDate != null ? #temporals.format(order.orderDate, 'dd/MM/yyyy HH:mm') : '-'}">
                     01/01/2024 10:00
                 </td>
                 <td>
                     <div th:if="${order.user != null}">
                         <div th:text="${order.user.email}">user@example.com</div>
-                        <div class="text-xs text-base-content/70" th:text="${order.user.fullName ?: ''}"></div>
+                        <div class="text-xs text-muted" th:text="${order.user.fullName ?: ''}"></div>
                     </div>
                     <span th:if="${order.user == null}">-</span>
                 </td>
                 <td th:text="${order.recipientName ?: '-'}">Nguyễn Văn A</td>
-                <td class="font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                <td class="table-money font-semibold" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                     1,000,000 ₫
                 </td>
                 <td>
@@ -187,7 +187,7 @@
                     </span>
                 </td>
                 <td th:text="${order.orderType.displayName}">COD</td>
-                <td class="flex gap-2">
+                <td class="table-actions">
                     <a th:href="@{/employee/orders/{id}(id=${order.orderId})}"
                        class="btn btn-sm btn-primary">Xem chi tiết</a>
                 </td>
@@ -305,7 +305,7 @@
         </div>
     </div>
     
-    <div th:if="${ordersPage.totalElements > 0}" class="text-center mt-4 text-sm text-base-content/70">
+    <div th:if="${ordersPage.totalElements > 0}" class="text-center mt-4 text-sm text-muted">
         Hiển thị <span th:text="${ordersPage.number * ordersPage.size + 1}">1</span> - 
         <span th:text="${ordersPage.number * ordersPage.size + ordersPage.numberOfElements}">10</span> 
         trong tổng số <span th:text="${ordersPage.totalElements}">100</span> đơn hàng 

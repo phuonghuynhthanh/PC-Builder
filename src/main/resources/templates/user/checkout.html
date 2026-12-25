@@ -23,7 +23,7 @@
                 <h1 class="page-heading">
                     Thanh toán
                 </h1>
-                <p class="text-base-content/70">Vui lòng điền thông tin để hoàn tất đơn hàng</p>
+                <p class="text-muted">Vui lòng điền thông tin để hoàn tất đơn hàng</p>
             </div>
 
             <ol class="checkout-steps mb-8" aria-label="Tiến trình thanh toán">
@@ -55,8 +55,8 @@
                 <!-- Left Column: Checkout Form -->
                 <div class="lg:col-span-2 space-y-6">
                     <!-- Shipping Information -->
-                    <div class="checkout-card card bg-base-100">
-                        <div class="card-body p-6 lg:p-8">
+                    <div class="checkout-card card">
+                        <div class="card-body px-0 pt-0 pb-6">
                             <div class="flex items-center gap-3 mb-6">
                                 <h2 class="card-title text-2xl">Thông tin giao hàng</h2>
                             </div>
@@ -111,8 +111,8 @@
                     </div>
 
                     <!-- Payment Method -->
-                    <div class="checkout-card card bg-base-100">
-                        <div class="card-body p-6 lg:p-8">
+                    <div class="checkout-card card">
+                        <div class="card-body px-0 pt-0 pb-6">
                             <div class="flex items-center gap-3 mb-6">
                                 <h2 class="card-title text-2xl">Phương thức thanh toán</h2>
                             </div>
@@ -131,7 +131,7 @@
                                                     <span class="font-semibold text-lg">Thanh toán khi nhận hàng (COD)</span>
                                                     <span class="badge badge-primary badge-sm">Khuyến nghị</span>
                                                 </div>
-                                                <p class="text-sm text-base-content/70">Thanh toán bằng tiền mặt khi nhận được hàng</p>
+                                                <p class="text-sm text-muted">Thanh toán bằng tiền mặt khi nhận được hàng</p>
                                             </div>
                                         </div>
                                     </label>
@@ -148,7 +148,7 @@
                                                 <div class="flex flex-wrap items-center gap-2 mb-1">
                                                     <span class="font-semibold text-lg">Thanh toán online</span>
                                                 </div>
-                                                <p class="text-sm text-base-content/70">Thanh toán qua Sepay - Quét mã QR để thanh toán</p>
+                                                <p class="text-sm text-muted">Thanh toán qua Sepay - Quét mã QR để thanh toán</p>
                                             </div>
                                         </div>
                                     </label>
@@ -164,7 +164,7 @@
 
                 <!-- Right Column: Order Summary -->
                 <div class="lg:col-span-1">
-                    <div class="checkout-summary card bg-base-100 sticky top-24">
+                    <div class="checkout-summary card sticky top-24">
                         <div class="card-body p-6">
                             <div class="flex items-center gap-3 mb-6">
                                 <h2 class="card-title text-2xl">Tóm tắt đơn hàng</h2>
@@ -185,7 +185,7 @@
                                     </div>
                                     <div class="flex-grow min-w-0">
                                         <p class="text-sm font-semibold line-clamp-2 mb-1" th:text="${item.productName}"></p>
-                                        <p class="text-xs text-base-content/70">
+                                        <p class="text-xs text-muted">
                                             <span class="font-medium" th:text="${item.quantity}"></span> x 
                                             <span class="font-semibold text-primary" th:text="${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'COMMA')}"></span> ₫
                                         </p>
@@ -218,12 +218,12 @@
                             <!-- Price Summary -->
                             <div class="checkout-total space-y-3 mb-6 p-4">
                                 <div class="flex justify-between items-center">
-                                    <span class="text-base-content/70">Tạm tính:</span>
+                                    <span class="text-muted">Tạm tính:</span>
                                     <span class="font-semibold text-base" th:text="${#numbers.formatDecimal(checkoutSummary.subtotal, 0, 'POINT', 0, 'COMMA')}"></span>
                                     <span class="text-sm"> ₫</span>
                                 </div>
                                 <div class="flex justify-between items-center text-success" id="discountRow" style="display: none;">
-                                    <span class="text-base-content/70">Giảm giá:</span>
+                                    <span class="text-muted">Giảm giá:</span>
                                     <span class="font-semibold text-base" id="discountAmount">0</span>
                                     <span class="text-sm"> ₫</span>
                                 </div>

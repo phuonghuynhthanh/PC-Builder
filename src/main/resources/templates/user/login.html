@@ -6,14 +6,14 @@
     <title>Đăng nhập</title>
 </head>
 <body>
-    <main class="container mx-auto px-4 py-8 md:py-12 min-h-[calc(100vh-200px)] flex items-center">
+    <main class="account-page px-4 py-8 md:py-12 min-h-[calc(100vh-200px)] flex items-center">
         <div class="max-w-md mx-auto w-full">
             <div class="card bg-base-100 ">
                 <div class="card-body p-6 md:p-8">
                     <!-- Header Section -->
-                    <div class="text-center mb-6">
-                        <h2 class="text-3xl font-bold mb-2">Đăng nhập</h2>
-                        <p class="text-base-content/70 text-sm">Chào mừng bạn trở lại!</p>
+                    <div class="mb-6">
+                        <h1 class="text-3xl font-bold mb-2">Đăng nhập</h1>
+                        <p class="text-muted text-sm">Dùng email đã đăng ký.</p>
                     </div>
 
                     <!-- Alert Messages -->
@@ -90,12 +90,9 @@
                         </div>
                     </form>
 
-                    <!-- Divider -->
-                    <div class="divider my-6">hoặc</div>
-
                     <!-- Register Link -->
-                    <div class="text-center">
-                        <p class="text-sm text-base-content/70">
+                    <div class="mt-4 text-center">
+                        <p class="text-sm text-muted">
                             Chưa có tài khoản? 
                             <a th:href="@{/register}" class="link link-primary font-semibold">Đăng ký ngay</a>
                         </p>

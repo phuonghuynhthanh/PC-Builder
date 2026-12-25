@@ -15,7 +15,7 @@
         <div class="flex items-center gap-3 mb-2">
             <div>
                 <h1 class="text-3xl font-bold">Tạo đơn hàng cho khách tại cửa hàng</h1>
-                <p class="text-sm text-base-content/70 mt-1">Nhập thông tin khách hàng và sản phẩm</p>
+                <p class="text-sm text-muted mt-1">Nhập thông tin khách hàng và sản phẩm</p>
             </div>
         </div>
     </div>
@@ -81,7 +81,7 @@
                         <label class="label">
                             <span class="label-text font-semibold">Email</span>
                         </label>
-                        <input type="email" 
+                        <input aria-label="Email" type="email"
                                th:field="*{email}" 
                                class="input input-bordered w-full" 
                                placeholder="email@example.com" />
@@ -185,7 +185,7 @@
                         <label class="label">
                             <span class="label-text font-semibold">Mã giảm giá</span>
                         </label>
-                        <input type="text" 
+                        <input aria-label="Mã giảm giá" type="text"
                                th:field="*{voucherCode}" 
                                class="input input-bordered w-full" 
                                placeholder="Nhập mã giảm giá (nếu có)" />
@@ -272,9 +272,9 @@
         function addProductRow() {
             const container = document.getElementById('productsContainer');
             const row = document.createElement('div');
-            row.className = 'flex gap-4 items-end border-b pb-4';
+            row.className = 'grid grid-cols-[1fr_1fr_auto] lg:grid-cols-[minmax(0,1fr)_8rem_auto_auto] gap-3 items-end border-b pb-4';
             row.innerHTML = `
-                <div class="form-control flex-1">
+                <div class="form-control col-span-full lg:col-span-1">
                     <label class="label">
                         <span class="label-text font-semibold">Sản phẩm <span class="text-error">*</span></span>
                     </label>
@@ -282,7 +282,7 @@
                         <option value="">-- Chọn sản phẩm --</option>
                     </select>
                 </div>
-                <div class="form-control w-32">
+                <div class="form-control">
                     <label class="label">
                         <span class="label-text font-semibold">Số lượng <span class="text-error">*</span></span>
                     </label>

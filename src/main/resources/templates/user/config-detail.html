@@ -32,14 +32,14 @@
             </div>
 
             <!-- Hero Image and Config Info Section - 2 Columns -->
-            <div class="card bg-base-100 mb-8 overflow-hidden">
+            <div class="bg-bag border border-seam rounded-lg mb-8 overflow-hidden">
                 <div class="flex flex-col md:flex-row gap-6 p-6 md:p-8">
                     <!-- Left Column: Image -->
                     <figure class="w-full md:w-1/2 h-64 md:h-auto rounded-lg overflow-hidden bg-base-100 flex-shrink-0">
                         <img th:if="${config.url != null and !#strings.isEmpty(config.url)}"
                              th:src="${config.url}" 
                              th:alt="${config.configName}"
-                             class="w-full h-full object-cover" />
+                             class="w-full h-full object-contain" />
                         <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}"
                              class="category-placeholder">
                             <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh cấu hình đang cập nhật" />
@@ -47,12 +47,12 @@
                     </figure>
 
                     <!-- Right Column: Config Info and Actions -->
-                    <div class="flex-1 flex flex-col">
+                    <div class="min-w-0 flex-1 flex flex-col">
                         <!-- Config Info -->
                         <div class="mb-6">
                             <div class="flex flex-col gap-4 mb-4">
                                 <h1 class="text-3xl md:text-4xl font-bold" th:text="${config.configName}">Tên cấu hình</h1>
-                                <div class="badge badge-primary badge-lg p-4 w-fit">
+                                <div class="flex flex-wrap items-baseline gap-1 text-primary">
                                     <span class="text-xl font-bold">Tổng giá: </span>
                                     <span class="text-xl font-bold" th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span>
                                     <span class="text-xl font-bold"> ₫</span>
@@ -60,14 +60,14 @@
                             </div>
                             
                             <div class="mb-4" th:if="${config.description != null and !config.description.isEmpty()}">
-                                <p class="text-lg text-base-content/80 whitespace-pre-line leading-relaxed" th:text="${config.description}">Mô tả cấu hình</p>
+                                <p class="text-lg text-muted whitespace-pre-line leading-relaxed" th:text="${config.description}">Mô tả cấu hình</p>
                             </div>
 
                             <!-- Component Categories -->
                             <div class="mb-4" th:if="${components != null and !#lists.isEmpty(components)}">
                                 <div class="space-y-2">
                                     <div th:each="component : ${components}">
-                                        <div class="text-base text-base-content/90">
+                                        <div class="text-base text-muted">
                                             <span class="font-semibold" th:switch="${component.category.categoryName}">
                                                 <span th:case="'Bộ vi xử lý (CPU)'">CPU:</span>
                                                 <span th:case="'Bo mạch chủ (Mainboard)'">Mainboard:</span>
@@ -86,7 +86,7 @@
                         <!-- Action Section -->
                         <div class="mb-4">
                             <div sec:authorize="isAuthenticated()" class="space-y-4">
-                                <div class="flex flex-col sm:flex-row gap-4">
+                                <div class="flex flex-col lg:flex-row gap-4">
                                     <form th:action="@{/user/cart/add-config}" method="post" class="flex-1">
                                         <input type="hidden" name="configId" th:value="${config.configId}" />
                                         <button type="submit" 
@@ -130,9 +130,9 @@
 
             <!-- Component List Section -->
             <div th:if="${components != null and !#lists.isEmpty(components)}" class="mb-8">
-                <h2 class="text-3xl font-bold mb-8 text-center">Danh sách linh kiện</h2>
+                <h2 class="section-heading mb-5">Danh sách linh kiện</h2>
                 <div class="space-y-6">
-                    <div th:each="component : ${components}" class="card bg-base-100">
+                    <div th:each="component : ${components}" class="card border-t border-base-300 rounded-none">
                         <div class="card-body p-6">
                             <div class="flex flex-col md:flex-row gap-6">
                                 <!-- Component Image - Left Column -->
@@ -140,9 +140,9 @@
                                     <img th:if="${component.imageUrl != null}"
                                          th:src="${component.imageUrl}"
                                          th:alt="${component.product.productName}"
-                                         class="w-full h-full object-cover hover:scale-105 transition-transform duration-300" />
+                                         class="w-full h-full object-contain hover:scale-105 transition-transform duration-300" />
                                     <div th:unless="${component.imageUrl != null}" 
-                                         class="w-full h-full flex items-center justify-center text-base-content/50">
+                                         class="w-full h-full flex items-center justify-center text-muted">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                                         </svg>
@@ -164,13 +164,13 @@
                                                 </span>
                                             </div>
                                         </div>
-                                        <p class="text-sm text-base-content/70 mb-4 line-clamp-3" 
+                                        <p class="text-sm text-muted mb-4 line-clamp-3"
                                            th:if="${component.product.description != null and !component.product.description.isEmpty()}"
                                            th:text="${component.product.description}">Mô tả linh kiện</p>
 
                                         <!-- Specifications -->
                                         <div class="mb-4" th:if="${component.product.specsJson != null and !component.product.specsJson.isEmpty()}">
-                                            <h4 class="text-sm font-semibold mb-2 text-base-content/80">Thông số kỹ thuật:</h4>
+                                            <h4 class="text-sm font-semibold mb-2 text-muted">Thông số kỹ thuật:</h4>
                                             <div class="text-xs grid grid-cols-2 gap-x-4 gap-y-1 text-left" th:attr="data-specs-json=${component.product.specsJson}">
                                                 <!-- Specs will be populated by JavaScript -->
                                             </div>
@@ -229,12 +229,12 @@
                             for (const [key, value] of Object.entries(specs)) {
                                 // Key column
                                 const keySpan = document.createElement('div');
-                                keySpan.className = 'font-medium text-base-content/70 text-left py-1 border-b border-base-300/50';
+                                keySpan.className = 'font-medium text-muted text-left py-1 border-b border-base-300/50';
                                 keySpan.textContent = getLabel(key) + ':';
                                 
                                 // Value column
                                 const valueSpan = document.createElement('div');
-                                valueSpan.className = 'text-base-content/90 text-left py-1 border-b border-base-300/50';
+                                valueSpan.className = 'text-muted text-left py-1 border-b border-base-300/50';
                                 valueSpan.textContent = formatValue(key, value);
                                 
                                 specsContainer.appendChild(keySpan);

@@ -14,66 +14,24 @@
         </div>
     </div>
 
-    <section class="site-container grid items-center gap-10 py-12 lg:grid-cols-[1fr_1.05fr] lg:py-20">
-        <div>
-            <h1 class="text-4xl font-bold leading-[1.1] sm:text-5xl lg:text-6xl">Lắp máy đúng ngay từ khe đầu tiên.</h1>
-            <p class="mt-6 max-w-xl text-lg leading-8 text-muted">Chọn CPU, PCBuilder chỉ còn đưa ra mainboard và RAM lắp vừa. Tổng giá cập nhật theo từng linh kiện.</p>
-            <div class="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a th:href="@{/pc-builder}" class="btn btn-primary h-12 px-6">Tự dựng máy</a>
-                <a th:href="@{/configs}" class="btn btn-outline h-12 px-6">Xem cấu hình đề xuất</a>
-            </div>
-        </div>
-        <div class="board-demo"><svg th:replace="~{fragments/board :: board}"></svg></div>
-    </section>
-
-    <section class="site-container pb-6">
-        <h2 class="section-heading mb-5">Bốn điều được kiểm tra khi bạn chọn</h2>
-        <dl class="rules">
-            <div><dt>Socket CPU</dt><dd>CPU và mainboard phải cùng socket, ví dụ LGA1700 hay AM5.</dd></div>
-            <div><dt>Chuẩn RAM</dt><dd>Mainboard DDR4 không nhận RAM DDR5, nên RAM khác chuẩn được loại khỏi danh sách.</dd></div>
-            <div><dt>Khe M.2 và cổng SATA</dt><dd>Bạn thấy bo mạch còn bao nhiêu chỗ cho ổ cứng trước khi mua.</dd></div>
-            <div><dt>Giá và tồn kho</dt><dd>Tổng tiền tính theo giá đang bán của từng linh kiện.</dd></div>
-        </dl>
-    </section>
-
-    <section class="site-container py-20" th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}">
-        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section class="bag-strip">
+        <div class="site-container assembly">
             <div>
-                <h2 class="section-heading">Cấu hình nổi bật</h2>
-                <p class="mt-2 text-sm text-muted">Những bộ PC cân bằng tốt giữa hiệu năng, chi phí và khả năng nâng cấp.</p>
+                <h1>Tự dựng PC<br>theo ngân sách</h1>
+                <p>Chọn CPU để tìm bo mạch và RAM tương thích. Tổng giá cập nhật mỗi khi bạn chọn linh kiện.</p>
+                <div class="flex flex-wrap items-center gap-x-4 gap-y-4">
+                    <a th:href="@{/pc-builder}" class="btn btn-primary px-5 py-3">Dựng máy</a>
+                    <a th:href="@{/configs}" class="config-link">Cấu hình đề xuất <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
+                </div>
             </div>
-            <a th:href="@{/configs}" class="btn btn-ghost btn-sm rounded-xl text-primary">Xem tất cả <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
-        </div>
-
-        <div class="grid gap-5 md:grid-cols-3">
-            <a th:each="config, iterStat : ${hotConfigs}"
-               th:if="${iterStat.index < 3}"
-               th:href="@{/config/{id}(id=${config.configId})}"
-               class="group app-surface app-surface-interactive overflow-hidden p-3">
-                <div class="product-card-image">
-                    <img th:if="${config.url != null and !#strings.isEmpty(config.url)}" th:src="${config.url}" th:alt="${config.configName}">
-                    <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" class="category-placeholder">
-                        <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh minh họa cấu hình PC">
-                    </div>
-                </div>
-                <div class="p-3 pb-4">
-                    <h3 class="line-clamp-2 min-h-12 text-base font-bold leading-6 text-base-content" th:text="${config.configName}">Cấu hình PC</h3>
-                    <p class="mt-2 line-clamp-2 text-sm leading-6 text-muted" th:text="${config.description}"></p>
-                    <div class="mt-5 flex items-center justify-between border-t border-base-300 pt-4">
-                        <p class="text-lg font-bold text-primary" th:if="${config.totalPrice != null}"><span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫</p>
-                        <p class="font-semibold text-muted" th:if="${config.totalPrice == null}">Liên hệ</p>
-                        <span class="grid h-9 w-9 place-items-center rounded-full bg-base-200 text-muted transition group-hover:bg-primary group-hover:text-primary-content"><th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></span>
-                    </div>
-                </div>
-            </a>
+            <div class="board-demo"><svg th:replace="~{fragments/board :: board}"></svg></div>
         </div>
     </section>
 
-    <section class="site-container py-20">
-        <div class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+    <section class="site-container pt-10 pb-6">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div>
                 <h2 class="section-heading">Linh kiện mới</h2>
-                <p class="mt-2 text-sm text-muted">Giá và số lượng đang có trong kho.</p>
             </div>
             <a th:href="@{/products}" class="btn btn-ghost btn-sm rounded-xl text-primary">Xem tất cả <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
         </div>
@@ -86,15 +44,15 @@
         <div th:if="${products != null and !#lists.isEmpty(products)}" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             <a th:each="productData, iterStat : ${products}" th:if="${iterStat.index < 4}"
                th:href="@{/product/{id}(id=${productData.product.productId})}"
-               class="group app-surface app-surface-interactive overflow-hidden p-3">
+               class="group app-surface-interactive overflow-hidden">
                 <div class="product-card-image">
                     <img th:if="${productData.imageUrl != null}" th:src="${productData.imageUrl}" th:alt="${productData.product.productName}">
                     <div th:unless="${productData.imageUrl != null}" class="category-placeholder"><img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh minh họa linh kiện"></div>
                 </div>
-                <div class="p-3 pb-4">
-                    <p class="text-[11px] font-bold text-primary" th:text="${productData.product.category != null ? productData.product.category.categoryName : 'Linh kiện'}">Linh kiện</p>
-                    <h3 class="mt-2 line-clamp-2 min-h-12 text-base font-bold leading-6 text-base-content" th:text="${productData.product.productName}">Tên sản phẩm</h3>
-                    <div class="mt-4 flex items-end justify-between gap-2">
+                <div class="pt-4 pb-2">
+                    <h3 class="line-clamp-2 min-h-12 text-base font-bold leading-6 text-base-content" th:text="${productData.product.productName}">Tên sản phẩm</h3>
+                    <p class="mt-1 text-sm text-muted" th:text="${productData.product.category != null ? productData.product.category.categoryName : 'Linh kiện'}">Linh kiện</p>
+                    <div class="mt-4 flex flex-wrap items-end justify-between gap-2">
                         <p class="text-lg font-bold text-primary" th:if="${productData.currentPrice != null}"><span th:text="${#numbers.formatDecimal(productData.currentPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫</p>
                         <p class="text-sm font-semibold text-muted" th:if="${productData.currentPrice == null}">Liên hệ</p>
                         <span th:if="${productData.product.stockQuantity > 0}" class="status-pill status-success">Còn hàng</span>
@@ -103,6 +61,48 @@
                 </div>
             </a>
         </div>
+    </section>
+
+    <section class="site-container pt-10 pb-6" th:if="${hotConfigs != null and !#lists.isEmpty(hotConfigs)}">
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="section-heading">Cấu hình nổi bật</h2>
+            </div>
+            <a th:href="@{/configs}" class="btn btn-ghost btn-sm rounded-xl text-primary">Xem tất cả <th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></a>
+        </div>
+
+        <div class="grid gap-5 md:grid-cols-3">
+            <a th:each="config, iterStat : ${hotConfigs}"
+               th:if="${iterStat.index < 3}"
+               th:href="@{/config/{id}(id=${config.configId})}"
+               class="group app-surface-interactive overflow-hidden">
+                <div class="product-card-image">
+                    <img th:if="${config.url != null and !#strings.isEmpty(config.url)}" th:src="${config.url}" th:alt="${config.configName}">
+                    <div th:unless="${config.url != null and !#strings.isEmpty(config.url)}" class="category-placeholder">
+                        <img th:src="@{/images/brand/component-placeholder.svg}" alt="Ảnh minh họa cấu hình PC">
+                    </div>
+                </div>
+                <div class="pt-4 pb-2">
+                    <h3 class="line-clamp-2 min-h-12 text-base font-bold leading-6 text-base-content" th:text="${config.configName}">Cấu hình PC</h3>
+                    <p class="mt-2 line-clamp-2 text-sm leading-6 text-muted" th:text="${config.description}"></p>
+                    <div class="mt-5 flex items-center justify-between border-t border-base-300 pt-4">
+                        <p class="text-lg font-bold text-primary" th:if="${config.totalPrice != null}"><span th:text="${#numbers.formatDecimal(config.totalPrice, 0, 'POINT', 0, 'COMMA')}"></span> ₫</p>
+                        <p class="font-semibold text-muted" th:if="${config.totalPrice == null}">Liên hệ</p>
+                        <span class="grid h-9 w-9 place-items-center rounded-full bg-base-200 text-muted transition group-hover:bg-primary group-hover:text-primary-content"><th:block th:replace="~{fragments/svg-icons :: icon-arrow-right}"></th:block></span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="site-container py-12">
+        <h2 class="section-heading mb-5">Kiểm tra tương thích</h2>
+        <dl class="rules">
+            <div><dt>Socket CPU</dt><dd>CPU và bo mạch phải cùng socket, ví dụ LGA1700 hay AM5.</dd></div>
+            <div><dt>Chuẩn RAM</dt><dd>Bo mạch DDR4 chỉ nhận RAM DDR4. RAM khác chuẩn sẽ được ẩn.</dd></div>
+            <div><dt>Khe M.2 và cổng SATA</dt><dd>Bạn thấy bo mạch còn bao nhiêu chỗ cho ổ cứng trước khi mua.</dd></div>
+            <div><dt>Tổng giá</dt><dd>Tổng tiền tính theo giá đang bán của từng linh kiện.</dd></div>
+        </dl>
     </section>
 
     <script>document.querySelectorAll('.board-demo .slot').forEach(slot => slot.classList.add('is-on'))</script>

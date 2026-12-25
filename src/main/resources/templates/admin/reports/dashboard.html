@@ -9,18 +9,13 @@
 <body>
     <main th:fragment="main">
         <div>
-            <div class="mb-7">
+            <div class="report-heading">
                 <h1 class="page-heading">Tổng quan kinh doanh</h1>
-                <p class="page-description mt-3">Theo dõi hiệu quả bán hàng, lợi nhuận và những công việc vận hành cần ưu tiên trong một màn hình.</p>
-            </div>
-
-            <!-- Global Period Selector -->
-            <div class="app-surface mb-6 p-5">
-                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <label class="label">
-                            <span class="label-text font-semibold text-muted">Khoảng thời gian báo cáo</span>
+                <div class="report-period">
+                        <label for="globalPeriod" class="label">
+                            <span class="label-text font-semibold text-muted">Thời gian</span>
                         </label>
-                        <select id="globalPeriod" class="select select-bordered h-11 min-h-11 w-full rounded-xl border-base-300 bg-base-200 sm:max-w-xs" onchange="applyGlobalPeriod()">
+                        <select id="globalPeriod" class="select select-bordered h-11 min-h-11 w-full sm:w-48" onchange="applyGlobalPeriod()">
                             <option value="">Tất cả thời gian</option>
                             <option value="1" th:selected="${globalPeriod == 1}">1 ngày</option>
                             <option value="3" th:selected="${globalPeriod == 3}">3 ngày</option>
@@ -31,79 +26,80 @@
                             <option value="180" th:selected="${globalPeriod == 180}">6 tháng</option>
                             <option value="365" th:selected="${globalPeriod == 365}">1 năm</option>
                         </select>
-                    </div>
+                </div>
             </div>
 
             <!-- KPI Cards -->
-            <div class="dashboard-metrics mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div class="dashboard-metrics mb-8 grid sm:grid-cols-2 xl:grid-cols-3">
                 <div class="stat">
-                    <div class="stat-figure text-primary">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Tổng Doanh thu</div>
-                    <div class="stat-value text-primary" th:text="${#numbers.formatDecimal(kpis.totalRevenue, 0, 'POINT', 0, 'COMMA')}">0</div>
+                    <div class="stat-title">Tổng doanh thu</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalRevenue, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-figure text-error">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Tổng Chi phí</div>
-                    <div class="stat-value text-error" th:text="${#numbers.formatDecimal(kpis.totalCost, 0, 'POINT', 0, 'COMMA')}">0</div>
+                    <div class="stat-title">Tổng chi phí</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalCost, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-figure text-success">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Lợi nhuận Ròng</div>
-                    <div class="stat-value text-success" th:text="${#numbers.formatDecimal(kpis.totalProfit, 0, 'POINT', 0, 'COMMA')}">0</div>
+                    <div class="stat-title">Lợi nhuận ròng</div>
+                    <div class="stat-value" th:classappend="${kpis.totalProfit gt 0 ? 'text-success' : (kpis.totalProfit lt 0 ? 'text-error' : '')}"
+                         th:text="${#numbers.formatDecimal(kpis.totalProfit, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Doanh thu - Chi phí</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-figure text-secondary">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Tổng Đơn hàng</div>
-                    <div class="stat-value text-secondary" th:text="${#numbers.formatDecimal(kpis.totalOrders, 0, 'POINT', 0, 'COMMA')}">0</div>
+                    <div class="stat-title">Tổng đơn hàng</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalOrders, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-figure text-accent">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Tổng Cấu hình PC</div>
+                    <div class="stat-title">Tổng cấu hình PC</div>
                     <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalPCConfigs, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
                 <div class="stat">
-                    <div class="stat-figure text-warning">
+                    <div class="stat-figure text-muted">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
                         </svg>
                     </div>
-                    <div class="stat-title">Tổng Sản phẩm</div>
+                    <div class="stat-title">Tổng sản phẩm</div>
                     <div class="stat-value" th:text="${#numbers.formatDecimal(kpis.totalProducts, 0, 'POINT', 0, 'COMMA')}">0</div>
                     <div class="stat-desc">Tất cả thời gian</div>
                 </div>
             </div>
 
             <!-- Pending Items -->
-            <div class="app-surface mb-6">
-                <div class="card-body">
+            <div class="mb-8">
+                <div class="space-y-4">
                     <div><h2 class="section-heading">Các mục cần xử lý</h2></div>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <a th:href="@{/admin/orders}" class="stat rounded-xl border border-warning/40 bg-warning/15 p-4 transition hover:border-warning/40 hover:bg-warning/15">
+                        <a th:href="@{/admin/orders}" class="stat rounded-lg bg-base-200 p-4 transition hover:bg-base-300">
                             <div class="stat-figure text-warning">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"></path>
@@ -112,7 +108,7 @@
                             <div class="stat-title">Đơn hàng cần xử lý</div>
                             <div class="stat-value text-warning" th:text="${#numbers.formatDecimal(pendingOrdersCount, 0, 'POINT', 0, 'COMMA')}">0</div>
                         </a>
-                        <a th:href="@{/admin/importslips}" class="stat rounded-xl border border-base-300 bg-base-200 p-4 transition hover:border-base-300 hover:bg-base-200">
+                        <a th:href="@{/admin/importslips}" class="stat rounded-lg bg-base-200 p-4 transition hover:bg-base-300">
                             <div class="stat-figure text-info">
                                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block h-8 w-8 stroke-current">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
@@ -126,8 +122,8 @@
             </div>
 
             <!-- Trending Metrics -->
-            <div class="app-surface mb-6">
-                <div class="card-body">
+            <div class="mb-8">
+                <div class="space-y-4">
                     <div class="flex justify-between items-center mb-4">
                         <div><h2 class="section-heading">Doanh thu, đơn hàng và người dùng mới</h2></div>
                     </div>
@@ -137,7 +133,7 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
-        <script>Chart.defaults.color = '#c9ced8'; Chart.defaults.borderColor = '#343943'; Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
+        <script>Chart.defaults.color = reportColor('app-muted'); Chart.defaults.borderColor = reportColor('app-border'); Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
 
 
 
@@ -158,24 +154,24 @@
                         {
                             label: 'Doanh thu ( ₫)',
                             data: trendingMetricsRevenue,
-                            borderColor: 'rgb(34, 197, 94)',
-                            backgroundColor: 'rgba(34, 197, 94, 0.1)',
+                            borderColor: reportColor('chart-sales'),
+                            backgroundColor: reportColor('chart-sales-fill'),
                             tension: 0.4,
                             yAxisID: 'y'
                         },
                         {
                             label: 'Số đơn hàng',
                             data: trendingMetricsOrders,
-                            borderColor: 'rgb(255, 178, 36)',
-                            backgroundColor: 'rgba(255, 178, 36, 0.12)',
+                            borderColor: reportColor('chart-cost'),
+                            backgroundColor: reportColor('chart-cost-fill'),
                             tension: 0.4,
                             yAxisID: 'y1'
                         },
                         {
                             label: 'Người dùng mới',
                             data: trendingMetricsUsers,
-                            borderColor: 'rgb(251, 191, 36)',
-                            backgroundColor: 'rgba(251, 191, 36, 0.1)',
+                            borderColor: reportColor('chart-orders'),
+                            backgroundColor: reportColor('chart-orders-fill'),
                             tension: 0.4,
                             yAxisID: 'y1'
                         }

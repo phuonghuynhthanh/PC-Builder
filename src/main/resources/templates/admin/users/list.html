@@ -4,16 +4,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Người dùng</title>
+    <title>Quản lý người dùng</title>
 </head>
 
 <body>
-<main class="container mx-auto p-4">
+<main class="container mx-auto">
 
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-3xl font-bold">Quản lý Người dùng</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <h1 class="text-3xl font-bold">Quản lý người dùng</h1>
         <a th:href="@{/admin/users/new}" class="btn btn-primary">
-            Thêm mới Người dùng
+            Thêm mới người dùng
         </a>
     </div>
 
@@ -25,13 +25,13 @@
     </div>
 
     <!-- Filter Section -->
-    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+    <div class="workspace-filter px-4 py-5 sm:px-6 mb-6">
         <form method="get" th:action="@{/admin/users}">
             <!-- Hidden field để reset về page 1 khi filter -->
             <input type="hidden" name="page" value="1" />
             
             <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Search Filter (Priority) -->
                 <div class="form-control">
                     <label class="label">
@@ -49,7 +49,7 @@
                     <label class="label">
                         <span class="label-text">Vai trò</span>
                     </label>
-                    <select name="roleId" class="select select-bordered w-full">
+                    <select aria-label="Vai trò" name="roleId" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="role : ${allRoles}" 
                                 th:value="${role.roleId}" 
@@ -64,7 +64,7 @@
                     <label class="label">
                         <span class="label-text">Trạng thái</span>
                     </label>
-                    <select name="status" class="select select-bordered w-full">
+                    <select aria-label="Trạng thái" name="status" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="status : ${userStatuses}" 
                                 th:value="${status.code}" 
@@ -91,10 +91,10 @@
             </div>
             
             <!-- Filter Row 2: Action buttons -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Action Buttons -->
                 <div class="form-control">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
                         <a th:href="@{/admin/users(page=1, size=${currentSize != null ? currentSize : 10})}" 
                            th:if="${searchKeyword != null || selectedRoleId != null || selectedStatus != null}"
@@ -105,13 +105,13 @@
         </form>
     </div>
 
-    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+    <div class="overflow-x-auto bg-base-100 rounded-lg border border-base-300">
         <table class="table table-zebra w-full" id="sortableTable">
             <thead>
             <tr>
                 <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="1" data-type="text">Email <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="2" data-type="text">Họ Tên <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Họ tên <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="3" data-type="text">Số ĐT <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="4" data-type="text">Vai trò <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
@@ -133,16 +133,16 @@
                                   th:text="${u.status.displayName}">
                             </span>
                 </td>
-                <td class="flex gap-2">
+                <td class="table-actions">
                     <a th:href="@{/admin/users/edit/{id}(id=${u.userId})}"
-                       class="btn btn-sm btn-warning">Sửa</a>
+                       class="btn btn-sm btn-outline">Sửa</a>
                     <a th:if="${u.status.name() == 'ACTIVE'}"
                        th:href="@{/admin/users/delete/{id}(id=${u.userId})}"
-                       class="btn btn-sm btn-error"
+                       class="btn btn-sm btn-outline btn-error"
                        onclick="return confirm('Bạn có chắc chắn muốn vô hiệu hóa người dùng này?')">Vô hiệu</a>
                     <a th:if="${u.status.name() == 'INACTIVE'}"
                        th:href="@{/admin/users/activate/{id}(id=${u.userId})}"
-                       class="btn btn-sm btn-success"
+                       class="btn btn-sm btn-outline"
                        onclick="return confirm('Bạn có chắc chắn muốn mở khóa người dùng này?')">Mở khóa</a>
                 </td>
             </tr>

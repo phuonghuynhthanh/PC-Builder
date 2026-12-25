@@ -2,16 +2,16 @@
     position: fixed;
     bottom: 20px;
     right: 20px;
-    background: #ffb224;
-    color: #241700;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
     padding: 15px;
-    border-radius: 16px;
+    border-radius: 8px;
     display: grid;
     place-items: center;
     cursor: pointer;
     border: none;
     font-size: 22px;
-    z-index: 9999;
+    z-index: 60;
 }
 
 .chat-widget-container {
@@ -20,14 +20,14 @@
     right: 20px;
     width: min(380px, calc(100vw - 32px));
     max-height: calc(100vh - 120px);
-    border: 1px solid #343943;
+    border: 1px solid var(--app-border);
     height: 500px;
-    background: #1d2026;
+    background: var(--app-surface);
     border-radius: 12px;
     display: none; /* ẨN MẶC ĐỊNH */
     flex-direction: column;
     overflow: hidden;
-    z-index: 9999;
+    z-index: 60;
 }
 
 .chat-widget-container.active {
@@ -36,8 +36,8 @@
 
 
 .chat-widget-header {
-    background: #262a32;
-    color: #f3f4f6;
+    background: var(--color-bag);
+    color: var(--app-ink);
     padding: 8px 8px 8px 16px;
     font-weight: 600;
     display: flex;
@@ -58,8 +58,8 @@
 }
 
 .chat-message.user .message-content {
-    background: #ffb224;
-    color: #241700;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
     padding: 8px 12px;
     border-radius: 10px;
     width: fit-content;
@@ -68,7 +68,7 @@
 }
 
 .chat-message.assistant .message-content {
-    background: #262a32;
+    background: var(--color-base-200);
     padding: 8px 12px;
     border-radius: 10px;
     max-width: 80%;
@@ -76,21 +76,21 @@
 
 .chat-input-container {
     display: flex;
-    border-top: 1px solid #343943;
+    border-top: 1px solid var(--app-border);
 }
 
 .chat-input {
     flex: 1;
     border: none;
     padding: 12px;
-    background: #1d2026;
-    color: #f3f4f6;
+    background: var(--app-surface);
+    color: var(--app-ink);
     min-width: 0;
 }
 
 .send-button {
-    background: #ffb224;
-    color: #241700;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
     border: none;
     padding: 10px 15px;
     cursor: pointer;
@@ -99,11 +99,11 @@
 }
 
 .send-button:hover {
-    background: #ffc555;
+    background: var(--app-primary-hover);
 }
 
 .send-button:disabled {
-    background: #343943;
+    background: var(--app-muted);
     cursor: not-allowed;
 }
 
@@ -111,7 +111,7 @@
 #ai-clear-btn, #ai-close-btn {
     background: none;
     border: none;
-    color: #b1b7c3;
+    color: var(--app-muted);
     font-size: 14px;
     cursor: pointer;
     min-height: 40px;
@@ -120,7 +120,7 @@
 }
 
 #ai-clear-btn:hover, #ai-close-btn:hover {
-    background: #343943;
+    background: var(--app-border);
 }
 
 /* Product recommendations */
@@ -134,8 +134,8 @@
 .recommendations .product-card {
     display: flex;
     align-items: stretch;
-    background: #262a32;
-    border: 1px solid #343943;
+    background: var(--color-base-200);
+    border: 1px solid var(--app-border);
     border-radius: 6px;
     padding: 0;
     gap: 0;
@@ -145,7 +145,7 @@
 }
 
 .recommendations .product-card:hover {
-    background: #1d2026;
+    background: var(--app-surface);
 }
 
 .recommendations .product-card-content {
@@ -174,34 +174,34 @@
 .recommendations .product-name {
     font-size: 12px;
     font-weight: bold;
-    color: #f3f4f6;
+    color: var(--app-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
 }
 
 .recommendations .product-price {
-    font-size: 11px;
-    color: #ffc555;
+    font-size: 12px;
+    color: var(--app-primary-hover);
     font-weight: bold;
 }
 
 .add-to-cart-btn {
-    background: #ffb224;
-    color: #241700;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
     border: none;
     padding: 6px 10px;
     border-radius: 0 6px 6px 0;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.3s;
     white-space: nowrap;
-    border-left: 1px solid #343943;
+    border-left: 1px solid var(--app-border);
 }
 
 .add-to-cart-btn:hover {
-    background: #ffb224;
+    background: var(--app-primary);
 }
 
 .add-to-cart-btn:active {
@@ -228,13 +228,13 @@
 }
 
 .cart-notification.success {
-    background: #ffb224;
-    color: #241700;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
 }
 
 .cart-notification.error {
-    background: #ffc555;
-    color: #241700;
+    background: var(--color-error);
+    color: var(--color-primary-content);
 }
 
 .recommendations .product-actions {
@@ -248,45 +248,41 @@
     padding: 4px 6px;
     border: none;
     border-radius: 4px;
-    font-size: 11px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.2s;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
 }
 
 .btn-view {
-    background: #262a32;
-    color: #f3f4f6;
-    border: 1px solid #343943;
+    background: var(--color-base-200);
+    color: var(--app-ink);
+    border: 1px solid var(--app-border);
 }
 
 .btn-view:hover {
-    background: #262a32;
-    border-color: #ffb224;
-    color: #ffb224;
+    background: var(--color-base-200);
+    border-color: var(--app-primary);
+    color: var(--app-primary);
 }
 
 .btn-buy {
-    background: #ffb224;
-    color: #241700;
-    border: 1px solid #ffb224;
+    background: var(--app-primary);
+    color: var(--color-primary-content);
+    border: 1px solid var(--app-primary);
 }
 
 .btn-buy:hover {
-    background: #ffc555;
-    border-color: #ffc555;
+    background: var(--app-primary-hover);
+    border-color: var(--app-primary-hover);
 }
 
-.btn-buy:active {
-    
-}
+
 
 /* Typing indicator */
 .typing-indicator {
     padding: 8px 12px;
-    background: #262a32;
+    background: var(--color-base-200);
     border-radius: 10px;
     max-width: 80%;
 }
@@ -296,7 +292,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: #a3aab8;
+    background: var(--app-muted);
     margin: 0 2px;
     animation: typing 1.2s infinite;
 }
@@ -336,3 +332,23 @@
 .recommendations .product-card-content,
 .recommendations .product-info { min-width: 0; }
 .recommendations .product-name { white-space: normal; }
+
+/* Trên điện thoại, đặt nút chat cùng hàng với tài khoản để giữ trống vùng nhập liệu. */
+@media (max-width: 639px) {
+    body:has(.chat-widget-btn) .app-navbar .site-container { padding-right: 3.1rem; }
+    .chat-widget-btn {
+        top: 14px;
+        right: 12px;
+        bottom: auto;
+        padding: 9px;
+    }
+    .chat-widget-container {
+        top: 76px;
+        bottom: auto;
+        right: 16px;
+        max-height: calc(100dvh - 92px);
+    }
+}
+@media (max-width: 369px) {
+    body:has(.chat-widget-btn) .app-navbar .brand-mark { display: none; }
+}

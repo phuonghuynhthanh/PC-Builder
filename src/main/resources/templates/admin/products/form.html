@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Form Sản phẩm</title>
+    <title th:text="${workspaceTitle}">Form sản phẩm</title>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Sản phẩm</h1>
-                <p class="text-sm text-base-content/70 mt-1">Quản lý thông tin sản phẩm</p>
+                <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Form sản phẩm</h1>
+                <p class="text-sm text-muted mt-1">Quản lý thông tin sản phẩm</p>
             </div>
         </div>
         <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
@@ -71,7 +71,7 @@
 
                             <div class="form-control">
                                 <label class="label" for="productName">
-                                    <span class="label-text font-semibold">Tên Sản phẩm</span>
+                                    <span class="label-text font-semibold">Tên sản phẩm</span>
                                     <span class="label-text-alt text-error">*</span>
                                 </label>
                                 <input type="text" id="productName" th:field="*{productName}" 
@@ -206,7 +206,7 @@
                                           placeholder="Nhập mô tả chi tiết về sản phẩm..."
                                           rows="4"></textarea>
                                 <label class="label">
-                                    <span class="label-text-alt text-base-content/60">Nhập mô tả chi tiết về sản phẩm, tính năng, thông số kỹ thuật...</span>
+                                    <span class="label-text-alt text-muted">Nhập mô tả chi tiết về sản phẩm, tính năng, thông số kỹ thuật...</span>
                                 </label>
                             </div>
                         </div>

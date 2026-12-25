@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Tạo mới Phiếu nhập</title>
+    <title>Tạo mới phiếu nhập</title>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Tạo mới Phiếu nhập</h1>
-                <p class="text-sm text-base-content/70 mt-1">Thêm phiếu nhập mới với thông tin nhà cung cấp và sản phẩm</p>
+                <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Tạo mới phiếu nhập</h1>
+                <p class="text-sm text-muted mt-1">Thêm phiếu nhập mới với thông tin nhà cung cấp và sản phẩm</p>
             </div>
         </div>
         <div class="badge badge-success badge-lg mt-2">
@@ -100,7 +100,7 @@
 
                     <div id="productsContainer" class="space-y-4">
                         <!-- Product rows will be added here dynamically -->
-                        <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center text-base-content/50 py-8">
+                        <div th:if="${products == null or #lists.isEmpty(products)}" class="text-center text-muted py-8">
                             Chưa có sản phẩm nào. Vui lòng thêm sản phẩm.
                         </div>
                     </div>
@@ -153,7 +153,7 @@
                 <div id="productList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     <!-- Products will be populated here -->
                 </div>
-                <div id="noProductsMessage" class="text-center text-base-content/50 py-8 hidden">
+                <div id="noProductsMessage" class="text-center text-muted py-8 hidden">
                     Không tìm thấy sản phẩm nào.
                 </div>
             </div>
@@ -213,9 +213,9 @@
                     const isAdded = addedProductIds.has(product.productId);
                     
                     productCard.innerHTML = `
-                        <div class="card-body p-4 ${isAdded ? 'opacity-50' : ''}">
+                        <div class="card-body p-4 ${isAdded ? 'bg-base-200' : ''}">
                             <h3 class="card-title text-sm">${escapeHtml(product.productName || 'N/A')}</h3>
-                            <p class="text-xs text-base-content/70 font-mono">SKU: ${escapeHtml(product.sku || 'N/A')}</p>
+                            <p class="text-xs text-muted font-mono">SKU: ${escapeHtml(product.sku || 'N/A')}</p>
                             ${isAdded ? '<span class="badge badge-warning badge-sm mt-2">Đã thêm</span>' : ''}
                         </div>
                     `;
@@ -248,7 +248,7 @@
                 }
 
                 const row = document.createElement('div');
-                row.className = 'card bg-base-200 p-4 product-row';
+                row.className = 'border-b border-base-300 py-4 product-row';
                 row.dataset.index = productRowIndex++;
                 row.dataset.productId = product.productId;
                 
@@ -260,7 +260,7 @@
                             </label>
                             <div class="input input-bordered bg-base-100 flex items-center h-12">
                                 <span class="font-semibold">${escapeHtml(product.productName || 'N/A')}</span>
-                                <span class="text-xs text-base-content/70 font-mono ml-2">(${escapeHtml(product.sku || 'N/A')})</span>
+                                <span class="text-xs text-muted font-mono ml-2">(${escapeHtml(product.sku || 'N/A')})</span>
                             </div>
                             <input type="hidden" name="productIds" value="${product.productId}" />
                         </div>
@@ -297,7 +297,7 @@
                         </div>
                     </div>
                     <div class="mt-2">
-                        <span class="text-sm text-base-content/70">Thành tiền: </span>
+                        <span class="text-sm text-muted">Thành tiền: </span>
                         <span class="text-sm font-semibold row-total">0 ₫</span>
                     </div>
                 `;
@@ -328,7 +328,7 @@
                     const container = document.getElementById('productsContainer');
                     if (container.querySelectorAll('.product-row').length === 0) {
                         const emptyMsg = document.createElement('div');
-                        emptyMsg.className = 'text-center text-base-content/50 py-8';
+                        emptyMsg.className = 'text-center text-muted py-8';
                         emptyMsg.textContent = 'Chưa có sản phẩm nào. Vui lòng thêm sản phẩm.';
                         container.appendChild(emptyMsg);
                     }

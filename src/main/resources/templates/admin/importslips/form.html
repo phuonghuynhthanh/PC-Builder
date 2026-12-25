@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Chi tiết Phiếu nhập</title>
+    <title th:text="${workspaceTitle}">Chi tiết phiếu nhập</title>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Chi tiết Phiếu nhập</h1>
-                <p class="text-sm text-base-content/70 mt-1">Thông tin chi tiết phiếu nhập và sản phẩm</p>
+                <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Chi tiết phiếu nhập</h1>
+                <p class="text-sm text-muted mt-1">Thông tin chi tiết phiếu nhập và sản phẩm</p>
             </div>
         </div>
     </div>
@@ -125,7 +125,7 @@
                         <div class="text-lg" th:text="${importSlip.supplier.contactInfo ?: '-'}">contact@example.com</div>
                     </div>
                 </div>
-                <div th:if="${importSlip.supplier == null}" class="text-base-content/70">Không có thông tin nhà cung cấp</div>
+                <div th:if="${importSlip.supplier == null}" class="text-muted">Không có thông tin nhà cung cấp</div>
             </div>
         </div>
 
@@ -152,7 +152,7 @@
                         <div class="text-lg" th:text="${importSlip.admin.fullName ?: '-'}">Admin User</div>
                     </div>
                 </div>
-                <div th:if="${importSlip.admin == null}" class="text-base-content/70">Không có thông tin người tạo</div>
+                <div th:if="${importSlip.admin == null}" class="text-muted">Không có thông tin người tạo</div>
             </div>
         </div>
 
@@ -173,28 +173,28 @@
                             <th>Tên sản phẩm</th>
                             <th>SKU</th>
                             <th>Số lượng</th>
-                            <th>Giá nhập</th>
-                            <th>Thành tiền</th>
+                            <th class="table-money">Giá nhập</th>
+                            <th class="table-money">Thành tiền</th>
                             <th th:if="${importSlip.status.name() != 'CREATED'}">Thực tế</th>
                             <th th:if="${importSlip.status.name() != 'CREATED'}">Hình ảnh minh chứng</th>
                         </tr>
                         </thead>
                         <tbody>
                         <tr th:each="detail, iterStat : ${importSlip.importSlipDetails}"
-                            th:classappend="${importSlip.status.name() != 'CREATED' and detail.actualQuantity != null and detail.actualQuantity != detail.quantity ? 'bg-warning/20 border-l-4 border-warning' : ''}">
+                            th:classappend="${importSlip.status.name() != 'CREATED' and detail.actualQuantity != null and detail.actualQuantity != detail.quantity ? 'bg-warning/10' : ''}">
                             <td th:text="${iterStat.count}">1</td>
                             <td th:text="${detail.product != null ? detail.product.productName : '-'}">Sản phẩm A</td>
-                            <td class="font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
+                            <td class="table-code font-mono text-sm" th:text="${detail.product != null ? detail.product.sku : '-'}">SKU-001</td>
                             <td th:text="${detail.quantity}">2</td>
-                            <td th:text="${#numbers.formatDecimal(detail.importPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">500,000 ₫</td>
-                            <td class="font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.importPrice.doubleValue(), 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                            <td class="table-money" th:text="${#numbers.formatDecimal(detail.importPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">500,000 ₫</td>
+                            <td class="table-money font-semibold" th:text="${#numbers.formatDecimal(detail.quantity * detail.importPrice.doubleValue(), 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                                 1,000,000 ₫
                             </td>
                             <td th:if="${importSlip.status.name() != 'CREATED'}">
                                 <span th:if="${detail.actualQuantity != null}" 
                                       th:text="${detail.actualQuantity}"
                                       th:classappend="${detail.actualQuantity != detail.quantity ? 'font-bold text-warning' : ''}">-</span>
-                                <span th:if="${detail.actualQuantity == null}" class="text-base-content/50">-</span>
+                                <span th:if="${detail.actualQuantity == null}" class="text-muted">-</span>
                             </td>
                             <td th:if="${importSlip.status.name() != 'CREATED'}" class="text-center">
                                 <a th:if="${detail.evidenceImageUrl != null and !#strings.isEmpty(detail.evidenceImageUrl)}" 
@@ -206,7 +206,7 @@
                                          class="w-16 h-16 object-cover rounded cursor-pointer hover:opacity-80 mx-auto"
                                          title="Click để xem ảnh lớn" />
                                 </a>
-                                <span th:if="${detail.evidenceImageUrl == null or #strings.isEmpty(detail.evidenceImageUrl)}" class="text-base-content/50">-</span>
+                                <span th:if="${detail.evidenceImageUrl == null or #strings.isEmpty(detail.evidenceImageUrl)}" class="text-muted">-</span>
                             </td>
                         </tr>
                         <tr th:if="${importSlip.importSlipDetails == null or importSlip.importSlipDetails.isEmpty()}">
@@ -216,7 +216,7 @@
                         <tfoot>
                         <tr>
                             <th th:attr="colspan=${importSlip.status.name() != 'CREATED' ? 5 : 5}" class="text-right">Tổng tiền:</th>
-                            <th class="text-primary text-lg" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
+                            <th class="table-money text-primary text-lg" th:text="${#numbers.formatDecimal(importSlip.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">
                                 1,000,000 ₫
                             </th>
                             <th th:if="${importSlip.status.name() != 'CREATED'}"></th>
@@ -251,7 +251,7 @@
                         <label class="label">
                             <span class="label-text font-semibold">Trạng thái mới</span>
                         </label>
-                        <select name="status" class="select select-bordered select-primary w-full" required>
+                        <select aria-label="Trạng thái mới" name="status" class="select select-bordered select-primary w-full" required>
                             <option th:each="status : ${slipStatuses}"
                                     th:value="${status}"
                                     th:selected="${importSlip.status == status}"

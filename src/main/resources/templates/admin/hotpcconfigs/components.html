@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Quản lý Linh kiện</title>
+    <title th:text="${workspaceTitle}">Quản lý linh kiện</title>
 </head>
 
 <body>
@@ -12,9 +12,9 @@
     <!-- Header Section -->
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
-            <h1 class="text-3xl font-bold" th:text="${pageTitle}">Quản lý Linh kiện</h1>
+            <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Quản lý linh kiện</h1>
         </div>
-        <p class="text-base-content/70 text-sm ml-16">Chọn và quản lý các linh kiện cho cấu hình PC</p>
+        <p class="text-muted text-sm ml-16">Chọn và quản lý các linh kiện cho cấu hình PC</p>
     </div>
 
     <!-- Total Price Card -->
@@ -23,7 +23,7 @@
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div>
-                        <p class="text-sm text-base-content/70 font-medium">Tổng giá hiện tại</p>
+                        <p class="text-sm text-muted font-medium">Tổng giá hiện tại</p>
                         <p class="text-2xl font-bold text-primary" th:text="${#numbers.formatDecimal(hotConfig.totalPrice, 0, 'POINT', 0, 'COMMA') + ' ₫'}">0 ₫</p>
                     </div>
                 </div>

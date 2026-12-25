@@ -4,16 +4,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Mã giảm giá</title>
+    <title>Quản lý mã giảm giá</title>
 </head>
 
 <body>
-<main class="container mx-auto p-4">
+<main class="container mx-auto">
 
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-3xl font-bold">Quản lý Mã giảm giá</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <h1 class="text-3xl font-bold">Quản lý mã giảm giá</h1>
         <a th:href="@{/admin/vouchers/new}" class="btn btn-primary">
-            Thêm mới Mã giảm giá
+            Thêm mới mã giảm giá
         </a>
     </div>
 
@@ -25,13 +25,13 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+    <div class="workspace-filter px-4 py-5 sm:px-6 mb-6">
         <form method="get" th:action="@{/admin/vouchers}">
             <!-- Hidden field để reset về page 1 khi filter -->
             <input type="hidden" name="page" value="1" />
             
             <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Tìm kiếm theo mã code (Priority) -->
                 <div class="form-control">
                     <label class="label">
@@ -49,7 +49,7 @@
                     <label class="label">
                         <span class="label-text">Loại</span>
                     </label>
-                    <select name="discountType" class="select select-bordered w-full">
+                    <select aria-label="Loại" name="discountType" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="type : ${voucherTypes}" 
                                 th:value="${type.name()}" 
@@ -64,7 +64,7 @@
                     <label class="label">
                         <span class="label-text">Trạng thái</span>
                     </label>
-                    <select name="status" class="select select-bordered w-full">
+                    <select aria-label="Trạng thái" name="status" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="voucherStatus : ${voucherStatuses}" 
                                 th:value="${voucherStatus.name()}" 
@@ -91,7 +91,7 @@
             </div>
             
             <!-- Filter Row 2: Additional filters (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Đơn tối thiểu < x -->
                 <div class="form-control">
                     <label class="label">
@@ -144,7 +144,7 @@
                 
                 <!-- Action Buttons -->
                 <div class="form-control">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
                         <a th:href="@{/admin/vouchers(page=1, size=${vouchersPage != null ? vouchersPage.size : 10})}" 
                            th:if="${code != null || discountType != null || status != null || maxMinimumOrderValue != null || maxUsageLimit != null || startDate != null || endDate != null}"
@@ -155,15 +155,15 @@
         </form>
     </div>
 
-    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+    <div class="overflow-x-auto bg-base-100 rounded-lg border border-base-300">
         <table class="table table-zebra w-full" id="sortableTable">
             <thead>
             <tr>
                 <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="1" data-type="text">Mã Code <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="1" data-type="text">Mã giảm giá <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="2" data-type="text">Loại <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="3" data-type="number">Giá trị <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="4" data-type="number">Đơn tối thiểu <span class="sort-indicator">⇅</span></th>
+                <th class="table-money sortable" data-column="3" data-type="number">Giá trị <span class="sort-indicator">⇅</span></th>
+                <th class="table-money sortable" data-column="4" data-type="number">Đơn tối thiểu <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="5" data-type="number">Giới hạn <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="6" data-type="number">Đã dùng <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="7" data-type="date">Bắt đầu <span class="sort-indicator">⇅</span></th>
@@ -175,14 +175,14 @@
             <tbody>
             <tr th:each="v : ${vouchersPage.content}">
                 <td th:text="${v.voucherId}">1</td>
-                <td th:text="${v.code}" class="font-mono text-primary">SALE10</td>
+                <td th:text="${v.code}" class="table-code font-mono text-primary">SALE10</td>
                 <td th:text="${v.discountType.name() == 'PERCENT' ? '%' : 'Tiền'}">%</td>
-                <td th:text="${#numbers.formatDecimal(v.value, 0, 'POINT', 0, 'COMMA')}">10</td>
-                <td th:text="${v.minimumOrderValue != null ? #numbers.formatDecimal(v.minimumOrderValue, 0, 'POINT', 0, 'COMMA') : '-'}">2,000,000</td>
+                <td class="table-money" th:text="${#numbers.formatDecimal(v.value, 0, 'POINT', 0, 'COMMA')}">10</td>
+                <td class="table-money" th:text="${v.minimumOrderValue != null ? #numbers.formatDecimal(v.minimumOrderValue, 0, 'POINT', 0, 'COMMA') : '-'}">2,000,000</td>
                 <td th:text="${v.usageLimit}">200</td>
                 <td th:text="${v.usageCount}">0</td>
-                <td th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy HH:mm') : '-'}">27/10/2025 12:00</td>
-                <td th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy HH:mm') : '-'}">27/04/2026 12:00</td>
+                <td class="table-code" th:text="${v.startDate != null ? #temporals.format(v.startDate, 'dd/MM/yyyy HH:mm') : '-'}">27/10/2025 12:00</td>
+                <td class="table-code" th:text="${v.endDate != null ? #temporals.format(v.endDate, 'dd/MM/yyyy HH:mm') : '-'}">27/04/2026 12:00</td>
                 <td>
                             <span th:switch="${v.status.name()}" class="badge badge-outline"
                                   th:classappend="${v.status.name() == 'ACTIVE' ? 'badge-success' :
@@ -192,16 +192,16 @@
                                   th:text="${v.status.displayName}">
                             </span>
                 </td>
-                <td class="flex gap-2">
+                <td class="table-actions">
                     <a th:href="@{/admin/vouchers/edit/{id}(id=${v.voucherId})}"
-                       class="btn btn-sm btn-warning">Sửa</a>
+                       class="btn btn-sm btn-outline">Sửa</a>
                     <a th:if="${v.status.name() == 'ACTIVE'}"
                        th:href="@{/admin/vouchers/delete/{id}(id=${v.voucherId})}"
-                       class="btn btn-sm btn-error"
+                       class="btn btn-sm btn-outline btn-error"
                        onclick="return confirm('Bạn có chắc muốn vô hiệu hóa mã này?')">Vô hiệu</a>
                     <a th:if="${v.status.name() == 'INACTIVE'}"
                        th:href="@{/admin/vouchers/activate/{id}(id=${v.voucherId})}"
-                       class="btn btn-sm btn-success"
+                       class="btn btn-sm btn-outline"
                        onclick="return confirm('Bạn có chắc muốn kích hoạt mã này?')">Kích hoạt</a>
                 </td>
             </tr>
@@ -241,7 +241,7 @@
     </div>
     
     <!-- Pagination Info -->
-    <div th:if="${vouchersPage.totalElements > 0}" class="text-center mt-4 text-sm text-base-content/70">
+    <div th:if="${vouchersPage.totalElements > 0}" class="text-center mt-4 text-sm text-muted">
         Hiển thị <span th:text="${vouchersPage.number * vouchersPage.size + 1}">1</span> - 
         <span th:text="${vouchersPage.number * vouchersPage.size + vouchersPage.numberOfElements}">10</span> 
         trong tổng số <span th:text="${vouchersPage.totalElements}">100</span> mã giảm giá 

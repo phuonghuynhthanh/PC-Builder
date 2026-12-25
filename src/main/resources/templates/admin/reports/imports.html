@@ -4,18 +4,18 @@
       th:replace="~{layout/admin-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title>Báo cáo Nhập kho</title>
+    <title>Báo cáo nhập kho</title>
 </head>
 <body>
     <main th:fragment="main">
         <div class="container mx-auto p-4">
-            <h1 class="text-3xl font-bold mb-6">Báo cáo Nhập kho</h1>
+            <h1 class="text-3xl font-bold mb-6">Báo cáo nhập kho</h1>
 
             <!-- Global Period Selector -->
             <div class="card bg-base-100 mb-6">
                 <div class="card-body">
                     <div class="form-control">
-                        <label class="label">
+                        <label for="globalPeriod" class="label">
                             <span class="label-text font-semibold">Chọn khoảng thời gian (áp dụng cho tất cả biểu đồ)</span>
                         </label>
                         <select id="globalPeriod" class="select select-bordered select-lg w-full max-w-xs" onchange="applyGlobalPeriod()">
@@ -76,7 +76,7 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
-        <script>Chart.defaults.color = '#c9ced8'; Chart.defaults.borderColor = '#343943'; Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
+        <script>Chart.defaults.color = reportColor('app-muted'); Chart.defaults.borderColor = reportColor('app-border'); Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
 
 
         <script th:inline="javascript">
@@ -93,8 +93,8 @@
                     datasets: [{
                         label: 'Chi phí ( ₫)',
                         data: importCostsByTimeValues,
-                        borderColor: 'rgb(239, 68, 68)',
-                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        borderColor: reportColor('chart-returns'),
+                        backgroundColor: reportColor('chart-returns-fill'),
                         tension: 0.4
                     }]
                 },
@@ -135,7 +135,7 @@
                     datasets: [{
                         label: 'Chi phí ( ₫)',
                         data: importCostsBySupplierValues,
-                        backgroundColor: 'rgba(255, 154, 146, 0.85)'
+                        backgroundColor: reportColor('chart-returns')
                     }]
                 },
                 options: {
@@ -175,7 +175,7 @@
                     datasets: [{
                         label: 'Số lượng nhập',
                         data: topImportedProductsValues,
-                        backgroundColor: 'rgba(111, 217, 150, 0.85)'
+                        backgroundColor: reportColor('chart-sales')
                     }]
                 },
                 options: {
@@ -214,9 +214,9 @@
                     datasets: [{
                         data: importSlipsByStatusValues,
                         backgroundColor: [
-                            'rgba(111, 217, 150, 0.85)',
-                            'rgba(255, 178, 36, 0.9)',
-                            'rgba(255, 154, 146, 0.85)'
+                            reportColor('chart-sales'),
+                            reportColor('chart-cost'),
+                            reportColor('chart-returns')
                         ]
                     }]
                 },

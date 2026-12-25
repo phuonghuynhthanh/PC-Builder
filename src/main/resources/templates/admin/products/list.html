@@ -4,16 +4,16 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Quản lý Sản phẩm</title>
+    <title>Quản lý sản phẩm</title>
 </head>
 
 <body>
-<main class="container mx-auto p-4">
+<main class="container mx-auto">
 
-    <div class="flex justify-between items-center mb-4">
-        <h1 class="text-3xl font-bold">Quản lý Sản phẩm</h1>
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+        <h1 class="text-3xl font-bold">Quản lý sản phẩm</h1>
         <a th:href="@{/admin/products/new}" class="btn btn-primary">
-            Thêm mới Sản phẩm
+            Thêm mới sản phẩm
         </a>
     </div>
 
@@ -25,13 +25,13 @@
     </div>
 
     <!-- Filter Form -->
-    <div class="bg-base-100 rounded-lg shadow border border-base-300 p-4 mb-4">
+    <div class="workspace-filter px-4 py-5 sm:px-6 mb-6">
         <form method="get" th:action="@{/admin/products}">
             <!-- Hidden field để reset về page 1 khi filter -->
             <input type="hidden" name="page" value="1" />
             
             <!-- Filter Row 1: Search filters prioritized (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Tìm kiếm theo tên (Priority) -->
                 <div class="form-control">
                     <label class="label">
@@ -49,7 +49,7 @@
                     <label class="label">
                         <span class="label-text">Danh mục</span>
                     </label>
-                    <select name="categoryId" class="select select-bordered w-full">
+                    <select aria-label="Danh mục" name="categoryId" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="category : ${allCategories}" 
                                 th:value="${category.categoryId}" 
@@ -64,7 +64,7 @@
                     <label class="label">
                         <span class="label-text">Trạng thái</span>
                     </label>
-                    <select name="status" class="select select-bordered w-full">
+                    <select aria-label="Trạng thái" name="status" class="select select-bordered w-full">
                         <option value="">Tất cả</option>
                         <option th:each="productStatus : ${productStatuses}" 
                                 th:value="${productStatus.code}" 
@@ -91,7 +91,7 @@
             </div>
             
             <!-- Filter Row 2: Additional filters (4 filters per row) -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end mb-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end mb-5">
                 <!-- Số lượng < x -->
                 <div class="form-control">
                     <label class="label">
@@ -108,7 +108,7 @@
                 
                 <!-- Action Buttons -->
                 <div class="form-control">
-                    <div class="flex gap-2">
+                    <div class="flex flex-wrap gap-2">
                         <button type="submit" class="btn btn-primary flex-1">Áp dụng</button>
                         <a th:href="@{/admin/products(page=1, size=${currentSize != null ? currentSize : 10})}" 
                            th:if="${searchProductName != null || selectedCategoryId != null || selectedStatus != null || selectedMaxStockQuantity != null}"
@@ -119,13 +119,13 @@
         </form>
     </div>
 
-    <div class="overflow-x-auto bg-base-100 rounded-lg shadow border border-base-300">
+    <div class="overflow-x-auto bg-base-100 rounded-lg border border-base-300">
         <table class="table table-zebra w-full" id="sortableTable">
             <thead>
             <tr>
                 <th class="sortable" data-column="0" data-type="number">ID <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="1" data-type="text">SKU <span class="sort-indicator">⇅</span></th>
-                <th class="sortable" data-column="2" data-type="text">Tên Sản phẩm <span class="sort-indicator">⇅</span></th>
+                <th class="sortable" data-column="2" data-type="text">Tên sản phẩm <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="3" data-type="text">Danh mục <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="4" data-type="number">Tồn kho <span class="sort-indicator">⇅</span></th>
                 <th class="sortable" data-column="5" data-type="text">Trạng thái <span class="sort-indicator">⇅</span></th>
@@ -135,7 +135,7 @@
             <tbody>
             <tr th:each="prod : ${productPage.content}">
                 <td th:text="${prod.productId}">1</td>
-                <td th:text="${prod.sku}" class="font-mono text-sm">CPU_INTEL_I5</td>
+                <td th:text="${prod.sku}" class="table-code font-mono text-sm">CPU_INTEL_I5</td>
                 <td th:text="${prod.productName}" class="max-w-xs truncate">Intel Core i5-13400F</td>
                 <td th:text="${prod.category?.categoryName}">CPU</td>
                 <td th:text="${prod.stockQuantity}">50</td>
@@ -147,20 +147,20 @@
                                   th:text="${prod.status.displayName}">
                             </span>
                 </td>
-                <td class="flex gap-2">
+                <td class="table-actions">
                     <a th:href="@{/admin/products/edit/{id}(id=${prod.productId})}"
-                       class="btn btn-sm btn-warning">Sửa</a>
+                       class="btn btn-sm btn-outline">Sửa</a>
                     <a th:href="@{/admin/products/price-history/{id}(id=${prod.productId})}"
-                       class="btn btn-sm btn-info">Lịch sử giá</a>
+                       class="btn btn-sm btn-outline">Lịch sử giá</a>
                     <a th:href="@{/admin/products/{id}/images(id=${prod.productId})}"
-                       class="btn btn-sm btn-secondary">Quản lý hình ảnh</a>
+                       class="btn btn-sm btn-outline">Quản lý hình ảnh</a>
                     <a th:if="${prod.status.name() == 'ACTIVE'}"
                        th:href="@{/admin/products/delete/{id}(id=${prod.productId})}"
-                       class="btn btn-sm btn-error"
+                       class="btn btn-sm btn-outline btn-error"
                        onclick="return confirm('Bạn có chắc chắn muốn ẩn sản phẩm này?')">Ẩn</a>
                     <a th:if="${prod.status.name() == 'INACTIVE'}"
                        th:href="@{/admin/products/activate/{id}(id=${prod.productId})}"
-                       class="btn btn-sm btn-success"
+                       class="btn btn-sm btn-outline"
                        onclick="return confirm('Bạn có chắc chắn muốn hiển thị lại sản phẩm này?')">Hiện</a>
                 </td>
             </tr>

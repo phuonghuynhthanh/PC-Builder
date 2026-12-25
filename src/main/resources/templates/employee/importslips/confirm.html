@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Xác nhận Phiếu nhập</title>
+    <title th:text="${workspaceTitle}">Xác nhận phiếu nhập</title>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Xác nhận Phiếu nhập</h1>
-                <p class="text-sm text-base-content/70 mt-1">Nhập số lượng thực tế và upload hình ảnh minh chứng cho mỗi linh kiện</p>
+                <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Xác nhận phiếu nhập</h1>
+                <p class="text-sm text-muted mt-1">Nhập số lượng thực nhận và tải ảnh minh chứng cho từng linh kiện.</p>
             </div>
         </div>
     </div>
@@ -80,12 +80,12 @@
         <!-- Confirmation Form -->
         <div class="card bg-base-100 ">
             <div class="card-body p-6 lg:p-8">
-                <div class="flex items-center justify-between mb-4">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                     <h2 class="card-title text-2xl flex items-center gap-2">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Xác nhận số lượng thực tế và upload hình ảnh minh chứng
+                        Số lượng thực nhận và ảnh minh chứng
                     </h2>
                     <button type="button" 
                             class="btn btn-outline btn-success"
@@ -93,7 +93,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5 mr-2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        Xác nhận đầy đủ (Điền số lượng = số lượng trong phiếu)
+                        Điền số lượng theo phiếu
                     </button>
                 </div>
                 
@@ -111,8 +111,8 @@
                       onsubmit="return validateForm()">
                     
                     <div class="space-y-6">
-                        <div th:each="detail, iterStat : ${importSlip.importSlipDetails}" class="card bg-base-200 p-4">
-                            <div class="card-body p-4">
+                        <div th:each="detail, iterStat : ${importSlip.importSlipDetails}" class="border-t border-base-300 pt-4">
+                            <div class="card-body p-0">
                                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8">
                                     <!-- Cột trái: Form inputs -->
                                     <div class="space-y-5">
@@ -149,7 +149,7 @@
                                                    th:data-product-name="${detail.product != null ? detail.product.productName : 'N/A'}"
                                                    onchange="validateQuantity(this)" />
                                             <label class="label">
-                                                <span class="label-text-alt text-base-content/70">Nhập số lượng thực tế nhập về</span>
+                                                <span class="label-text-alt text-muted">Nhập số lượng thực tế nhập về</span>
                                             </label>
                                         </div>
                                         
@@ -164,21 +164,21 @@
                                                    required
                                                    onchange="validateImageAndPreview(this)" />
                                             <label class="label">
-                                                <span class="label-text-alt text-base-content/70">Chỉ chấp nhận file hình ảnh (JPG, PNG, etc.)</span>
+                                                <span class="label-text-alt text-muted">Chọn tệp hình ảnh, ví dụ JPG hoặc PNG.</span>
                                             </label>
                                         </div>
                                     </div>
                                     
-                                    <!-- Cột phải: Preview hình ảnh -->
+                                    <!-- Cột phải: Ảnh xem trước -->
                                     <div class="flex flex-col items-center">
                                         <div class="image-preview-container w-full" style="display: none;">
                                             <div class="relative flex justify-center">
-                                                <img class="image-preview w-72 h-72 mx-auto object-contain rounded-lg border-2 border-base-300 bg-base-100" 
-                                                     alt="Preview hình ảnh" />
+                                                <img class="image-preview w-full max-w-72 h-72 mx-auto object-contain rounded-lg border-2 border-base-300 bg-base-100"
+                                                     alt="Ảnh xem trước" />
                                             </div>
                                             <div class="flex justify-center mt-3">
                                                 <button type="button" 
-                                                        class="btn btn-sm btn-ghost btn-error w-72"
+                                                        class="btn btn-sm btn-ghost btn-error w-full max-w-72"
                                                         onclick="removeImagePreview(this)">
                                                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 mr-1">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
@@ -188,12 +188,12 @@
                                             </div>
                                         </div>
                                         <div class="image-placeholder w-full" style="display: block;">
-                                            <div class="card bg-base-200 border-2 border-dashed border-base-300 w-72 h-72 mx-auto">
+                                            <div class="grid bg-base-200 w-full max-w-72 h-52 mx-auto">
                                                 <div class="card-body items-center justify-center text-center">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-base-content/30 mb-4">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-16 h-16 text-muted mb-4">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6.75a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6.75v12m0 0v-3.375c0-.621.504-1.125 1.125-1.125h20.25M2.25 19.5v-3.375c0-.621.504-1.125 1.125-1.125h20.25m-12.75 0v-3.375c0-.621.504-1.125 1.125-1.125h10.5c.621 0 1.125.504 1.125 1.125v3.375" />
                                                     </svg>
-                                                    <p class="text-base-content/50 text-sm">Chọn hình ảnh để xem preview</p>
+                                                    <p class="text-muted text-sm">Chọn ảnh để xem trước</p>
                                                 </div>
                                             </div>
                                         </div>

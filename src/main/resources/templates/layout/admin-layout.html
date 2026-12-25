@@ -2,18 +2,63 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:fragment="layout(content)"
-      data-theme="dark">
+      data-theme="light"
+      th:with="workspaceTitle=${pageTitle == null ? null : (#strings.contains(pageTitle, ' - ') ? pageTitle :
+                (#strings.startsWith(pageTitle, 'Quản lý Linh kiện cho:') ? #strings.replace(pageTitle, 'Quản lý Linh kiện cho:', 'Quản lý linh kiện cho:') : #strings.capitalize(#strings.toLowerCase(pageTitle))))}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#14161a">
-    <title th:text="${pageTitle != null ? pageTitle + ' · PCBuilder Admin' : 'PCBuilder Admin'}"></title>
+    <title th:text="${workspaceTitle != null ? workspaceTitle + ' · PCBuilder Admin' : 'PCBuilder Admin'}"></title>
     <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script>
+        // Chart.js vẽ lên canvas nên cần giá trị màu đã tính.
+        function reportColor(role) {
+            return getComputedStyle(document.documentElement).getPropertyValue('--' + role).trim();
+        }
+    </script>
 </head>
 <body class="min-h-screen antialiased">
-<div class="drawer lg:drawer-open">
-    <input id="workspace-drawer" type="checkbox" class="drawer-toggle" aria-label="Mở menu">
+<div class="drawer">
+    <aside class="lg:drawer-open" aria-label="Menu quản trị">
+        <input id="workspace-drawer" type="checkbox" class="drawer-toggle" aria-label="Mở menu">
+        <div class="drawer-side z-40 border-r border-seam">
+            <label for="workspace-drawer" class="drawer-overlay"><span class="sr-only">Đóng menu quản trị</span></label>
+            <div class="flex min-h-full w-64 flex-col bg-bag p-4">
+                <a th:href="@{/admin/reports/dashboard}" class="mb-5 flex items-center gap-3 px-2 py-2">
+                    <img th:src="@{/images/brand/pcbuilder-mark.svg}" alt="" class="h-11 w-11">
+                    <span>
+                        <span class="block text-base font-bold text-base-content">PCBuilder</span>
+                        <span class="block text-xs font-semibold text-primary">Quản trị</span>
+                    </span>
+                </a>
+
+                <nav class="flex-1" aria-label="Điều hướng quản trị">
+                    <a data-nav-link th:href="@{/admin/reports/dashboard}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-dashboard}"></th:block>Tổng quan</a>
+
+                    <p class="sidebar-section-label">Quản lý</p>
+                    <a data-nav-link th:href="@{/admin/categories}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-grid}"></th:block>Danh mục</a>
+                    <a data-nav-link th:href="@{/admin/suppliers}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-building}"></th:block>Nhà cung cấp</a>
+                    <a data-nav-link th:href="@{/admin/users}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-users}"></th:block>Người dùng</a>
+                    <a data-nav-link th:href="@{/admin/products}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-box}"></th:block>Sản phẩm</a>
+                    <a data-nav-link th:href="@{/admin/vouchers}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-ticket}"></th:block>Mã giảm giá</a>
+
+                    <p class="sidebar-section-label">Vận hành</p>
+                    <a data-nav-link th:href="@{/admin/orders}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-orders}"></th:block>Đơn hàng</a>
+                    <a data-nav-link th:href="@{/admin/importslips}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-import}"></th:block>Phiếu nhập</a>
+                    <a data-nav-link th:href="@{/admin/hotpcconfigs}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-cpu}"></th:block>Cấu hình đề xuất</a>
+
+                    <p class="sidebar-section-label">Phân tích</p>
+                    <a data-nav-link th:href="@{/admin/reports/revenue}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Doanh thu</a>
+                    <a data-nav-link th:href="@{/admin/reports/orders}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Đơn hàng</a>
+                    <a data-nav-link th:href="@{/admin/reports/products}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Sản phẩm</a>
+                    <a data-nav-link th:href="@{/admin/reports/users}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Người dùng</a>
+                    <a data-nav-link th:href="@{/admin/reports/imports}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Nhập kho</a>
+                </nav>
+
+            </div>
+        </div>
+    </aside>
 
     <div class="drawer-content min-w-0 bg-[var(--app-bg)]">
         <header class="app-navbar sticky top-0 z-30">
@@ -22,8 +67,7 @@
                     <th:block th:replace="~{fragments/svg-icons :: icon-menu}"></th:block>
                 </label>
                 <div class="min-w-0 flex-1">
-                    <p class="truncate text-sm font-semibold text-base-content" th:text="${pageTitle != null ? pageTitle : 'Không gian quản trị'}">Không gian quản trị</p>
-                    <p class="hidden text-xs text-muted sm:block">Theo dõi vận hành và hiệu quả kinh doanh</p>
+                    <p class="truncate text-lg font-bold text-base-content" th:text="${workspaceTitle != null ? workspaceTitle : 'Không gian quản trị'}">Không gian quản trị</p>
                 </div>
                 <div class="dropdown dropdown-end">
                     <button tabindex="0" type="button" aria-label="Tài khoản" class="flex items-center gap-3 rounded-xl border border-base-300 bg-base-100 p-1.5 pr-3 transition hover:border-primary hover:bg-base-300">
@@ -32,10 +76,10 @@
                         </span>
                         <span class="hidden text-left sm:block">
                             <span class="block max-w-40 truncate text-xs font-bold text-base-content" sec:authentication="principal.fullName">Quản trị viên</span>
-                            <span class="block text-[11px] font-medium text-primary">Quản trị viên</span>
+                            <span class="block text-xs font-medium text-primary">Quản trị viên</span>
                         </span>
                     </button>
-                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-2xl border border-base-300 bg-base-100 p-2 ">
+                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-lg border border-base-300 bg-base-100 p-2 ">
                         <li class="px-3 py-2 text-xs text-muted">Phiên đăng nhập quản trị</li>
                         <li class="mt-1 border-t border-base-300 pt-2">
                             <form th:action="@{/logout}" method="post" class="w-full">
@@ -49,52 +93,10 @@
             </div>
         </header>
 
-        <div class="w-full p-4 sm:p-6 lg:p-8">
-            <div class="workspace-container" th:replace="${content}"></div>
+        <div class="workspace-container w-full p-4 sm:p-6 lg:p-8">
+            <div th:replace="${content}"></div>
         </div>
     </div>
-
-    <aside class="drawer-side z-40 border-r border-base-300">
-        <label for="workspace-drawer" class="drawer-overlay"><span class="sr-only">Đóng menu quản trị</span></label>
-        <div class="flex min-h-full w-68 flex-col bg-base-100 p-4">
-            <a th:href="@{/admin/reports/dashboard}" class="mb-5 flex items-center gap-3 px-2 py-2">
-                <img th:src="@{/images/brand/pcbuilder-mark.svg}" alt="" class="h-11 w-11">
-                <span>
-                    <span class="block text-base font-bold text-base-content">PCBuilder</span>
-                    <span class="block text-[11px] font-semibold text-primary">Quản trị</span>
-                </span>
-            </a>
-
-            <nav class="flex-1" aria-label="Điều hướng quản trị">
-                <p class="sidebar-section-label">Tổng quan</p>
-                <a data-nav-link th:href="@{/admin/reports/dashboard}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-dashboard}"></th:block>Tổng quan</a>
-
-                <p class="sidebar-section-label">Quản lý</p>
-                <a data-nav-link th:href="@{/admin/categories}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-grid}"></th:block>Danh mục</a>
-                <a data-nav-link th:href="@{/admin/suppliers}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-building}"></th:block>Nhà cung cấp</a>
-                <a data-nav-link th:href="@{/admin/users}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-users}"></th:block>Người dùng</a>
-                <a data-nav-link th:href="@{/admin/products}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-box}"></th:block>Sản phẩm</a>
-                <a data-nav-link th:href="@{/admin/vouchers}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-ticket}"></th:block>Mã giảm giá</a>
-
-                <p class="sidebar-section-label">Vận hành</p>
-                <a data-nav-link th:href="@{/admin/orders}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-orders}"></th:block>Đơn hàng</a>
-                <a data-nav-link th:href="@{/admin/importslips}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-import}"></th:block>Phiếu nhập</a>
-                <a data-nav-link th:href="@{/admin/hotpcconfigs}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-cpu}"></th:block>Cấu hình đề xuất</a>
-
-                <p class="sidebar-section-label">Phân tích</p>
-                <a data-nav-link th:href="@{/admin/reports/revenue}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Doanh thu</a>
-                <a data-nav-link th:href="@{/admin/reports/orders}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Đơn hàng</a>
-                <a data-nav-link th:href="@{/admin/reports/products}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Sản phẩm</a>
-                <a data-nav-link th:href="@{/admin/reports/users}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Người dùng</a>
-                <a data-nav-link th:href="@{/admin/reports/imports}" class="sidebar-link"><th:block th:replace="~{fragments/svg-icons :: icon-report}"></th:block>Nhập kho</a>
-            </nav>
-
-            <div class="mt-5 rounded-2xl bg-base-300 p-4 text-base-content">
-                <p class="text-xs font-bold">Trạng thái</p>
-                <div class="mt-2 flex items-center gap-2 text-xs text-muted"><span class="h-2 w-2 rounded-full bg-success"></span>Hệ thống hoạt động ổn định</div>
-            </div>
-        </div>
-    </aside>
 </div>
 <script th:src="@{/js/app-shell.js}"></script>
 </body>

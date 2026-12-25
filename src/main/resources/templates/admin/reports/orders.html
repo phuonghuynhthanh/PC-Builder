@@ -4,18 +4,18 @@
       th:replace="~{layout/admin-layout :: layout(~{::main})}">
 <head>
     <meta charset="UTF-8">
-    <title>Báo cáo Đơn hàng</title>
+    <title>Báo cáo đơn hàng</title>
 </head>
 <body>
     <main th:fragment="main">
         <div class="container mx-auto p-4">
-            <h1 class="text-3xl font-bold mb-6">Báo cáo Đơn hàng</h1>
+            <h1 class="text-3xl font-bold mb-6">Báo cáo đơn hàng</h1>
 
             <!-- Global Period Selector -->
             <div class="card bg-base-100 mb-6">
                 <div class="card-body">
                     <div class="form-control">
-                        <label class="label">
+                        <label for="globalPeriod" class="label">
                             <span class="label-text font-semibold">Chọn khoảng thời gian (áp dụng cho tất cả biểu đồ)</span>
                         </label>
                         <select id="globalPeriod" class="select select-bordered select-lg w-full max-w-xs" onchange="applyGlobalPeriod()">
@@ -86,7 +86,7 @@
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
-        <script>Chart.defaults.color = '#c9ced8'; Chart.defaults.borderColor = '#343943'; Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
+        <script>Chart.defaults.color = reportColor('app-muted'); Chart.defaults.borderColor = reportColor('app-border'); Chart.defaults.font.family = '"Be Vietnam Pro", sans-serif';</script>
 
 
         <script th:inline="javascript">
@@ -103,8 +103,8 @@
                     datasets: [{
                         label: 'Số đơn hàng',
                         data: ordersByTimeValues,
-                        borderColor: 'rgb(255, 178, 36)',
-                        backgroundColor: 'rgba(255, 178, 36, 0.12)',
+                        borderColor: reportColor('chart-cost'),
+                        backgroundColor: reportColor('chart-cost-fill'),
                         tension: 0.4
                     }]
                 },
@@ -143,14 +143,14 @@
                     datasets: [{
                         data: ordersByStatusValues,
                         backgroundColor: [
-                            'rgba(111, 217, 150, 0.85)',
-                            'rgba(255, 178, 36, 0.9)',
-                            'rgba(140, 200, 255, 0.85)',
-                            'rgba(255, 154, 146, 0.85)',
-                            'rgba(201, 176, 255, 0.85)',
-                            'rgba(236, 72, 153, 0.8)',
-                            'rgba(249, 115, 22, 0.8)',
-                            'rgba(14, 165, 233, 0.8)'
+                            reportColor('chart-sales'),
+                            reportColor('chart-cost'),
+                            reportColor('chart-profit'),
+                            reportColor('chart-returns'),
+                            reportColor('chart-stock'),
+                            reportColor('chart-other'),
+                            reportColor('chart-orders'),
+                            reportColor('chart-pending')
                         ]
                     }]
                 },
@@ -181,7 +181,7 @@
                     datasets: [{
                         label: 'Số đơn hàng',
                         data: ordersByPaymentValues,
-                        backgroundColor: 'rgba(111, 217, 150, 0.85)'
+                        backgroundColor: reportColor('chart-sales')
                     }]
                 },
                 options: {
@@ -220,8 +220,8 @@
                     datasets: [{
                         label: 'Giá trị trung bình ( ₫)',
                         data: averageOrderValueValues,
-                        borderColor: 'rgb(168, 85, 247)',
-                        backgroundColor: 'rgba(168, 85, 247, 0.1)',
+                        borderColor: reportColor('chart-stock'),
+                        backgroundColor: reportColor('chart-stock-fill'),
                         tension: 0.4
                     }]
                 },
@@ -262,7 +262,7 @@
                     datasets: [{
                         label: 'Số đơn hàng',
                         data: ordersByHourValues,
-                        backgroundColor: 'rgba(140, 200, 255, 0.85)'
+                        backgroundColor: reportColor('chart-profit')
                     }]
                 },
                 options: {

@@ -4,7 +4,7 @@
 
 <head>
     <meta charset="UTF-8">
-    <title th:text="${pageTitle}">Form Danh mục</title>
+    <title th:text="${workspaceTitle}">Form danh mục</title>
 </head>
 
 <body>
@@ -14,8 +14,8 @@
     <div class="mb-6">
         <div class="flex items-center gap-3 mb-2">
             <div>
-                <h1 class="text-3xl font-bold" th:text="${pageTitle}">Form Danh mục</h1>
-                <p class="text-sm text-base-content/70 mt-1">Quản lý danh mục sản phẩm</p>
+                <h1 class="text-3xl font-bold" th:text="${workspaceTitle}">Form danh mục</h1>
+                <p class="text-sm text-muted mt-1">Quản lý danh mục sản phẩm</p>
             </div>
         </div>
         <div th:if="${isEditMode != null and isEditMode}" class="badge badge-primary badge-lg mt-2">
@@ -50,7 +50,7 @@
                     <!-- Category Name -->
                     <div class="form-control">
                         <label class="label" for="categoryName">
-                            <span class="label-text font-semibold text-base">Tên Danh mục</span>
+                            <span class="label-text font-semibold text-base">Tên danh mục</span>
                             <span class="label-text-alt text-error">*</span>
                         </label>
                         <input type="text" id="categoryName" th:field="*{categoryName}"

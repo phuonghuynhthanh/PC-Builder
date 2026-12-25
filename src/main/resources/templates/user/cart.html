@@ -42,11 +42,11 @@
             <div th:if="${cartItems == null or #lists.isEmpty(cartItems)}" class="text-center py-12">
                 <div class="card bg-base-100 max-w-md mx-auto">
                     <div class="card-body items-center text-center">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-base-content/30" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-muted" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
                         <h2 class="card-title text-2xl">Giỏ hàng trống</h2>
-                        <p class="text-base-content/70">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
+                        <p class="text-muted">Bạn chưa có sản phẩm nào trong giỏ hàng.</p>
                         <div class="card-actions justify-center mt-4">
                             <a th:href="@{/home}" class="btn btn-primary">Tiếp tục mua sắm</a>
                         </div>
@@ -58,7 +58,7 @@
             <div th:if="${cartItems != null and !#lists.isEmpty(cartItems)}" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Cart Items List -->
                 <div class="lg:col-span-2 space-y-4">
-                    <div th:each="item : ${cartItems}" class="card bg-base-100 ">
+                    <div th:each="item : ${cartItems}" class="card border-b border-base-300 rounded-none">
                         <div class="card-body">
                             <div class="flex flex-col md:flex-row gap-4">
                                 <!-- Product Image -->
@@ -86,7 +86,7 @@
                                             Tên sản phẩm
                                         </a>
                                     </h2>
-                                    <p class="text-sm text-base-content/70 mb-2">
+                                    <p class="text-sm text-muted mb-2">
                                         <span>SKU: </span>
                                         <span th:text="${item.sku}"></span>
                                     </p>
@@ -136,7 +136,7 @@
 
                                     <!-- Item Total -->
                                     <div class="mt-2 text-right">
-                                        <span class="text-sm text-base-content/70">Thành tiền: </span>
+                                        <span class="text-sm text-muted">Thành tiền: </span>
                                         <span class="text-lg font-bold text-primary">
                                             <span th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'POINT', 0, 'COMMA')}"></span>
                                             <span> ₫</span>
@@ -150,7 +150,7 @@
 
                 <!-- Cart Summary -->
                 <div class="lg:col-span-1">
-                    <div class="card bg-base-100 sticky top-4">
+                    <div class="card checkout-summary sticky top-24">
                         <div class="card-body">
                             <h2 class="card-title text-2xl mb-4">Tóm tắt đơn hàng</h2>
                             

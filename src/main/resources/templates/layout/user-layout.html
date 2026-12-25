@@ -2,12 +2,11 @@
 <html lang="vi" xmlns:th="http://www.thymeleaf.org"
       xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       th:fragment="layout(content)"
-      data-theme="dark">
+      data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#14161a">
-    <title th:text="${pageTitle != null ? pageTitle + ' · PCBuilder' : 'PCBuilder'}"></title>
+    <title th:text="${pageTitle != null ? (pageTitle == 'Tất cả Sản phẩm' ? 'Tất cả sản phẩm' : pageTitle) + ' · PCBuilder' : 'PCBuilder'}"></title>
     <link rel="icon" type="image/svg+xml" th:href="@{/images/brand/favicon.svg}">
     <link rel="stylesheet" th:href="@{/css/app.css}">
     <link rel="stylesheet" th:href="@{/css/chat-widget.css}">
@@ -23,7 +22,7 @@
                     <button tabindex="0" type="button" aria-label="Mở menu" class="btn btn-ghost btn-square">
                         <th:block th:replace="~{fragments/svg-icons :: icon-menu}"></th:block>
                     </button>
-                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-60 rounded-2xl border border-base-300 bg-base-100 p-2 ">
+                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-60 rounded-lg border border-base-300 bg-base-100 p-2 ">
                         <li><a data-nav-link th:href="@{/home}">Trang chủ</a></li>
                         <li><a data-nav-link th:href="@{/products}">Sản phẩm</a></li>
                         <li><a data-nav-link th:href="@{/configs}">Cấu hình đề xuất</a></li>
@@ -32,7 +31,7 @@
                     </ul>
                 </div>
 
-                <a th:href="@{/home}" class="flex items-center gap-3" aria-label="PCBuilder - Trang chủ">
+                <a th:href="@{/home}" class="flex items-center gap-2" aria-label="PCBuilder - Trang chủ">
                     <span class="brand-mark">
                         <img th:src="@{/images/brand/pcbuilder-mark.svg}" alt="" class="h-10 w-10">
                     </span>
@@ -52,7 +51,7 @@
                    class="btn btn-ghost btn-circle relative" aria-label="Giỏ hàng">
                     <th:block th:replace="~{fragments/svg-icons :: icon-cart}"></th:block>
                     <span th:if="${cartItemCount != null and cartItemCount > 0}"
-                          class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-content"
+                          class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-xs font-bold text-primary-content"
                           th:text="${cartItemCount}">0</span>
                 </a>
 
@@ -68,11 +67,11 @@
                             <th:block th:replace="~{fragments/svg-icons :: icon-user}"></th:block>
                         </span>
                         <span class="hidden text-left md:block">
-                            <span class="block text-xs font-semibold text-base-content" th:text="${currentUser.fullName != null ? currentUser.fullName : currentUser.email}">Tài khoản</span>
-                            <span class="block text-[11px] text-muted">Khách hàng</span>
+                            <span class="block max-w-36 truncate text-xs font-semibold text-base-content" th:text="${currentUser.fullName != null ? currentUser.fullName : currentUser.email}">Tài khoản</span>
+                            <span class="block text-xs text-muted">Khách hàng</span>
                         </span>
                     </button>
-                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-2xl border border-base-300 bg-base-100 p-2 ">
+                    <ul tabindex="0" class="menu dropdown-content z-50 mt-3 w-64 rounded-lg border border-base-300 bg-base-100 p-2 ">
                         <li><a th:href="@{/user/profile}"><th:block th:replace="~{fragments/svg-icons :: icon-user-small}"></th:block>Tài khoản</a></li>
                         <li sec:authorize="hasRole('CUSTOMER')"><a th:href="@{/user/orders}"><th:block th:replace="~{fragments/svg-icons :: icon-clipboard}"></th:block>Đơn hàng của tôi</a></li>
                         <li class="mt-2 border-t border-base-300 pt-2">
@@ -99,7 +98,7 @@
                     <img th:src="@{/images/brand/pcbuilder-mark.svg}" alt="" class="h-10 w-10">
                     <span class="brand-wordmark">PCBuilder</span>
                 </a>
-                <p class="mt-4 max-w-md text-sm leading-6 text-muted">Nền tảng chọn linh kiện và xây dựng cấu hình PC có kiểm tra tương thích, giúp mọi quyết định mua sắm rõ ràng hơn.</p>
+                <p class="mt-4 max-w-md text-sm leading-6 text-muted">Chọn linh kiện, kiểm tra tương thích và tính tổng giá PC.</p>
             </div>
             <div>
                 <p class="text-sm font-bold text-base-content">Khám phá</p>
@@ -114,7 +113,7 @@
                 <p class="mt-4 text-sm leading-6 text-muted">Spring Boot · Thymeleaf · MariaDB<br>Docker · Tailwind CSS</p>
             </div>
         </div>
-        <div class="border-t border-base-300 py-4 text-center text-xs text-muted">© 2025 PCBuilder. Được xây dựng cho trải nghiệm chọn PC tốt hơn.</div>
+        <div class="border-t border-base-300 py-4 text-center text-xs text-muted">© 2025 PCBuilder.</div>
     </footer>
 
     <div th:replace="~{fragments/chat-widget :: chatWidget}"></div>
